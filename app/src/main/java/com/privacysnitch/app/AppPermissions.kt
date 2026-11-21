@@ -7,7 +7,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.graphics.drawable.toBitmap
 
-internal data class AnalyzableApp(val packageName: String, val label: String)
+internal data class AnalyzableApp(val packageName: String, val label: String, val iconRevision: Long = 0)
 
 internal data class ReportedPermission(
     val name: String,
@@ -21,7 +21,8 @@ internal data class ReportedPermission(
 internal data class AppPermissionReport(
     val app: AnalyzableApp,
     val icon: Bitmap,
-    val permissions: List<ReportedPermission>
+    val permissions: List<ReportedPermission>,
+    val review: AppReview
 )
 
 @Suppress("DEPRECATION") // The int flag overload also supports Android 8–12.
@@ -39,7 +40,8 @@ internal fun PackageManager.readAppPermissionReport(packageName: String): AppPer
     val info = getPackageInfo(packageName, PackageManager.GET_PERMISSIONS)
     val label = info.applicationInfo?.loadLabel(this)?.toString() ?: packageName
     val icon = getApplicationIcon(packageName).toBitmap(width = 144, height = 144)
-    val permissions = info.permissionGrants().map { (name, granted, implicit) ->
+    val grants = info.permissionGrants()
+    val permissions = grants.map { (name, granted, implicit) ->
         val explanation = explainPermission(name)
         val permissionInfo = if (explanation == null) findPermissionInfo(name) else null
         ReportedPermission(
@@ -51,7 +53,10 @@ internal fun PackageManager.readAppPermissionReport(packageName: String): AppPer
             implicit = implicit
         )
     }.sortedBy { it.name }
-    return AppPermissionReport(AnalyzableApp(packageName, label), icon, permissions)
+    val app = AnalyzableApp(packageName, label, info.lastUpdateTime)
+    return AppPermissionReport(
+        app, icon, permissions, buildAppReview(app, grants, Build.VERSION.SDK_INT, info.applicationInfo?.targetSdkVersion)
+    )
 }
 
 internal data class PermissionGrant(val name: String, val granted: Boolean?, val implicit: Boolean)

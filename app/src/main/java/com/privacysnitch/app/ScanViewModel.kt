@@ -1,6 +1,8 @@
 package com.privacysnitch.app
 
 import android.app.Application
+import android.content.pm.PackageManager
+import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -11,19 +13,28 @@ import java.time.Instant
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal data class ScanSnapshot(
     val reviews: List<AppReview>,
-    val publisherOverview: PrivacyOverview,
-    val completedAt: Instant
+    val completedAt: Instant,
 ) {
-    val withPublisherSources = reviews.count {
-        publisherCatalog[it.app.packageName].orEmpty().isNotEmpty() ||
-            publisherAccessCatalog[it.app.packageName].orEmpty().isNotEmpty()
+    val publisherOverview = PrivacyOverview(reviews.map { it.app })
+    val withPublisherSources = reviews.count { (app, _, _) ->
+        publisherCatalog[app.packageName].orEmpty().isNotEmpty() ||
+            publisherAccessCatalog[app.packageName].orEmpty().isNotEmpty()
     }
     val unknownPermissions = reviews.count { it.hasUnknownPermissions }
+    fun withPackage(packageName: String, replacement: AppReview?): ScanSnapshot {
+        val existing = reviews.find { it.app.packageName == packageName } ?: return this
+        if (existing == replacement) return this
+        return copy(reviews = reviews.mapNotNull { if (it == existing) replacement else it })
+    }
+
 }
 
 internal data class ScanStatus(
@@ -38,26 +49,63 @@ internal class ScanViewModel(application: Application) : AndroidViewModel(applic
     var status by mutableStateOf(ScanStatus())
         private set
 
+    private val packageReads = Mutex()
+
+    fun refreshReport(packageName: String) = viewModelScope.async {
+        packageReads.withLock {
+            val manager = getApplication<Application>().packageManager
+            val result = try {
+                Result.success(withContext(Dispatchers.IO) { manager.readAppPermissionReport(packageName) })
+            } catch (missing: PackageManager.NameNotFoundException) {
+                Result.failure(missing)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                Result.failure(failure)
+            }
+            val snapshot = status.snapshot
+            if (snapshot != null) {
+                val report = result.getOrNull()
+                val previous = snapshot.reviews.find { it.app.packageName == packageName }
+                val replacement = when {
+                    report != null -> report.review
+                    result.exceptionOrNull() is PackageManager.NameNotFoundException -> null
+                    previous != null -> AppReview(previous.app, null)
+                    else -> null
+                }
+                status = status.copy(snapshot = snapshot.withPackage(packageName, replacement))
+            }
+            result
+        }
+    }
+
     fun scan(locale: Locale) {
         if (status.running) return
         status = ScanStatus(snapshot = status.snapshot, running = true)
         val app = getApplication<Application>()
         viewModelScope.launch {
-            try {
-                val snapshot = withContext(Dispatchers.IO) {
-                    val reviews = app.packageManager.findAppReviews(app.packageName) { done, total ->
-                        withContext(Dispatchers.Main) { status = status.copy(done = done, total = total) }
-                    }.sortedWith(
-                        compareBy<AppReview, String>(Collator.getInstance(locale)) { it.app.label }
-                            .thenBy { it.app.packageName }
-                    )
-                    ScanSnapshot(reviews, PrivacyOverview(reviews.map { it.app }), Instant.now())
+            packageReads.withLock {
+                try {
+                    val snapshot = withContext(Dispatchers.IO) {
+                        var lastProgress = 0L
+                        val reviews = app.packageManager.findAppReviews(app.packageName) { done, total ->
+                            val now = SystemClock.elapsedRealtime()
+                            if (done == 0 || done == total || now - lastProgress >= 100L) {
+                                lastProgress = now
+                                withContext(Dispatchers.Main) { status = status.copy(done = done, total = total) }
+                            }
+                        }.sortedWith(
+                            compareBy<AppReview, String>(Collator.getInstance(locale)) { it.app.label }
+                                .thenBy { it.app.packageName }
+                        )
+                        ScanSnapshot(reviews, Instant.now())
+                    }
+                    status = ScanStatus(snapshot = snapshot)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    status = ScanStatus(snapshot = status.snapshot, failed = true)
                 }
-                status = ScanStatus(snapshot = snapshot)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                status = ScanStatus(snapshot = status.snapshot, failed = true)
             }
         }
     }

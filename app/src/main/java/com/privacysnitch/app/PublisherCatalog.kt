@@ -25,7 +25,8 @@ internal data class PublisherFinding(
     val category: PublisherCategory,
     @get:StringRes val explanation: Int,
     val source: PublisherSource,
-    val outcome: EvidenceOutcome = EvidenceOutcome.REPORTED
+    val outcome: EvidenceOutcome = EvidenceOutcome.REPORTED,
+    @get:StringRes val shortReason: Int = explanation
 )
 
 internal data class AccessEvidence(
@@ -54,15 +55,18 @@ internal val publisherCatalog = mapOf(
     "com.rovio.baba" to listOf(
         PublisherFinding(
             PublisherCategory.AD_TARGETING, R.string.finding_rovio_targeting,
-            rovioSource("§ 3 – personalize the ads you see in our Games")
+            rovioSource("§ 3 – personalize the ads you see in our Games"),
+            shortReason = R.string.finding_rovio_targeting_short
         ),
         PublisherFinding(
             PublisherCategory.AD_SHARING, R.string.finding_rovio_sharing,
-            rovioSource("§ 3, § 3.1 – share it with our advertising partners")
+            rovioSource("§ 3, § 3.1 – share it with our advertising partners"),
+            shortReason = R.string.finding_rovio_sharing_short
         ),
         PublisherFinding(
             PublisherCategory.ACTIVITY, R.string.finding_rovio_activity,
-            rovioSource("§ 4 – information about your progress or purchases in our Games")
+            rovioSource("§ 4 – information about your progress or purchases in our Games"),
+            shortReason = R.string.finding_rovio_activity_short
         ),
         PublisherFinding(
             PublisherCategory.ACTIVITY, R.string.finding_rovio_progress,
@@ -77,7 +81,8 @@ internal val publisherCatalog = mapOf(
     "com.android.chrome" to listOf(
         PublisherFinding(
             PublisherCategory.BROWSING, R.string.finding_chrome_history,
-            chromeSource("13844634", "Enhanced protection – the URLs you visit")
+            chromeSource("165139", "Sync tabs and browsing history – History and tabs"),
+            shortReason = R.string.finding_chrome_sync_short
         )
     )
 )
@@ -85,7 +90,7 @@ internal val publisherCatalog = mapOf(
 internal val publisherAccessCatalog = mapOf(
     "com.rovio.baba" to listOf(
         AccessEvidence(
-            setOf(permission.ACCESS_FINE_LOCATION, permission.ACCESS_COARSE_LOCATION, permission.ACCESS_BACKGROUND_LOCATION),
+            setOf(permission.ACCESS_FINE_LOCATION, permission.ACCESS_COARSE_LOCATION, PermissionNames.ACCESS_BACKGROUND_LOCATION),
             R.string.finding_rovio_location,
             PublisherSource(
                 R.string.source_rovio_play, ANGRY_BIRDS_PLAY,
@@ -106,7 +111,7 @@ internal val publisherAccessCatalog = mapOf(
     ),
     "com.android.chrome" to listOf(
         AccessEvidence(
-            setOf(permission.ACCESS_FINE_LOCATION, permission.ACCESS_COARSE_LOCATION, permission.ACCESS_BACKGROUND_LOCATION),
+            setOf(permission.ACCESS_FINE_LOCATION, permission.ACCESS_COARSE_LOCATION, PermissionNames.ACCESS_BACKGROUND_LOCATION),
             R.string.finding_chrome_location,
             chromeSource("142065", "How Chrome uses your location – Google Location Services")
         ),
@@ -119,8 +124,11 @@ internal val publisherAccessCatalog = mapOf(
 )
 
 internal data class PublisherApp(val app: AnalyzableApp, val findings: List<PublisherFinding>) {
-    val categories = findings.filter { it.outcome == EvidenceOutcome.REPORTED }
-        .map { it.category }.distinct()
+    fun summaryFindings(category: PublisherCategory? = null): List<PublisherFinding> =
+        findings.filter { it.outcome == EvidenceOutcome.REPORTED && (category == null || it.category == category) }
+            .distinctBy { it.category }
+
+    val categories = summaryFindings().map { it.category }
 }
 
 internal data class CategoryCoverage(val matches: List<PublisherApp>, val evaluatedCount: Int)

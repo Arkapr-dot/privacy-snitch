@@ -1,6 +1,8 @@
 package com.privacysnitch.app
 
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -23,13 +25,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.repeatOnLifecycle
 import com.privacysnitch.app.ui.theme.PrivacySnitchTheme
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK)
+        )
         setContent {
             PrivacySnitchTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
@@ -63,9 +66,7 @@ class MainActivity : ComponentActivity() {
             key(selection) {
                 val report by produceState<Result<AppPermissionReport>?>(null) {
                     lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                        value = withContext(Dispatchers.IO) {
-                            runCatching { packageManager.readAppPermissionReport(selection) }
-                        }
+                        value = scan.refreshReport(selection).await()
                     }
                 }
                 PermissionReport(
@@ -94,7 +95,7 @@ class MainActivity : ComponentActivity() {
                     PrivacyPage.FILTER -> PublisherAppList(
                         overview = overview,
                         category = filter,
-                        loadFailed = status.failed,
+                        scanStatus = status,
                         modifier = modifier,
                         onBack = goBack,
                         onApp = openApp
