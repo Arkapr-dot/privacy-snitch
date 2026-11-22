@@ -1,39 +1,49 @@
 # Privacy Snitch
 
-Privacy Snitch je aplikace pro Android, která ukazuje, jaká oprávnění mají aplikace v telefonu a co jejich vydavatelé veřejně uvádějí o práci s údaji. Sken probíhá lokálně.
+Privacy Snitch je nástroj pro Android, který pomáhá porozumět soukromí v telefonu. Ukazuje, co o práci s údaji uvádějí vydavatelé aplikací a jaká oprávnění těmto aplikacím udělil Android. Sken probíhá lokálně.
 
-Aktuální alfa je dostupná pod tagem [v0.1.0-alpha.2](https://github.com/Arkapr-dot/privacy-snitch/tree/v0.1.0-alpha.2).
+Aktuální vydání v Gitu je [v0.2.0 – Material 3 Redesign](https://github.com/Arkapr-dot/privacy-snitch/tree/v0.2.0). Historii změn najdeš v [CHANGELOG.md](CHANGELOG.md).
 
-## Co alfa umí
+## Co umí v0.2.0
 
-- Tlačítko **Skenovat** lokálně načte aplikace se spouštěcí aktivitou, které Android zpřístupní. Samotný Privacy Snitch se do skenu nezahrnuje.
-- Ve **Výsledcích kontroly** zvýrazní aplikace s povoleným sledovaným citlivým přístupem nebo doloženým nálezem vydavatele. Přes **Všechny** lze hledat podle názvu.
-- V detailu odděluje povolená, nepovolená a neznámá oprávnění. Po návratu ze systémového nastavení obnoví stav dané aplikace i ve výsledcích. Pokud existuje odpovídající podklad vydavatele, zobrazí vysvětlení, odkaz, pasáž a datum ověření.
-- Ve čtyřech kategoriích zvlášť zobrazí doložené nálezy k personalizaci reklam, sdílení s reklamními partnery, historii prohlížení a aktivitě v aplikaci.
+- **Přehled soukromí** v Material 3 nabízí sken, čas poslední kontroly, stručný seznam aplikací a odkaz na všechny výsledky.
+- **Kruhový graf** rozděluje analyzované aplikace do tří skupin podle sledovaných citlivých oprávnění. Každou aplikaci započítá jednou. Potvrzené udělení má přednost, u ostatních graf rozlišuje známý stav bez udělení a neúplné údaje.
+- **Výsledky kontroly** umožňují filtrovat aplikace s nálezem nebo hledat podle názvu ve všech výsledcích. Detail rozlišuje udělená, neudělená a neznámá oprávnění. Po návratu ze systémového nastavení obnoví stav dané aplikace i ve výsledcích.
+- **Podklady vydavatelů** pokrývají personalizaci reklam, sdílení s reklamními partnery, historii prohlížení a aktivitu v aplikaci. Detail uvádí dostupné podmínky, pasáž, odkaz a datum ověření.
 
-## Co se změnilo v alfa.2
+## Jak číst výsledky
 
-- Seznam a detail používají stejná pravidla pro polohu, fotky a videa. Pokud Android hlásí přístup, ale jeho přesný rozsah nejde určit, aplikace to uvede.
-- U Bluetooth se do výsledků započítávají povolené přístupy k vyhledávání, připojování nebo zviditelnění pro okolní zařízení od Androidu 12. Starší obecná oprávnění zůstávají v detailu.
-- Podmínky a odkazy na zdroje jsou vidět už ve výsledcích. Nález u Chrome vychází z volitelné synchronizace historie po přihlášení a zapnutí volby **Historie a karty**.
-- Při neúspěšném skenu zůstane dostupný poslední úspěšný výsledek s časem a upozorněním.
+**Deklarováno → Povoleno → Pozorováno → Odesláno** jsou čtyři samostatné otázky. Každá vyžaduje vlastní podklad.
 
-## Zdroje a pokrytí
+| Úroveň | Co znamená | Stav ve v0.2.0 |
+| --- | --- | --- |
+| Deklarováno | Co vydavatel veřejně uvádí o zpracování údajů a za jakých podmínek. | Lokální katalog. |
+| Povoleno | Jaká oprávnění Android aplikaci aktuálně hlásí jako udělená. | Lokální sken. |
+| Pozorováno | K jakým přístupům na zařízení skutečně došlo. | Plánováno. |
+| Odesláno | Jaké údaje zařízení skutečně odeslalo a kam. | Plánováno, podle dostupných důkazů. |
 
-Alfa používá malý lokální katalog podkladů pro **Chrome** a **Angry Birds 2**. Do přehledu se započítají, pokud jsou na telefonu dostupné k analýze. Chybějící podklad znamená, že stav dané kategorie zatím nebyl ověřen.
+Sken zahrnuje aplikace se spouštěcí aktivitou, které Android zpřístupní, s výjimkou samotného Privacy Snitch. Výsledky skenu zůstávají v paměti aplikace a nezálohují se.
 
-Oprávnění ukazuje, jaký přístup Android aplikaci povoluje. Podklady popisují, co vydavatel uvádí a za jakých podmínek. Výsledky skenu jsou v paměti aplikace a nezálohují se. Alfa automaticky nestahuje zásady soukromí ani EULA a neměří síťový provoz či skutečný přenos dat.
+Katalog obsahuje podklady pro **Chrome** a **Angry Birds 2**, pokud jsou tyto aplikace dostupné k analýze. Chybějící podklad znamená neověřený stav. Zásady soukromí ani EULA se automaticky nestahují. Ve v0.2.0 aplikace neměří skutečné přístupy ani síťový provoz a nezjišťuje osobní souhlas uživatele.
+
+## Plán vývoje
+
+- **v0.3** — rozšířit přehled telefonu a systémových informací.
+- **v0.4–v0.9** — postupně prověřit možnosti pozorování skutečných přístupů a síťové komunikace v mezích Androidu.
+- **v1.0** — stabilizovat dostupné funkce a zdokumentovat jejich pokrytí a omezení.
 
 ## Spuštění
 
-Projekt používá Kotlin a Jetpack Compose. K sestavení je potřeba Android SDK 37. Aplikace běží od Androidu 8.0 (API 26).
+Projekt používá Kotlin, Jetpack Compose a Material 3. K sestavení je potřeba Android SDK 37. Aplikace běží od Androidu 8.0 (API 26).
 
-1. Otevři klon repozitáře v Android Studiu a nech proběhnout synchronizaci Gradlu.
-2. Vyber konfiguraci `app` a spusť ji na emulátoru nebo zařízení.
+1. Otevři repozitář v Android Studiu a synchronizuj Gradle.
+2. Spusť konfiguraci `Privacy_Snitch.app` pro modul `:app` na zařízení nebo emulátoru.
 
-Sestavení, Android Lint a jednotkové testy lze spustit i z PowerShellu. Instrumentované testy vyžadují připojené zařízení nebo spuštěný emulátor.
+Příkazy z kořene projektu v PowerShellu. Instrumentované testy vyžadují zařízení nebo spuštěný emulátor.
 
 ```powershell
 .\gradlew.bat :app:assembleDebug :app:assembleRelease :app:lintDebug :app:testDebugUnitTest
 .\gradlew.bat :app:connectedDebugAndroidTest
 ```
+
+Označení vydání v Gitu je v0.2.0. Gradle v tomto vydání používá `versionName = "0.1.0-alpha.2"` a `versionCode = 3`.
