@@ -14,6 +14,7 @@ import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.launch
@@ -44,6 +45,8 @@ internal data class ScanStatus(
     val total: Int? = null,
     val failed: Boolean = false
 )
+
+private const val MIN_SCAN_VISIBLE_MS = 700L
 
 internal class ScanViewModel(application: Application) : AndroidViewModel(application) {
     var status by mutableStateOf(ScanStatus())
@@ -81,7 +84,8 @@ internal class ScanViewModel(application: Application) : AndroidViewModel(applic
 
     fun scan(locale: Locale) {
         if (status.running) return
-        status = ScanStatus(snapshot = status.snapshot, running = true)
+        val startedAt = SystemClock.elapsedRealtime()
+        status = status.copy(running = true, done = 0, total = null)
         val app = getApplication<Application>()
         viewModelScope.launch {
             packageReads.withLock {
@@ -100,6 +104,8 @@ internal class ScanViewModel(application: Application) : AndroidViewModel(applic
                         )
                         ScanSnapshot(reviews, Instant.now())
                     }
+                    val remaining = MIN_SCAN_VISIBLE_MS - (SystemClock.elapsedRealtime() - startedAt)
+                    if (remaining > 0) delay(remaining)
                     status = ScanStatus(snapshot = snapshot)
                 } catch (cancelled: CancellationException) {
                     throw cancelled

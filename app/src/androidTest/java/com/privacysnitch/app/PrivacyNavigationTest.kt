@@ -7,12 +7,15 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import org.junit.Assume.assumeTrue
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -44,6 +47,7 @@ class PrivacyNavigationTest {
         assumeTrue(activity.packageManager.findAnalyzableApps(activity.packageName).any {
             it.packageName == "com.android.chrome"
         })
+        val homeHistory = activity.getString(R.string.home_category_history)
         val history = activity.getString(R.string.publisher_browsing)
         val back = activity.getString(R.string.publisher_back)
         val claims = activity.getString(R.string.publisher_claims)
@@ -51,10 +55,12 @@ class PrivacyNavigationTest {
         val explanation = activity.getString(R.string.finding_chrome_history)
         val coverage = activity.getString(R.string.publisher_coverage_one, 1)
 
+        val apps = activity.getString(R.string.home_apps)
         compose.waitUntil(timeoutMillis = 10_000) {
-            compose.onAllNodesWithText(coverage).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText(apps).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText(history).performScrollTo().performClick()
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText(homeHistory))
+        compose.onNodeWithText(homeHistory).performClick()
         compose.onNodeWithText(coverage).assertIsDisplayed()
         compose.onNodeWithText(reason, substring = true).assertIsDisplayed()
         compose.onNodeWithText("Chrome").performClick()

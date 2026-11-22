@@ -9,10 +9,7 @@
     <string name="publisher_reason_sharing">sdílení s reklamními partnery</string>
     <string name="publisher_reason_browsing">navštívené weby</string>
     <string name="publisher_reason_activity">aktivita v aplikaci</string>
-    <string name="publisher_top">Kdo o tobě sbírá nejvíc?</string>
-    <string name="publisher_top_scope">Podle počtu doložených kategorií v údajích vydavatelů.</string>
     <string name="publisher_no_matches">V této kategorii zatím nemáme podklady pro žádnou dostupnou aplikaci.</string>
-    <string name="publisher_home_empty">Pro žádnou dostupnou aplikaci zatím nemáme podklady. Oprávnění v telefonu si můžeš prohlédnout níže.</string>
     <string name="publisher_phone_permissions">Oprávnění v telefonu</string>
     <string name="publisher_claims">Uvádí vydavatel</string>
     <string name="publisher_unverified">Zatím neověřeno</string>
@@ -49,9 +46,8 @@
     <string name="finding_chrome_location">Pokud webu v Chrome povolíš polohu, Google uvádí, že Chrome pošle údaje službě určování polohy Google a odhad může předat danému webu.</string>
     <string name="finding_chrome_camera_mic">Google uvádí, že weby v Chrome mohou požádat o kameru nebo mikrofon. Přístup danému webu můžeš povolit nebo zamítnout.</string>
     <string name="scan_button">Skenovat</string>
+    <string name="scan_running_button">Probíhá sken…</string>
     <string name="scan_loading">Načítám dostupné aplikace…</string>
-    <string name="scan_progress">Kontroluji oprávnění: %1$d z %2$d</string>
-    <string name="scan_summary">Načtené aplikace: %1$d · s podklady vydavatele: %2$d</string>
     <string name="scan_time">Poslední sken: %1$s</string>
     <string name="scan_unknown">Stav oprávnění neznámý · počet aplikací: %1$d</string>
     <string name="scan_failed">Sken se nepodařilo dokončit. Zkus ho spustit znovu.</string>
@@ -68,10 +64,30 @@
     <string name="scan_granted_icon">Povoleno: %1$s</string>
     <string name="scan_close">Zavřít</string>
     <string name="publisher_absence_heading">Výslovně vyloučeno: %1$s</string>
-    <string name="publisher_conditional_scope">Nálezy mohou záviset na nastavení nebo souhlasu.</string>
     <string name="finding_chrome_sync_short">Po přihlášení a zapnutí historie a karet může Chrome synchronizovat historii do účtu Google.</string>
     <string name="finding_rovio_targeting_short">Rovio může využít údaje o aktivitě k personalizaci reklam.</string>
     <string name="finding_rovio_sharing_short">Rovio může se souhlasem sdílet údaje s reklamními partnery.</string>
     <string name="finding_rovio_activity_short">Rovio může shromažďovat údaje o postupu ve hře a dalších herních aktivitách.</string>
     <string name="scan_stale">Aktualizace selhala · zobrazen je poslední úspěšný sken.</string>
+    <string name="home_title">Přehled soukromí</string>
+    <string name="home_apps">Aplikace</string>
+    <string name="home_show_all">Zobrazit všechny</string>
+    <plurals name="home_category_matches">
+        <item quantity="one">%1$d aplikace</item>
+        <item quantity="few">%1$d aplikace</item>
+        <item quantity="other">%1$d aplikací</item>
+    </plurals>
+    <string name="home_publisher">Podklady vydavatelů</string>
+    <string name="home_sources">Aplikace s podklady: %1$d</string>
+    <string name="home_category_ads">Personalizace reklam</string>
+    <string name="home_category_sharing">Sdílení s reklamními partnery</string>
+    <string name="home_category_history">Historie prohlížení</string>
+    <string name="home_category_activity">Aktivita v aplikaci</string>
+    <string name="home_access_granted">Citlivé oprávnění uděleno</string>
+    <string name="home_access_known">Bez uděleného citlivého oprávnění</string>
+    <string name="home_access_unknown">Neúplné údaje</string>
+    <string name="home_chart_no_data">Výsledky kontroly zatím nejsou dostupné.</string>
+    <string name="home_chart_empty">Žádné aplikace ke kontrole.</string>
+    <string name="home_legend_item">%1$d · %2$s</string>
+    <string name="home_chart_title">Citlivá oprávnění</string>
 </resources>
