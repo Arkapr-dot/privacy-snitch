@@ -6,11 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 
-internal val featuredAccessCategories = setOf(
-    PermissionCategory.CAMERA, PermissionCategory.MICROPHONE, PermissionCategory.LOCATION,
-    PermissionCategory.BLUETOOTH, PermissionCategory.CONTACTS, PermissionCategory.MEDIA
-)
-
 @Composable
 internal fun AccessIcon(category: PermissionCategory, description: String?, modifier: Modifier = Modifier) {
     val icon = when (category) {

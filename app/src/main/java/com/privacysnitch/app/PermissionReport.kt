@@ -53,6 +53,9 @@ internal fun PermissionReport(
             .filter { showOther || it.granted != false }
             .groupBy { it.grantMethod }
             .toSortedMap()
+            .mapValues { (_, permissions) ->
+                permissions.groupBy { it.detailGroup() }.toSortedMap().entries.toList()
+            }
     }
 
     Surface(modifier.fillMaxSize(), color = Color.White) {
@@ -103,7 +106,7 @@ internal fun PermissionReport(
                                     Text(stringResource(R.string.phone_access_none), Modifier.padding(20.dp))
                                 }
                             }
-                            for ((method, permissions) in groups) {
+                            for ((method, categories) in groups) {
                                 item(key = "method:${method.name}") {
                                     Text(
                                         stringResource(method.title),
@@ -113,8 +116,7 @@ internal fun PermissionReport(
                                         color = MaterialTheme.colorScheme.primary
                                     )
                                 }
-                                val categories = permissions.groupBy { it.detailGroup() }.toSortedMap()
-                                items(categories.entries.toList(), key = { "permissions:${method.name}:${it.key.name}" }) { (category, entries) ->
+                                items(categories, key = { "permissions:${method.name}:${it.key.name}" }) { (category, entries) ->
                                     PermissionGroup(category, entries, report.review, accessEvidence)
                                 }
                             }

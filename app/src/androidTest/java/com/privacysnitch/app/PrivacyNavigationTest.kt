@@ -1,21 +1,23 @@
 package com.privacysnitch.app
 
 import android.graphics.Bitmap
-import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assume.assumeTrue
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -67,13 +69,6 @@ class PrivacyNavigationTest {
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodesWithText(claims).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText(activity.getString(R.string.permission_group_other))
-            .assert(SemanticsMatcher("Czech access action and granted state") { node ->
-                node.config.getOrNull(SemanticsActions.OnClick)?.label ==
-                    activity.getString(R.string.phone_access_action) &&
-                    node.config.getOrNull(SemanticsProperties.StateDescription) ==
-                    activity.getString(R.string.permission_granted)
-            })
         compose.onNodeWithText(claims).performClick()
         compose.onNodeWithText(explanation).performScrollTo().assertIsDisplayed()
 
@@ -85,5 +80,63 @@ class PrivacyNavigationTest {
         compose.onNodeWithText(history).assertIsDisplayed()
         compose.onNodeWithText(coverage).assertIsDisplayed()
         compose.onNodeWithText(reason, substring = true).assertIsDisplayed()
+    }
+}
+
+class PermissionGroupsTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun permissionGroupExpandsAndExposesGrantAndTechnicalDetails() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val app = AnalyzableApp("test.app", "Testovací aplikace")
+        val permission = ReportedPermission(
+            name = "android.permission.INTERNET",
+            explanation = explainPermission("android.permission.INTERNET"),
+            systemLabel = null,
+            systemDescription = null,
+            granted = true,
+            implicit = false,
+            grantMethod = PermissionGrantMethod.TECHNICAL,
+            definedBy = "android"
+        )
+        val report = AppPermissionReport(
+            app = app,
+            icon = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888),
+            permissions = listOf(permission),
+            review = AppReview(app, emptyList())
+        )
+        compose.setContent {
+            PermissionReport(Result.success(report), {}, Modifier, emptyList(), emptyList())
+        }
+
+        val title = context.getString(R.string.permission_title_internet)
+        val groupTitle = context.getString(R.string.group_network_connections)
+        val group = compose.onNode(hasText(groupTitle) and hasClickAction())
+        val collapsed = SemanticsMatcher.expectValue(
+            SemanticsProperties.StateDescription, context.getString(R.string.group_collapsed)
+        )
+        val expanded = SemanticsMatcher.expectValue(
+            SemanticsProperties.StateDescription, context.getString(R.string.group_expanded)
+        )
+        compose.onNodeWithText(context.getString(R.string.grant_technical)).assertIsDisplayed()
+        group.assert(collapsed)
+            .assert(hasText(context.getString(R.string.group_permission_count, 1)))
+        compose.onNodeWithText(title).assertDoesNotExist()
+
+        group.performClick().assert(expanded)
+        val row = compose.onNode(hasText(title) and hasClickAction())
+        row.assert(collapsed).assert(hasText(context.getString(R.string.permission_granted)))
+        compose.onNodeWithText(permission.name).assertDoesNotExist()
+
+        row.performClick().assert(expanded)
+            .assert(hasText(context.getString(R.string.permission_granted)))
+        compose.onNodeWithText(permission.name).assertIsDisplayed()
+        row.performClick().assert(collapsed)
+        compose.onNodeWithText(permission.name).assertDoesNotExist()
+
+        group.performClick().assert(collapsed)
+        compose.onNodeWithText(title).assertDoesNotExist()
     }
 }
