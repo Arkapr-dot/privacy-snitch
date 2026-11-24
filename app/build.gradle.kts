@@ -13,8 +13,8 @@ android {
         applicationId = "com.privacysnitch.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.1.0-alpha.2"
+        versionCode = 4
+        versionName = "0.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

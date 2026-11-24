@@ -21,6 +21,7 @@ import androidx.lifecycle.repeatOnLifecycle
 internal fun ComponentActivity.PermissionBrowser(modifier: Modifier) {
     var page by rememberSaveable { mutableStateOf(PrivacyPage.HOME) }
     var filter by rememberSaveable { mutableStateOf(PublisherCategory.BROWSING) }
+    var accessGroup by rememberSaveable { mutableStateOf(HomeAccessGroup.GRANTED) }
     var selectedPackage by rememberSaveable { mutableStateOf<String?>(null) }
     val stateHolder = rememberSaveableStateHolder()
     val locale = LocalConfiguration.current.locales[0]
@@ -54,7 +55,11 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier) {
         }
     } else {
         val openApp: (String) -> Unit = { selectedPackage = it }
-        val pageState = if (page == PrivacyPage.FILTER) filter.name else page.name
+        val pageState = when (page) {
+            PrivacyPage.FILTER -> filter.name
+            PrivacyPage.CHART -> "${page.name}:${accessGroup.name}"
+            else -> page.name
+        }
         stateHolder.SaveableStateProvider(pageState) {
             when (page) {
                 PrivacyPage.HOME -> PrivacyHome(
@@ -64,9 +69,16 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier) {
                     modifier = modifier,
                     onFilter = { filter = it; page = PrivacyPage.FILTER },
                     onAll = { page = PrivacyPage.ALL },
+                    onAccessGroup = {
+                        stateHolder.removeState("${PrivacyPage.CHART.name}:${it.name}")
+                        accessGroup = it
+                        page = PrivacyPage.CHART
+                    },
                     onPermissions = { page = PrivacyPage.PHONE },
+                    onPhoneSystem = { page = PrivacyPage.SYSTEM },
                     onApp = openApp
                 )
+                PrivacyPage.SYSTEM -> PhoneSystem(modifier, onBack = goBack, onApp = openApp)
                 PrivacyPage.FILTER -> PublisherAppList(
                     overview = overview,
                     category = filter,
@@ -75,9 +87,10 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier) {
                     onBack = goBack,
                     onApp = openApp
                 )
-                PrivacyPage.ALL, PrivacyPage.PHONE -> ScanResults(
+                PrivacyPage.ALL, PrivacyPage.PHONE, PrivacyPage.CHART -> ScanResults(
                     scanStatus = status,
                     phoneOnly = page == PrivacyPage.PHONE,
+                    accessGroup = accessGroup.takeIf { page == PrivacyPage.CHART },
                     modifier = modifier,
                     onBack = goBack,
                     onApp = openApp
@@ -87,4 +100,4 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier) {
     }
 }
 
-private enum class PrivacyPage { HOME, ALL, FILTER, PHONE }
+private enum class PrivacyPage { HOME, ALL, FILTER, PHONE, SYSTEM, CHART }

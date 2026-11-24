@@ -13,6 +13,9 @@ internal enum class PermissionCategory(@get:StringRes val title: Int) {
     MEDIA(R.string.permission_group_media),
     ADS(R.string.permission_group_ads),
     KEYBOARD(R.string.permission_group_keyboard),
+    SYNC(R.string.permission_sync_group),
+    AUDIO(R.string.permission_audio_group),
+    OPERATIONS(R.string.permission_operations_group),
     OTHER(R.string.permission_group_other)
 }
 
@@ -148,7 +151,97 @@ private val permissionExplanations = mapOf(
         PermissionCategory.ADS,
         R.string.permission_title_access_adservices_attribution,
         R.string.permission_description_access_adservices_attribution
-    )
+    ),
+    "android.permission.ACCESS_ADSERVICES_AD_ID" to PermissionExplanation(
+        PermissionCategory.ADS, R.string.group_ad_ad_id_title, R.string.group_ad_ad_id_description
+    ),
+    "android.permission.ACCESS_ADSERVICES_CUSTOM_AUDIENCE" to PermissionExplanation(
+        PermissionCategory.ADS, R.string.group_ad_custom_audience_title, R.string.group_ad_custom_audience_description
+    ),
+    "android.permission.ACCESS_ADSERVICES_TOPICS" to PermissionExplanation(
+        PermissionCategory.ADS, R.string.group_ad_topics_title, R.string.group_ad_topics_description
+    ),
+    "android.permission.ACCESS_ADSERVICES_AD_SELECTION" to PermissionExplanation(
+        PermissionCategory.ADS, R.string.group_ad_ad_selection_title, R.string.group_ad_ad_selection_description
+    ),
+    "android.permission.ACCESS_ADSERVICES_PROTECTED_SIGNALS" to PermissionExplanation(
+        PermissionCategory.ADS, R.string.group_ad_protected_signals_title, R.string.group_ad_protected_signals_description
+    ),
+    "android.permission.FOREGROUND_SERVICE" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_foreground_service_title, R.string.perm_extra_foreground_service_description
+    ),
+    "android.permission.FOREGROUND_SERVICE_DATA_SYNC" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_foreground_service_data_sync_title, R.string.perm_extra_foreground_service_data_sync_description
+    ),
+    "android.permission.FOREGROUND_SERVICE_LOCATION" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_foreground_service_location_title, R.string.perm_extra_foreground_service_location_description
+    ),
+    "android.permission.FOREGROUND_SERVICE_MICROPHONE" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_foreground_service_microphone_title, R.string.perm_extra_foreground_service_microphone_description
+    ),
+    "android.permission.FOREGROUND_SERVICE_CAMERA" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_foreground_service_camera_title, R.string.perm_extra_foreground_service_camera_description
+    ),
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_foreground_service_media_playback_title, R.string.perm_extra_foreground_service_media_playback_description
+    ),
+    "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_foreground_service_connected_device_title, R.string.perm_extra_foreground_service_connected_device_description
+    ),
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_foreground_service_media_projection_title, R.string.perm_extra_foreground_service_media_projection_description
+    ),
+    "android.permission.FOREGROUND_SERVICE_PHONE_CALL" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_foreground_service_phone_call_title, R.string.perm_extra_foreground_service_phone_call_description
+    ),
+    "android.permission.FOREGROUND_SERVICE_SPECIAL_USE" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_foreground_service_special_use_title, R.string.perm_extra_foreground_service_special_use_description
+    ),
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_foreground_service_media_processing_title, R.string.perm_extra_foreground_service_media_processing_description
+    ),
+    "android.permission.WAKE_LOCK" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_wake_lock_title, R.string.perm_extra_wake_lock_description
+    ),
+    "android.permission.RECEIVE_BOOT_COMPLETED" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_receive_boot_completed_title, R.string.perm_extra_receive_boot_completed_description
+    ),
+    "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_request_ignore_battery_optimizations_title, R.string.perm_extra_request_ignore_battery_optimizations_description
+    ),
+    "android.permission.VIBRATE" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_vibrate_title, R.string.perm_extra_vibrate_description
+    ),
+    "android.permission.MODIFY_AUDIO_SETTINGS" to PermissionExplanation(
+        PermissionCategory.AUDIO, R.string.perm_extra_modify_audio_settings_title, R.string.perm_extra_modify_audio_settings_description
+    ),
+    "android.permission.ACCESS_NOTIFICATION_POLICY" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_access_notification_policy_title, R.string.perm_extra_access_notification_policy_description
+    ),
+    "android.permission.CHANGE_NETWORK_STATE" to PermissionExplanation(
+        PermissionCategory.NETWORK, R.string.perm_extra_change_network_state_title, R.string.perm_extra_change_network_state_description
+    ),
+    "android.permission.CHANGE_WIFI_STATE" to PermissionExplanation(
+        PermissionCategory.NETWORK, R.string.perm_extra_change_wifi_state_title, R.string.perm_extra_change_wifi_state_description
+    ),
+    "android.permission.READ_SYNC_SETTINGS" to PermissionExplanation(
+        PermissionCategory.SYNC, R.string.perm_extra_read_sync_settings_title, R.string.perm_extra_read_sync_settings_description
+    ),
+    "android.permission.WRITE_SYNC_SETTINGS" to PermissionExplanation(
+        PermissionCategory.SYNC, R.string.perm_extra_write_sync_settings_title, R.string.perm_extra_write_sync_settings_description
+    ),
+    "android.permission.READ_SYNC_STATS" to PermissionExplanation(
+        PermissionCategory.SYNC, R.string.perm_extra_read_sync_stats_title, R.string.perm_extra_read_sync_stats_description
+    ),
+    "android.permission.ACCESS_LOCATION_EXTRA_COMMANDS" to PermissionExplanation(
+        PermissionCategory.LOCATION, R.string.perm_extra_access_location_extra_commands_title, R.string.perm_extra_access_location_extra_commands_description
+    ),
+    "android.permission.SCHEDULE_EXACT_ALARM" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_schedule_exact_alarm_title, R.string.perm_extra_schedule_exact_alarm_description
+    ),
+    "android.permission.SYSTEM_ALERT_WINDOW" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_extra_system_alert_window_title, R.string.perm_extra_system_alert_window_description
+    ),
 )
 
 internal fun explainPermission(name: String): PermissionExplanation? = permissionExplanations[name]

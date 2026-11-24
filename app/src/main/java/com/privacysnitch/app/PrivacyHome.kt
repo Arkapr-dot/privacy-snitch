@@ -42,7 +42,9 @@ internal fun PrivacyHome(
     modifier: Modifier,
     onFilter: (PublisherCategory) -> Unit,
     onAll: () -> Unit,
+    onAccessGroup: (HomeAccessGroup) -> Unit,
     onPermissions: () -> Unit,
+    onPhoneSystem: () -> Unit,
     onApp: (String) -> Unit
 ) {
     var showHow by rememberSaveable { mutableStateOf(false) }
@@ -61,12 +63,15 @@ internal fun PrivacyHome(
             item(key = "home_scan") { ScanSummary(scanStatus, onScan) }
             item(key = "home_chart") {
                 HomeHeading(R.string.home_chart_title)
-                PermissionOverviewChart(snapshot?.reviews)
+                PermissionOverviewChart(snapshot?.reviews, onAccessGroup)
             }
             item(key = "home_actions") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = onPermissions) {
                         Text(stringResource(R.string.publisher_phone_permissions))
+                    }
+                    TextButton(onClick = onPhoneSystem) {
+                        Text(stringResource(R.string.phone_system_title))
                     }
                 }
             }

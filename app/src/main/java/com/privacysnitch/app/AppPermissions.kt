@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.content.pm.PermissionInfo
 import android.os.Build
 import androidx.core.graphics.drawable.toBitmap
 
@@ -15,7 +16,9 @@ internal data class ReportedPermission(
     val systemLabel: String?,
     val systemDescription: String?,
     val granted: Boolean?,
-    val implicit: Boolean
+    val implicit: Boolean,
+    val grantMethod: PermissionGrantMethod,
+    val definedBy: String?
 )
 
 internal data class AppPermissionReport(
@@ -41,16 +44,18 @@ internal fun PackageManager.readAppPermissionReport(packageName: String): AppPer
     val label = info.applicationInfo?.loadLabel(this)?.toString() ?: packageName
     val icon = getApplicationIcon(packageName).toBitmap(width = 144, height = 144)
     val grants = info.permissionGrants()
-    val permissions = grants.map { (name, granted, implicit) ->
+    val permissions = grants.distinctBy { it.name }.map { (name, granted, implicit) ->
         val explanation = explainPermission(name)
-        val permissionInfo = if (explanation == null) findPermissionInfo(name) else null
+        val permissionInfo = findPermissionInfo(name)
         ReportedPermission(
             name = name,
             explanation = explanation,
-            systemLabel = permissionInfo?.loadLabel(this)?.toString()?.takeIf { it.isNotBlank() && it != name },
-            systemDescription = permissionInfo?.loadDescription(this)?.toString()?.takeIf { it.isNotBlank() },
+            systemLabel = permissionInfo?.takeIf { explanation == null }?.loadLabel(this)?.toString()?.takeIf { it.isNotBlank() && it != name },
+            systemDescription = permissionInfo?.takeIf { explanation == null }?.loadDescription(this)?.toString()?.takeIf { it.isNotBlank() },
             granted = granted,
-            implicit = implicit
+            implicit = implicit,
+            grantMethod = permissionInfo.grantMethod(),
+            definedBy = permissionInfo?.packageName
         )
     }.sortedBy { it.name }
     val app = AnalyzableApp(packageName, label, info.lastUpdateTime)
@@ -77,4 +82,28 @@ private fun PackageManager.findPermissionInfo(name: String) =
         getPermissionInfo(name, 0)
     } catch (_: PackageManager.NameNotFoundException) {
         null
+    } catch (_: SecurityException) {
+        null
     }
+
+internal enum class PermissionGrantMethod(val title: Int) {
+    USER(R.string.grant_user),
+    TECHNICAL(R.string.grant_technical),
+    SPECIAL(R.string.grant_special),
+    UNKNOWN(R.string.grant_unknown)
+}
+
+@Suppress("DEPRECATION") // Android 8.0 and 8.1 expose the combined value.
+private fun PermissionInfo?.grantMethod(): PermissionGrantMethod {
+    if (this == null) return PermissionGrantMethod.UNKNOWN
+    val base = if (Build.VERSION.SDK_INT >= 28) protection else protectionLevel and PermissionInfo.PROTECTION_MASK_BASE
+    val flags = if (Build.VERSION.SDK_INT >= 28) protectionFlags else protectionLevel and PermissionInfo.PROTECTION_MASK_FLAGS
+    return when (base) {
+        PermissionInfo.PROTECTION_DANGEROUS -> PermissionGrantMethod.USER
+        PermissionInfo.PROTECTION_NORMAL -> if (flags == 0) PermissionGrantMethod.TECHNICAL else PermissionGrantMethod.SPECIAL
+        PermissionInfo.PROTECTION_SIGNATURE,
+        PermissionInfo.PROTECTION_SIGNATURE_OR_SYSTEM,
+        PermissionInfo.PROTECTION_INTERNAL -> PermissionGrantMethod.SPECIAL
+        else -> PermissionGrantMethod.UNKNOWN
+    }
+}

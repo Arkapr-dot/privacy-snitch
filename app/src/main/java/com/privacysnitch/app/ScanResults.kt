@@ -32,7 +32,8 @@ internal fun ScanResults(
     phoneOnly: Boolean,
     modifier: Modifier,
     onBack: () -> Unit,
-    onApp: (String) -> Unit
+    onApp: (String) -> Unit,
+    accessGroup: HomeAccessGroup? = null
 ) {
     var showAll by rememberSaveable { mutableStateOf(false) }
     var search by rememberSaveable { mutableStateOf("") }
@@ -41,10 +42,12 @@ internal fun ScanResults(
     val findingsByPackage = remember(snapshot) {
         snapshot?.publisherOverview?.apps.orEmpty().associate { it.app.packageName to it.summaryFindings() }
     }
-    val rows = remember(snapshot, showAll, search, phoneOnly) {
+    val rows = remember(snapshot, showAll, search, phoneOnly, accessGroup) {
         snapshot?.reviews.orEmpty().filter { review ->
             if (showAll) {
                 review.app.label.contains(search.trim(), ignoreCase = true)
+            } else if (accessGroup != null) {
+                review.homeAccessGroup() == accessGroup
             } else {
                 review.hasSensitiveGrant ||
                     (!phoneOnly && findingsByPackage[review.app.packageName].orEmpty().isNotEmpty())
@@ -73,7 +76,7 @@ internal fun ScanResults(
                         FilterChip(
                             selected = !showAll,
                             onClick = { showAll = false; listState.requestScrollToItem(0) },
-                            label = { Text(stringResource(R.string.scan_filter_findings)) },
+                            label = { Text(stringResource(accessGroup?.label ?: R.string.scan_filter_findings)) },
                             modifier = Modifier.weight(1f)
                         )
                         FilterChip(

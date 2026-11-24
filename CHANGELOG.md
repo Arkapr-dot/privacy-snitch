@@ -1,5 +1,12 @@
 # Historie změn
 
+## [v0.3.0](https://github.com/Arkapr-dot/privacy-snitch/tree/v0.3.0) – Telefon a systém
+
+- Přehled zařízení a dostupných systémových aplikací s odkazy do detailu oprávnění.
+- Interaktivní kruhový graf otevírá filtrované výsledky. Návrat z detailu obnoví filtr a pozici seznamu.
+- Rozbalovací skupiny v detailu rozlišují způsob udělování a aktuální stav oprávnění. Rozšířený český katalog popisuje například AdServices, služby v popředí a synchronizaci.
+- Údaj o přesnosti polohy je označen jako souhrn skupiny Poloha.
+
 ## [v0.2.0](https://github.com/Arkapr-dot/privacy-snitch/tree/v0.2.0) – Material 3 Redesign
 
 - Nový **Přehled soukromí** s kruhovým grafem citlivých oprávnění, kompaktním seznamem aplikací a odkazem na všechny výsledky.
