@@ -76,8 +76,10 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier) {
                     },
                     onPermissions = { page = PrivacyPage.PHONE },
                     onPhoneSystem = { page = PrivacyPage.SYSTEM },
+                    onPolicy = { page = PrivacyPage.POLICY },
                     onApp = openApp
                 )
+                PrivacyPage.POLICY -> PrivacyPolicy(modifier, onBack = goBack)
                 PrivacyPage.SYSTEM -> PhoneSystem(modifier, onBack = goBack, onApp = openApp)
                 PrivacyPage.FILTER -> PublisherAppList(
                     overview = overview,
@@ -100,4 +102,4 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier) {
     }
 }
 
-private enum class PrivacyPage { HOME, ALL, FILTER, PHONE, SYSTEM, CHART }
+private enum class PrivacyPage { HOME, ALL, FILTER, PHONE, SYSTEM, CHART, POLICY }
