@@ -7,6 +7,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
+import android.net.Uri
 import android.os.Build
 import android.os.Process
 import android.provider.Settings
@@ -108,15 +109,16 @@ private fun NetworkStats.samples(): List<DataUsageSample> = buildList {
 }
 
 @Composable
-internal fun DataUsageSection(uid: Int) {
+internal fun rememberDataUsage(uid: Int?): DataUsageState {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val state by produceState<DataUsageState>(DataUsageState.Loading, uid, lifecycle) {
+        if (uid == null) return@produceState
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             value = withContext(Dispatchers.IO) { context.readDataUsage(uid) }
         }
     }
-    DataUsageContent(state)
+    return state
 }
 
 @Composable
@@ -168,13 +170,14 @@ private fun DataUsageNote(label: Int) {
 }
 
 @Composable
-internal fun SettingsLink(label: Int, action: String) {
+internal fun SettingsLink(label: Int, action: String, packageName: String? = null) {
     val context = LocalContext.current
-    var failed by remember(action) { mutableStateOf(false) }
+    var failed by remember(action, packageName) { mutableStateOf(false) }
     TextButton(
         onClick = {
             failed = try {
-                context.startActivity(Intent(action))
+                val target = packageName?.let { Uri.fromParts("package", it, null) }
+                context.startActivity(Intent(action, target))
                 false
             } catch (_: ActivityNotFoundException) {
                 true

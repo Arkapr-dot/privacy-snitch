@@ -1,17 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="privacy_logo_background">#E5F0EC</color>
-    <string name="publisher_targeting">Cílí na tebe reklamu</string>
-    <string name="publisher_sharing">Sdílí údaje s reklamními partnery</string>
-    <string name="publisher_browsing">Sbírá historii prohlížení</string>
-    <string name="publisher_activity">Zaznamenává, co v aplikaci děláš</string>
     <string name="publisher_reason_targeting">personalizace reklam</string>
     <string name="publisher_reason_sharing">sdílení s reklamními partnery</string>
     <string name="publisher_reason_browsing">navštívené weby</string>
     <string name="publisher_reason_activity">aktivita v aplikaci</string>
     <string name="publisher_no_matches">V této kategorii zatím nemáme podklady pro žádnou dostupnou aplikaci.</string>
     <string name="publisher_phone_permissions">Oprávnění v telefonu</string>
-    <string name="publisher_claims">Uvádí vydavatel</string>
     <string name="publisher_unverified">Zatím neověřeno</string>
     <string name="publisher_verified_on">Ověřeno %1$s</string>
     <string name="publisher_open_source">Zdroj: %1$s</string>
@@ -27,17 +22,14 @@
     <string name="publisher_coverage_many">Nálezy: %1$d · prověřeno: %2$d</string>
     <string name="publisher_no_findings">Podklady pro prověřené aplikace v této kategorii neuvádějí nález.</string>
     <string name="publisher_passage">Pasáž: %1$s</string>
-    <string name="publisher_document_date">Dokument aktualizován %1$s</string>
-    <string name="phone_access_title">Povolené přístupy</string>
+    <string name="publisher_document_date">Datum dokumentu: %1$s</string>
     <string name="phone_access_show_all">Zobrazit i nepovolená oprávnění</string>
     <string name="phone_access_hide_all">Skrýt nepovolená oprávnění</string>
     <string name="phone_access_unknown">Stav se nepodařilo zjistit</string>
     <string name="phone_access_none">Android u této aplikace neuvádí žádné povolené přístupy.</string>
-    <string name="phone_access_local">V telefonu</string>
     <string name="phone_access_publisher">Co uvádí vydavatel</string>
     <string name="phone_access_no_evidence">K tomuto přístupu zatím nemáme podklad.</string>
     <string name="phone_access_settings">Otevřít nastavení aplikace</string>
-    <string name="phone_access_settings_error">Nastavení aplikace se nepodařilo otevřít.</string>
     <string name="source_rovio_help">Nápověda Angry Birds 2</string>
     <string name="source_rovio_play">Angry Birds 2 na Google Play</string>
     <string name="finding_rovio_progress">Nápověda Angry Birds 2 uvádí, že postup v úkolech Treasure Pass uloží i offline a po připojení ho automaticky synchronizuje.</string>

@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.content.pm.PermissionInfo
 import android.os.Build
 import androidx.core.graphics.drawable.toBitmap
+import java.time.Instant
 
 internal data class AnalyzableApp(val packageName: String, val label: String, val iconRevision: Long = 0)
 
@@ -27,7 +28,8 @@ internal data class AppPermissionReport(
     val icon: Bitmap,
     val permissions: List<ReportedPermission>,
     val review: AppReview,
-    val uid: Int? = null
+    val uid: Int? = null,
+    val readAt: Instant = Instant.now()
 )
 
 @Suppress("DEPRECATION") // The int flag overload also supports Android 8–12.

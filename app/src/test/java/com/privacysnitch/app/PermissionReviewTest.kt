@@ -143,4 +143,26 @@ class PermissionReviewTest {
         assertEquals(DataUsage(sent = 12, received = 120, sentInBackground = 7), summarizeDataUsage(10, samples))
         assertEquals(DataUsage(0, 0, 0), summarizeDataUsage(12, samples))
     }
+
+    @Test
+    fun sentLayerSeparatesNotCheckedFromNothingRecorded() {
+        fun ready(sent: Long, received: Long) =
+            DataUsageState.Ready(DataUsage(sent, received, 0), includesMobile = true, sharedUid = false).evidence()
+        assertEquals(SentEvidence.NotChecked, DataUsageState.AccessNeeded.evidence())
+        assertEquals(SentEvidence.Unavailable, DataUsageState.Failed.evidence())
+        assertEquals(SentEvidence.NothingRecorded, ready(0, 0))
+        assertEquals(SentEvidence.Volume(0), ready(0, 5))
+        assertEquals(SentEvidence.Volume(7), ready(7, 5))
+    }
+
+    @Test
+    fun everyCatalogEntryKeepsItsSource() {
+        val sources = publisherCatalog.values.flatten().map { it.source } +
+            publisherAccessCatalog.values.flatten().map { it.source }
+        for (source in sources) {
+            assertTrue(source.url.startsWith("https://"))
+            assertTrue(source.passage.isNotBlank())
+            assertTrue(source.documentDate == null || source.documentDate <= source.verifiedOn)
+        }
+    }
 }

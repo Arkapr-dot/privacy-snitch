@@ -57,7 +57,7 @@ internal fun PublisherAppList(
                         Text(
                             stringResource(
                                 when {
-                                    coverage?.evaluatedCount == 0 -> R.string.publisher_no_matches
+                                    coverage.evaluatedCount == 0 -> R.string.publisher_no_matches
                                     else -> R.string.publisher_no_findings
                                 }
                             )

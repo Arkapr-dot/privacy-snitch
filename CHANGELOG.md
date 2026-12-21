@@ -1,5 +1,13 @@
 # Historie změn
 
+## v0.4.0 – Čtyři vrstvy důkazů
+
+- Detail aplikace rozděluje informace na Deklarováno, Povoleno, Pozorováno a Odesláno. Každá vrstva uvádí, co je doložené a co Privacy Snitch nezjišťuje nebo zjistit nemůže.
+- U oprávnění je vidět čas, kdy je Android nahlásil.
+- Kategorie podkladů mají neutrální názvy. Dřívější nadpis „Sbírá historii prohlížení“ zahrnoval i volitelnou synchronizaci.
+- Katalog vydavatelů nově obsahuje YouTube, Google, Mapy Google, Spotify, Netflix, Firefox, Telegram a WhatsApp.
+- Odstraněn nepoužívaný a duplicitní kód.
+
 ## v0.3.1 – Osobní údaje a přenesená data
 
 - Mezi citlivá oprávnění nově patří SMS, historie hovorů, telefon, kalendář a tělesné senzory. Aplikace s těmito přístupy se dříve zobrazovaly jako bez uděleného citlivého oprávnění.

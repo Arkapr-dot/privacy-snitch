@@ -1,0 +1,118 @@
+package com.privacysnitch.app
+
+import android.os.Build
+import android.provider.Settings
+import android.text.format.Formatter
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+
+/** Four separate kinds of evidence. One layer never proves another. */
+internal enum class EvidenceLayer(@get:StringRes val title: Int) {
+    DECLARED(R.string.layer_declared),
+    ALLOWED(R.string.layer_allowed),
+    OBSERVED(R.string.layer_observed),
+    SENT(R.string.layer_sent)
+}
+
+internal sealed interface SentEvidence {
+    data object NotChecked : SentEvidence
+    data object Unavailable : SentEvidence
+    data object Loading : SentEvidence
+    /** Android was asked and recorded no traffic in the measured networks and period. */
+    data object NothingRecorded : SentEvidence
+    data class Volume(val sentBytes: Long) : SentEvidence
+}
+
+internal fun DataUsageState.evidence(): SentEvidence = when (this) {
+    DataUsageState.Loading -> SentEvidence.Loading
+    DataUsageState.AccessNeeded -> SentEvidence.NotChecked
+    DataUsageState.Failed -> SentEvidence.Unavailable
+    is DataUsageState.Ready ->
+        if (usage.sent == 0L && usage.received == 0L) SentEvidence.NothingRecorded
+        else SentEvidence.Volume(usage.sent)
+}
+
+@Composable
+internal fun layerSummary(layer: EvidenceLayer, report: AppPermissionReport, statements: Int, usage: DataUsageState): String =
+    when (layer) {
+        EvidenceLayer.DECLARED ->
+            if (statements == 0) stringResource(R.string.publisher_unverified)
+            else stringResource(R.string.layer_declared_count, statements)
+        EvidenceLayer.ALLOWED -> {
+            val granted = report.permissions.count { it.granted == true }
+            val unknown = report.permissions.count { it.granted == null }
+            if (unknown == 0) stringResource(R.string.phone_system_grants, granted)
+            else stringResource(R.string.layer_allowed_incomplete, granted, unknown)
+        }
+        EvidenceLayer.OBSERVED -> stringResource(R.string.layer_observed_unavailable)
+        EvidenceLayer.SENT -> when (val sent = usage.evidence()) {
+            SentEvidence.Loading -> stringResource(R.string.permission_loading)
+            SentEvidence.NotChecked -> stringResource(R.string.layer_sent_not_checked)
+            SentEvidence.Unavailable -> stringResource(R.string.data_usage_failed)
+            SentEvidence.NothingRecorded -> stringResource(R.string.layer_sent_nothing)
+            is SentEvidence.Volume -> stringResource(
+                R.string.layer_sent_volume, Formatter.formatShortFileSize(LocalContext.current, sent.sentBytes)
+            )
+        }
+    }
+
+@Composable
+internal fun EvidenceLayerHeader(layer: EvidenceLayer, summary: String, expanded: Boolean, onClick: () -> Unit) {
+    Column(Modifier.padding(horizontal = 20.dp)) {
+        ExpandableRow(expanded, onClick) {
+            Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
+                Text(
+                    stringResource(layer.title),
+                    modifier = Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        HorizontalDivider()
+    }
+}
+
+@Composable
+internal fun AccessEvidenceRow(evidence: AccessEvidence) {
+    Column(
+        Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(stringResource(R.string.layer_declared_access), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(evidence.explanation))
+        PublisherSourceDetails(evidence.source)
+        HorizontalDivider()
+    }
+}
+
+@Composable
+internal fun ObservedAccess(modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            stringResource(R.string.observed_text),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (Build.VERSION.SDK_INT >= 31) {
+            SettingsLink(R.string.observed_open, Settings.ACTION_PRIVACY_SETTINGS)
+        }
+    }
+}

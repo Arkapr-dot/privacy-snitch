@@ -131,7 +131,7 @@ private fun PermissionRow(permission: ReportedPermission, review: AppReview, evi
 }
 
 @Composable
-private fun ExpandableRow(expanded: Boolean, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+internal fun ExpandableRow(expanded: Boolean, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
     val state = stringResource(if (expanded) R.string.group_expanded else R.string.group_collapsed)
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)

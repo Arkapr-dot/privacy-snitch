@@ -5,10 +5,10 @@ import androidx.annotation.StringRes
 import java.time.LocalDate
 
 internal enum class PublisherCategory(@get:StringRes val title: Int, @get:StringRes val reason: Int) {
-    AD_TARGETING(R.string.publisher_targeting, R.string.publisher_reason_targeting),
-    AD_SHARING(R.string.publisher_sharing, R.string.publisher_reason_sharing),
-    BROWSING(R.string.publisher_browsing, R.string.publisher_reason_browsing),
-    ACTIVITY(R.string.publisher_activity, R.string.publisher_reason_activity)
+    AD_TARGETING(R.string.home_category_ads, R.string.publisher_reason_targeting),
+    AD_SHARING(R.string.home_category_sharing, R.string.publisher_reason_sharing),
+    BROWSING(R.string.home_category_history, R.string.publisher_reason_browsing),
+    ACTIVITY(R.string.home_category_activity, R.string.publisher_reason_activity)
 }
 
 internal enum class EvidenceOutcome { REPORTED, EXPLICITLY_ABSENT }
@@ -50,6 +50,34 @@ private fun chromeSource(article: String, passage: String) = PublisherSource(
     passage, verificationDate
 )
 
+private val googlePolicyDate = LocalDate.of(2026, 12, 21)
+
+private fun googleSource(passage: String) = PublisherSource(
+    R.string.source_google, "https://policies.google.com/privacy?hl=en-US", passage, googlePolicyDate,
+    documentDate = LocalDate.of(2026, 12, 10)
+)
+
+private fun spotifySource(passage: String) = PublisherSource(
+    R.string.source_spotify, "https://www.spotify.com/us/legal/privacy-policy/", passage,
+    LocalDate.of(2026, 10, 27), documentDate = LocalDate.of(2026, 7, 1)
+)
+
+private fun netflixSource(passage: String) = PublisherSource(
+    R.string.source_netflix, "https://help.netflix.com/legal/privacy", passage,
+    LocalDate.of(2026, 10, 27), documentDate = LocalDate.of(2026, 4, 10)
+)
+
+private fun firefoxSource(passage: String) = PublisherSource(
+    R.string.source_firefox, "https://www.mozilla.org/en-US/privacy/firefox/", passage,
+    LocalDate.of(2026, 12, 21), documentDate = LocalDate.of(2026, 5, 4)
+)
+
+private val googlePersonalizedAds = PublisherFinding(
+    PublisherCategory.AD_TARGETING, R.string.finding_google_ads,
+    googleSource("Provide personalized services, including content and ads – Depending on your settings, we may also show you personalized ads"),
+    shortReason = R.string.finding_google_ads_short
+)
+
 internal val publisherCatalog = mapOf(
     // The Android listing for com.rovio.baba links directly to Rovio's notice.
     "com.rovio.baba" to listOf(
@@ -83,6 +111,91 @@ internal val publisherCatalog = mapOf(
             PublisherCategory.BROWSING, R.string.finding_chrome_history,
             chromeSource("165139", "Sync tabs and browsing history – History and tabs"),
             shortReason = R.string.finding_chrome_sync_short
+        )
+    ),
+    // Google's policy covers all services offered by Google LLC and names YouTube and Search as examples.
+    "com.google.android.youtube" to listOf(
+        googlePersonalizedAds,
+        PublisherFinding(
+            PublisherCategory.ACTIVITY, R.string.finding_youtube_activity,
+            googleSource("Your activity – Videos you watch"),
+            shortReason = R.string.finding_youtube_activity_short
+        )
+    ),
+    "com.google.android.googlequicksearchbox" to listOf(
+        googlePersonalizedAds,
+        PublisherFinding(
+            PublisherCategory.ACTIVITY, R.string.finding_google_search,
+            googleSource("Your activity – Terms you search for"),
+            shortReason = R.string.finding_google_search_short
+        )
+    ),
+    "com.spotify.music" to listOf(
+        PublisherFinding(
+            PublisherCategory.AD_TARGETING, R.string.finding_spotify_targeting,
+            spotifySource("Tailored advertising controls – use information about you to personalize ads to be more relevant"),
+            shortReason = R.string.finding_spotify_targeting_short
+        ),
+        PublisherFinding(
+            PublisherCategory.AD_SHARING, R.string.finding_spotify_sharing,
+            spotifySource("§ 5, Advertising partners – so Spotify and our advertising partners can deliver more relevant advertising to you"),
+            shortReason = R.string.finding_spotify_sharing_short
+        ),
+        PublisherFinding(
+            PublisherCategory.ACTIVITY, R.string.finding_spotify_activity,
+            spotifySource("§ 3, Usage Data – search queries, streaming history"),
+            shortReason = R.string.finding_spotify_activity_short
+        )
+    ),
+    "com.netflix.mediaclient" to listOf(
+        PublisherFinding(
+            PublisherCategory.AD_TARGETING, R.string.finding_netflix_targeting,
+            netflixSource("Advertising Choices – If you are eligible for Behavioral Advertisements"),
+            shortReason = R.string.finding_netflix_targeting_short
+        ),
+        PublisherFinding(
+            PublisherCategory.AD_SHARING, R.string.finding_netflix_sharing,
+            netflixSource("Who We Disclose Personal Information To – We may disclose certain personal information to Advertising Companies"),
+            shortReason = R.string.finding_netflix_sharing_short
+        ),
+        PublisherFinding(
+            PublisherCategory.ACTIVITY, R.string.finding_netflix_activity,
+            netflixSource("Categories of Personal Information – Netflix viewing and gaming history; search queries on the Netflix service"),
+            shortReason = R.string.finding_netflix_activity_short
+        )
+    ),
+    "org.mozilla.firefox" to listOf(
+        PublisherFinding(
+            PublisherCategory.AD_SHARING, R.string.finding_firefox_sharing,
+            firefoxSource("Firefox New Tab – shared with our advertising partners on an aggregated and/or de-identified basis"),
+            shortReason = R.string.finding_firefox_sharing_short
+        ),
+        PublisherFinding(
+            PublisherCategory.ACTIVITY, R.string.finding_firefox_activity,
+            firefoxSource("Data definitions – how many tabs you have open or what you’ve clicked on"),
+            shortReason = R.string.finding_firefox_activity_short
+        )
+    ),
+    "org.telegram.messenger" to listOf(
+        PublisherFinding(
+            PublisherCategory.AD_TARGETING, R.string.finding_telegram_targeting,
+            PublisherSource(
+                R.string.source_telegram, "https://telegram.org/privacy",
+                "§ 5.6.1 – approximated based on the country and area code of a user's phone number or their IP address",
+                LocalDate.of(2026, 10, 27), documentDate = LocalDate.of(2026, 8, 21)
+            ),
+            shortReason = R.string.finding_telegram_targeting_short
+        )
+    ),
+    "com.whatsapp" to listOf(
+        PublisherFinding(
+            PublisherCategory.ACTIVITY, R.string.finding_whatsapp_activity,
+            PublisherSource(
+                R.string.source_whatsapp, "https://www.whatsapp.com/legal/privacy-policy-eea",
+                "Usage Information – We collect information about your usage of our Services.",
+                LocalDate.of(2026, 12, 21), documentDate = LocalDate.of(2026, 12, 2)
+            ),
+            shortReason = R.string.finding_whatsapp_activity_short
         )
     )
 )
@@ -120,6 +233,13 @@ internal val publisherAccessCatalog = mapOf(
             R.string.finding_chrome_camera_mic,
             chromeSource("114662", "Learn about permissions that can be changed – Camera and microphone")
         )
+    ),
+    "com.google.android.apps.maps" to listOf(
+        AccessEvidence(
+            setOf(permission.ACCESS_FINE_LOCATION, permission.ACCESS_COARSE_LOCATION, PermissionNames.ACCESS_BACKGROUND_LOCATION),
+            R.string.finding_maps_location,
+            googleSource("Your location information – We collect location information when you use our services")
+        )
     )
 )
 
@@ -141,7 +261,6 @@ internal class PrivacyOverview(
         PublisherApp(app, catalog[app.packageName].orEmpty())
     }
     private val verifiedApps = apps.filter { it.categories.isNotEmpty() }
-    val topApps = verifiedApps.sortedByDescending { it.categories.size }.take(3)
 
     private val coverageByCategory = PublisherCategory.entries.associateWith { category ->
         CategoryCoverage(

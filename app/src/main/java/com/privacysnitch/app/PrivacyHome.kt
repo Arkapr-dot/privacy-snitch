@@ -111,7 +111,7 @@ internal fun PrivacyHome(
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            stringResource(category.homeTitle()),
+                            stringResource(category.title),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -149,13 +149,6 @@ private fun homeCoverageLabel(coverage: CategoryCoverage?): String {
     } else {
         coverageLabel(coverage)
     }
-}
-
-private fun PublisherCategory.homeTitle(): Int = when (this) {
-    PublisherCategory.AD_TARGETING -> R.string.home_category_ads
-    PublisherCategory.AD_SHARING -> R.string.home_category_sharing
-    PublisherCategory.BROWSING -> R.string.home_category_history
-    PublisherCategory.ACTIVITY -> R.string.home_category_activity
 }
 
 @Composable

@@ -36,7 +36,7 @@ class PrivacyOverviewTest {
     }
 
     @Test
-    fun unverifiedAppsRemainInAllAppsAndStayOutOfFiltersAndRanking() {
+    fun unverifiedAppsRemainInAllAppsAndStayOutOfFilters() {
         val overview = PrivacyOverview(
             listOf(alpha, unknown),
             mapOf(beta.packageName to listOf(finding(PublisherCategory.BROWSING)))
@@ -45,27 +45,7 @@ class PrivacyOverviewTest {
         assertEquals(0, overview.coverage(PublisherCategory.BROWSING).evaluatedCount)
         assertEquals(listOf(alpha, unknown), overview.apps.map { it.app })
         assertTrue(overview.apps.last().findings.isEmpty())
-        assertTrue(overview.topApps.isEmpty())
         assertTrue(PublisherCategory.entries.all { overview.coverage(it).matches.isEmpty() })
-    }
-
-    @Test
-    fun rankingUsesDistinctCategoriesThenListOrderAndShowsAtMostThree() {
-        val charlie = AnalyzableApp("test.charlie", "Charlie")
-        val delta = AnalyzableApp("test.delta", "Delta")
-        val ad = finding(PublisherCategory.AD_TARGETING)
-        val activity = finding(PublisherCategory.ACTIVITY)
-        val overview = PrivacyOverview(
-            listOf(alpha, beta, charlie, delta),
-            mapOf(
-                alpha.packageName to listOf(ad, ad, ad),
-                beta.packageName to listOf(ad, activity),
-                charlie.packageName to listOf(activity),
-                delta.packageName to listOf(ad)
-            )
-        )
-
-        assertEquals(listOf(beta, alpha, charlie), overview.topApps.map { it.app })
     }
 
     @Test
@@ -83,6 +63,5 @@ class PrivacyOverviewTest {
         assertEquals(1, history.evaluatedCount)
         assertEquals(listOf(alpha), history.matches.map { it.app })
         assertEquals(0, overview.coverage(PublisherCategory.ACTIVITY).evaluatedCount)
-        assertEquals(listOf(alpha), overview.topApps.map { it.app })
     }
 }
