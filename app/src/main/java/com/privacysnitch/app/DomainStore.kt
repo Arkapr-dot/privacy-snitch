@@ -26,11 +26,7 @@ internal val DOMAIN_RETENTION: Duration = Duration.ofDays(7)
 /** Questions for one domain by one owner. A null owner means Android did not name the app. */
 internal data class DomainLookups(val owner: String?, val domain: String, val count: Int)
 
-private const val UIDS_PER_USER = 100_000
 private val SANDBOX_APP_IDS = 20_000..29_999
-
-/** The part of a UID that is the same for every user of the phone. */
-internal fun appId(uid: Int): Int = uid % UIDS_PER_USER
 
 /** Android 13+ runs ad SDKs in a separate process whose UID is the app's UID plus 10,000. */
 internal fun appUid(uid: Int): Int = if (appId(uid) in SANDBOX_APP_IDS) uid - 10_000 else uid
