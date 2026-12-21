@@ -48,6 +48,7 @@ internal fun PrivacyHome(
     onDataOverview: () -> Unit,
     onTimeline: () -> Unit,
     onNetwork: () -> Unit,
+    onSharing: () -> Unit,
     onPolicy: () -> Unit,
     onApp: (String) -> Unit
 ) {
@@ -85,6 +86,9 @@ internal fun PrivacyHome(
                     }
                     TextButton(onClick = onNetwork) {
                         Text(stringResource(R.string.network_title))
+                    }
+                    TextButton(onClick = onSharing) {
+                        Text(stringResource(R.string.sharing_title))
                     }
                 }
             }

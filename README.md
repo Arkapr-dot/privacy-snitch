@@ -14,6 +14,8 @@ Poslední označené vydání v Gitu je [v0.3.0 – Telefon a systém](https://g
 - **Kdo odesílá nejvíc dat** řadí podle odeslaného objemu aplikace i systém Android, předinstalované služby výrobce a sdílení připojení. Vyžaduje stejný přístup k údajům o používání. Služby, jejichž název Android nezpřístupní, uvádí jen pod číslem.
 - **Časová osa** ukazuje použití kamery a mikrofonu za 7 dní a aplikaci, která byla přitom na obrazovce. Sledování je volitelné a běží na pozadí s trvalým oznámením. Neobvyklá souvislost vyvolá nejvýš jedno upozornění denně pro stejnou aplikaci a senzor.
 - **Dotazy na servery** ukazují, které servery si aplikace vyhledávají. Sledování je volitelné, vyžaduje Android 10 a používá místní VPN, kterou prochází jen DNS dotazy. Současně s jinou VPN fungovat nemůže a po restartu telefonu zůstane vypnuté.
+- **Reklamní a analytické knihovny** v detailu aplikace vycházejí z jejího instalačního souboru, který se čte v telefonu. Knihovna nedokazuje, že se používá ani že něco odeslala. Seznam zahrnuje jen známé knihovny a přejmenovanou nemusí poznat.
+- **Sdílení mezi servery**, například přes Meta Conversions API, neprochází telefonem a Privacy Snitch ho nevidí. Stránka ukazuje, kde ho ověřit nebo omezit, a připraví text žádosti či námitky pro vydavatele.
 - **Podklady vydavatelů** pokrývají personalizaci reklam, sdílení s reklamními partnery, historii prohlížení a aktivitu v aplikaci. Detail uvádí dostupné podmínky, pasáž, odkaz a datum ověření.
 
 ## Jak číst výsledky

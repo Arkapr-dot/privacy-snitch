@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sdk_title">Reklamní a analytické knihovny</string>
+    <string name="sdk_summary_unread">Zjistí se z instalačního souboru aplikace</string>
+    <string name="sdk_failed">Soubor aplikace se nepodařilo přečíst.</string>
+    <string name="sdk_none">Žádná ze známých knihoven nenalezena</string>
+    <string name="sdk_count">Aplikace obsahuje známé knihovny: %1$d</string>
+    <string name="sdk_operator">Provozovatel: %1$s · %2$s</string>
+    <string name="sdk_limits">Knihovna v aplikaci nedokazuje, že se používá ani že něco odeslala. Privacy Snitch zná jen část knihoven a přejmenovanou nemusí poznat.</string>
+    <string name="sdk_incomplete">Část kódu aplikace se nepodařilo přečíst, seznam proto nemusí být úplný. Knihovna v aplikaci nedokazuje, že se používá ani že něco odeslala.</string>
+    <string name="sdk_setting_auto_events">Automatické zaznamenávání událostí</string>
+    <string name="sdk_setting_ad_id">Čtení reklamního identifikátoru</string>
+    <string name="sdk_setting_collection">Sběr dat</string>
+    <string name="sdk_setting_ad_personalization">Použití pro personalizaci reklam</string>
+    <string name="sdk_setting_on">%1$s: v aplikaci nastaveno jako zapnuté</string>
+    <string name="sdk_setting_off">%1$s: v aplikaci nastaveno jako vypnuté</string>
+    <string name="sdk_settings_limits">Jde o výchozí nastavení zapsané v aplikaci. Za běhu ho může změnit, například po tvém souhlasu.</string>
+    <string name="sdk_forwarding">Podle dokumentace umí tato služba předávat události reklamním partnerům. Jestli to vydavatel zapnul, z telefonu zjistit nejde.</string>
+    <string name="sdk_forwarding_source">Otevřít dokumentaci</string>
+
+    <string name="sharing_title">Sdílení mezi servery</string>
+    <string name="sharing_ad_id_allowed">Aplikace má povolené čtení reklamního identifikátoru. Zda ho čte, Android neuvádí.</string>
+    <string name="sharing_blind_spot">Co vydavatel předá reklamním společnostem ze svého serveru, neprochází telefonem. Privacy Snitch to nevidí, ani když tu žádná knihovna není.</string>
+    <string name="sharing_request_hint">Zeptat se můžeš přímo vydavatele. Text si před odesláním doplň, příjemce vybíráš ty.</string>
+
+    <string name="sharing_how_title">Co telefon neukáže</string>
+    <string name="sharing_how_text">Aplikace pošle údaje na server svého vydavatele, třeba při registraci nebo nákupu. Vydavatel je odtud může předat reklamní společnosti. Meta k tomu nabízí rozhraní Conversions API. Tento druhý krok neprochází telefonem, takže ho v telefonu nezachytí ani nezablokuje žádná aplikace, VPN ani blokování reklam.</string>
+    <string name="sharing_match_title">Podle čeho tě reklamní společnost pozná</string>
+    <string name="sharing_match_text">Meta v dokumentaci uvádí například e-mail, telefonní číslo, jméno, datum narození, město, IP adresu a u aplikací reklamní identifikátor. E-mail a telefon se posílají jako otisk (hash). Meta ho porovná s otisky údajů svých účtů, takže přihlášení stejným e-mailem může ke spojení stačit.</string>
+    <string name="sharing_match_source">Otevřít seznam údajů u Mety</string>
+    <string name="sharing_meta_title">Meta: Facebook a Instagram</string>
+    <string name="sharing_meta_text">V Centru účtů otevři Vaše informace a oprávnění. Podle země tam najdeš Vaši aktivitu mimo technologie Meta, nebo novější Aktivitu od jiných firem. Názvy se mohou lišit. Starší volba umí odpojit aktivitu od účtu, novější omezuje její použití pro reklamy a obsah. Podle Mety od ní firmy mohou údaje posílat dál.</string>
+    <string name="sharing_meta_open">Otevřít Centrum účtů</string>
+    <string name="sharing_tiktok_title">TikTok</string>
+    <string name="sharing_tiktok_text">V nastavení reklam v TikToku hledej volby pro odpojení inzerentů a vymazání aktivity mimo TikTok. Podle TikToku se vztahují k údajům, které mu inzerenti předali. Dostupnost se může lišit.</string>
+    <string name="sharing_ad_id_title">Reklamní identifikátor</string>
+    <string name="sharing_ad_id_text">Po smazání dostanou aplikace místo identifikátoru samé nuly. Spojení podle e-mailu nebo telefonu to nezabrání.</string>
+    <string name="sharing_ad_id_open">Otevřít nastavení reklam Google</string>
+    <string name="sharing_less_title">Co spojení ztíží</string>
+    <string name="sharing_less_text">Používej aplikaci bez účtu, pokud to jde. Pro registraci použij jinou e-mailovou adresu než pro sociální sítě a telefon vyplňuj jen tam, kde je potřeba. Odmítni v aplikaci souhlas s reklamou a měřením. Není ale zaručeno, že to předávání zastaví.</string>
+    <string name="sharing_request_title">Zeptej se vydavatele</string>
+    <string name="sharing_request_text">Podle GDPR se můžeš zeptat, komu konkrétně vydavatel tvoje údaje předal, a to i ze svého serveru. Podle Soudního dvora EU musí na žádost uvést totožnost příjemců, kromě případů, kdy je nelze určit nebo je žádost zjevně nedůvodná či nepřiměřená. Odpovědět má obvykle do měsíce. Kontakt bývá v zásadách ochrany osobních údajů. Privacy Snitch text jen připraví, nic neodesílá.</string>
+    <string name="sharing_request_source">Otevřít zprávu soudu C-154/21 (francouzsky)</string>
+
+    <string name="request_app_placeholder">[název aplikace]</string>
+    <string name="request_failed">V telefonu není aplikace, která by text převzala.</string>
+    <string name="request_access_button">Připravit žádost o přístup k údajům</string>
+    <string name="request_access_subject">Žádost o přístup k osobním údajům – %1$s</string>
+    <string name="request_access_body">Dobrý den,\n\nžádám podle článku 15 GDPR o přístup k osobním údajům, které o mně zpracováváte v souvislosti s aplikací %1$s.\n\nKromě kopie údajů prosím uveďte:\n1. Konkrétní příjemce, kterým jste moje údaje předali nebo předáte, včetně reklamních a analytických společností. Žádám o jejich názvy, ne jen kategorie (rozsudek Soudního dvora EU C-154/21).\n2. Zda moje údaje nebo události předáváte ze svých serverů, například přes Meta Conversions API, TikTok Events API nebo nahráváním seznamů zákazníků.\n3. Které údaje takto předáváte, včetně hashovaného e-mailu, telefonu, reklamního identifikátoru a IP adresy.\n4. Účel a právní základ tohoto předávání.\n\nMůj účet je veden na: [e-mail nebo jiný údaj účtu]\n\nDěkuji\n[jméno]</string>
+    <string name="request_objection_button">Připravit námitku proti reklamě</string>
+    <string name="request_objection_subject">Námitka proti zpracování pro přímý marketing – %1$s</string>
+    <string name="request_objection_body">Dobrý den,\n\npodle článku 21 odst. 2 GDPR vznáším námitku proti zpracování svých osobních údajů pro přímý marketing v souvislosti s aplikací %1$s, včetně souvisejícího profilování.\n\nŽádám, abyste pro tento účel přestali moje údaje předávat reklamním společnostem, a to i ze svých serverů nebo v seznamech zákazníků. Pokud jsem s takovým předáváním udělil(a) souhlas, tímto ho odvolávám.\n\nProsím o potvrzení, že jste námitce vyhověli.\n\nMůj účet je veden na: [e-mail nebo jiný údaj účtu]\n\nDěkuji\n[jméno]</string>
+</resources>
