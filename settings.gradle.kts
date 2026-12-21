@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Privacy Snitch"
 include(":app")
+include(":emulator")

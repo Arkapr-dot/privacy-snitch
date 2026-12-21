@@ -1,0 +1,199 @@
+package com.privacysnitch.probe
+
+import android.content.Intent
+import android.hardware.camera2.CameraCharacteristics
+import android.os.Build
+import android.os.SystemClock
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.Until
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.regex.Pattern
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeNotNull
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
+
+private const val LABEL = "Sonda"
+
+class DeviceTest {
+    private val snitch = Snitch()
+
+    @get:Rule
+    val evidence = object : TestWatcher() {
+        override fun failed(e: Throwable, description: Description) = snitch.screenshot("failed-${description.methodName}")
+    }
+
+    @Before
+    fun prepare() {
+        snitch.usageAccess(true)
+        snitch.allowNotifications()
+        snitch.device.setOrientationNatural()
+    }
+
+    @Test
+    fun everyScreenOpens() {
+        snitch.open()
+        snitch.screenshot("home")
+        for (page in listOf("publisher_phone_permissions", "phone_system_title", "timeline_title", "home_show_all", "scan_how")) {
+            snitch.open()
+            snitch.scrollTo(By.text(snitch.text(page))).click()
+            snitch.device.waitForIdle()
+            SystemClock.sleep(1500)
+            snitch.screenshot(page)
+            snitch.assertAlive()
+            // To the end of the page, because lists only build what is visible.
+            snitch.find(By.text("no such text"))
+            snitch.assertAlive()
+        }
+    }
+
+    @Test
+    fun screensSurviveRotation() {
+        snitch.openDetail(LABEL)
+        snitch.device.setOrientationLeft()
+        snitch.waitFor(By.text(LABEL))
+        snitch.screenshot("detail-landscape")
+        snitch.assertAlive()
+        snitch.device.setOrientationNatural()
+        snitch.waitFor(By.text(LABEL))
+        snitch.assertAlive()
+    }
+
+    @Test
+    fun dataUsageAsksForAccessFirst() {
+        snitch.usageAccess(false)
+        snitch.openDetail(LABEL)
+        snitch.scrollTo(By.text(snitch.text("layer_sent"))).click()
+        snitch.scrollTo(By.text(snitch.text("data_usage_open_access"))).click()
+        assertTrue(snitch.device.wait({ it.currentPackageName != Snitch.PACKAGE }, Snitch.TIMEOUT))
+        snitch.screenshot("usage-access-settings")
+    }
+
+    @Test
+    fun dataUsageCountsWhatAnAppSent() {
+        val sent = 6_000_000
+        val connection = URL("http://10.0.2.2:8099/upload").openConnection() as HttpURLConnection
+        connection.requestMethod = "POST"
+        connection.doOutput = true
+        connection.setFixedLengthStreamingMode(sent)
+        connection.outputStream.use { out -> repeat(sent / 10_000) { out.write(ByteArray(10_000)) } }
+        assertEquals(200, connection.responseCode)
+        snitch.shell("dumpsys netstats --poll")
+        SystemClock.sleep(3000)
+
+        snitch.openDetail(LABEL)
+        snitch.scrollTo(By.text(snitch.text("layer_sent"))).click()
+        val shown = snitch.scrollTo(By.text(snitch.pattern("data_usage_sent"))).text
+        snitch.screenshot("data-usage")
+        val value = checkNotNull(Regex("""(\d+)[.,]?(\d*)\D*MB""").find(shown)) { "Expected megabytes, but got: $shown" }
+        // At least what was sent now, and not wildly more after several runs on the same emulator.
+        assertTrue("Sent 6 MB, but the app says: $shown", value.groupValues[1].toInt() in 6..60)
+    }
+
+    @Test
+    fun cameraUseIsRecordedWithTheAppOnScreen() {
+        snitch.monitoring(on = true)
+        snitch.clearTimeline()
+        val probe = startProbe()
+        val opened = probe.openCamera(CameraCharacteristics.LENS_FACING_FRONT)
+        assumeNotNull(opened)
+        assertTrue("The probe could not open the front camera", opened == true)
+        SystemClock.sleep(4000)
+        val alert = snitch.shell("dumpsys notification --noredact")
+        probe.runOnUiThread { probe.closeCamera() }
+        SystemClock.sleep(1500)
+        assertTrue("No alert about unexpected camera use", snitch.text("alert_title") in alert)
+
+        snitch.openTimeline()
+        snitch.screenshot("timeline-camera")
+        snitch.scrollTo(By.text(snitch.text("observed_front_camera")))
+        snitch.scrollTo(By.text(snitch.text("timeline_on_screen", LABEL)))
+        snitch.scrollTo(By.text(snitch.text("note_worth_a_look")))
+        assertNotNull("The end was not recorded", snitch.device.findObject(By.text(snitch.pattern("timeline_seconds"))))
+    }
+
+    @Test
+    fun microphoneUseIsRecorded() {
+        snitch.monitoring(on = true)
+        snitch.clearTimeline()
+        val probe = startProbe()
+        assertTrue("The probe could not record", probe.startRecording())
+        SystemClock.sleep(3000)
+        probe.stopRecording()
+        SystemClock.sleep(1500)
+
+        snitch.openTimeline()
+        snitch.screenshot("timeline-microphone")
+        snitch.scrollTo(By.text(snitch.text("observed_microphone")))
+        snitch.scrollTo(By.text(snitch.text("timeline_on_screen", LABEL)))
+        assertNotNull("The end was not recorded", snitch.device.findObject(By.text(snitch.pattern("timeline_seconds"))))
+    }
+
+    @Test
+    fun monitoringStopsFromTheNotification() {
+        snitch.monitoring(on = true)
+        assertTrue(monitorRuns())
+        snitch.device.pressHome()
+        snitch.device.openNotification()
+        val title = snitch.waitFor(By.text(snitch.text("monitor_notification_title")))
+        snitch.screenshot("notification")
+        val stop = By.text(Pattern.compile(Pattern.quote(snitch.text("monitor_stop")), Pattern.CASE_INSENSITIVE))
+        // Some Android versions show a silent notification collapsed, without its action.
+        if (snitch.device.findObject(stop) == null) title.fling(Direction.UP)
+        val button = snitch.device.wait(Until.findObject(stop), 3000)
+        if (button != null) {
+            button.click()
+            SystemClock.sleep(2000)
+            assertFalse("The monitor still runs", monitorRuns())
+        }
+        snitch.device.pressHome()
+        snitch.monitoring(on = false)
+        assertFalse(monitorRuns())
+    }
+
+    private fun monitorRuns() = "ObservationService" in snitch.shell("dumpsys activity services ${Snitch.PACKAGE}")
+
+    private fun startProbe(): ProbeActivity {
+        for (permission in listOf("CAMERA", "RECORD_AUDIO")) {
+            snitch.shell("pm grant com.privacysnitch.probe android.permission.$permission")
+        }
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val intent = Intent(instrumentation.targetContext, ProbeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val activity = instrumentation.startActivitySync(intent) as ProbeActivity
+        // The monitor reads usage events, which Android writes with a short delay.
+        SystemClock.sleep(1000)
+        return activity
+    }
+}
+
+/** Run by emulator/run.sh around a restart and an update of the app. */
+class RestartTest {
+    private val snitch = Snitch()
+
+    @Test
+    fun turnMonitoringOn() {
+        snitch.usageAccess(true)
+        snitch.allowNotifications()
+        snitch.monitoring(on = true)
+    }
+
+    @Test
+    fun monitoringIsStillOn() {
+        assertTrue(
+            "Monitoring did not resume by itself on Android ${Build.VERSION.RELEASE}",
+            "ObservationService" in snitch.shell("dumpsys activity services ${Snitch.PACKAGE}")
+        )
+        snitch.openTimeline()
+        snitch.waitFor(By.text(snitch.pattern("monitor_running")))
+        snitch.screenshot("after-restart")
+    }
+}

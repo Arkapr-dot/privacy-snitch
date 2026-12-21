@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Runs every device test on the connected emulator. Usage: emulator/run.sh <folder with the APKs> <results folder>
+set -uo pipefail
+here=$(dirname "$0")
+apks=$1
+out=$2
+mkdir -p "$out"
+failed=0
+
+app=com.privacysnitch.app
+probe=com.privacysnitch.probe
+
+# am instrument exits with 0 even when tests fail, so the result is read from its output.
+run() {
+    local name=$1; shift
+    echo "::group::$name"
+    timeout 900 adb shell am instrument -w -r "$@" | tr -d '\r' > "$out/$name.txt"
+    grep -E '^INSTRUMENTATION_STATUS: (class|test|stack)=|^INSTRUMENTATION_STATUS_CODE|^OK|^Tests run|^INSTRUMENTATION_(CODE|RESULT|FAILED)|^\s+at com.privacysnitch|^Visible|Error' "$out/$name.txt"
+    echo "::endgroup::"
+    if ! grep -q '^OK (' "$out/$name.txt"; then
+        failed=1
+        python3 "$here/report.py" "$name" "$out/$name.txt"
+    else
+        echo "$name: $(grep '^OK (' "$out/$name.txt")"
+    fi
+}
+
+wait_for_boot() {
+    adb wait-for-device
+    until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done
+    # BOOT_COMPLETED reaches apps a little later than the property is set.
+    sleep 40
+}
+
+python3 "$here/server.py" &
+server=$!
+trap 'kill $server' EXIT
+
+adb logcat -G 8M
+adb install -r -g "$apks/emulator-debug.apk"
+adb install -r "$apks/emulator-debug-androidTest.apk"
+adb install -r "$apks/app-debug.apk"
+adb install -r "$apks/app-debug-androidTest.apk"
+
+run device -e class $probe.DeviceTest $probe.test/androidx.test.runner.AndroidJUnitRunner
+adb logcat -d > "$out/logcat-device.txt"
+run app $app.test/androidx.test.runner.AndroidJUnitRunner
+
+run before-restart -e class $probe.RestartTest#turnMonitoringOn $probe.test/androidx.test.runner.AndroidJUnitRunner
+adb reboot
+sleep 10
+wait_for_boot
+run after-restart -e class $probe.RestartTest#monitoringIsStillOn $probe.test/androidx.test.runner.AndroidJUnitRunner
+adb install -r "$apks/app-debug.apk"
+sleep 15
+run after-update -e class $probe.RestartTest#monitoringIsStillOn $probe.test/androidx.test.runner.AndroidJUnitRunner
+
+adb logcat -d > "$out/logcat-restart.txt"
+if grep -h -A 25 'FATAL EXCEPTION' "$out"/logcat-*.txt | grep -A 25 "Process: $app"; then
+    echo "::error title=Crash::Privacy Snitch crashed, see logcat"
+    failed=1
+fi
+adb pull "/sdcard/Android/data/$probe/files/screenshots" "$out/" || true
+exit $failed
