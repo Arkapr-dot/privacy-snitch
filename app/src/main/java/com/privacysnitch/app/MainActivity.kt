@@ -14,7 +14,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.lifecycleScope
 import com.privacysnitch.app.ui.theme.PrivacySnitchTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private var timelineRequests by mutableIntStateOf(0)
@@ -22,6 +25,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) openRequestedPage(intent)
+        lifecycleScope.launch(Dispatchers.IO) {
+            // Monitoring deletes old records as it runs. This covers the time after it was turned off.
+            val now = System.currentTimeMillis()
+            ObservationStore.get(this@MainActivity).deleteExpired(now)
+            DomainStore.get(this@MainActivity).deleteExpired(now)
+        }
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK),
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK)
