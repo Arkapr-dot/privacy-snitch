@@ -11,7 +11,10 @@ internal object PermissionNames {
     const val BLUETOOTH_ADVERTISE = "android.permission.BLUETOOTH_ADVERTISE"
     const val BODY_SENSORS_BACKGROUND = "android.permission.BODY_SENSORS_BACKGROUND"
     const val ACTIVITY_RECOGNITION = "android.permission.ACTIVITY_RECOGNITION"
-    const val HEALTH_HEART_RATE = "android.permission.health.READ_HEART_RATE"
-    const val HEALTH_OXYGEN_SATURATION = "android.permission.health.READ_OXYGEN_SATURATION"
-    const val HEALTH_SKIN_TEMPERATURE = "android.permission.health.READ_SKIN_TEMPERATURE"
+    const val READ_MEDIA_AUDIO = "android.permission.READ_MEDIA_AUDIO"
+    const val MANAGE_EXTERNAL_STORAGE = "android.permission.MANAGE_EXTERNAL_STORAGE"
+    const val UWB_RANGING = "android.permission.UWB_RANGING"
+    const val NEARBY_WIFI_DEVICES = "android.permission.NEARBY_WIFI_DEVICES"
+    const val RANGING = "android.permission.RANGING"
+    const val ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
 }

@@ -49,7 +49,7 @@
     <string name="scan_search">Hledat podle názvu</string>
     <string name="scan_no_results">Žádná aplikace v tomto pohledu neodpovídá.</string>
     <string name="scan_how">Jak kontrola funguje</string>
-    <string name="scan_how_text">Sken probíhá v telefonu. Čte oprávnění aplikací se spouštěcí aktivitou, které Android zpřístupní. Samotný Privacy Snitch se do skenu nezahrnuje. Uvedený stav vychází z údajů systému Android.</string>
+    <string name="scan_how_text">Sken probíhá v telefonu. Čte oprávnění aplikací se spouštěcí aktivitou, které Android zpřístupní, a zjišťuje, které z nich mají zapnutou službu usnadnění přístupu nebo čtení oznámení. Samotný Privacy Snitch se do skenu nezahrnuje. Uvedený stav vychází z údajů systému Android.</string>
     <string name="scan_how_catalog">Podklady jsou uložené v aplikaci a při skenu je přiřazujeme podle názvu balíčku. Každou kategorii hodnotíme zvlášť. Chybějící podklad znamená neznámý stav.</string>
     <string name="scan_how_limits">Sken zjišťuje oprávnění a tvrzení vydavatelů. Detail aplikace může navíc ukázat objem přenesených dat, pokud to povolíš. Kameru, mikrofon a dotazy na servery sledujeme jen po tvém zapnutí. Obsah přenosu ani tvůj souhlas aplikace nezjišťuje.</string>
     <string name="scan_no_publisher">Pro tuto aplikaci zatím nemáme podklady vydavatele.</string>
@@ -75,11 +75,11 @@
     <string name="home_category_sharing">Sdílení s reklamními partnery</string>
     <string name="home_category_history">Historie prohlížení</string>
     <string name="home_category_activity">Aktivita v aplikaci</string>
-    <string name="home_access_granted">Citlivé oprávnění uděleno</string>
-    <string name="home_access_known">Bez uděleného citlivého oprávnění</string>
+    <string name="home_access_granted">Citlivý přístup povolen</string>
+    <string name="home_access_known">Bez povoleného sledovaného přístupu</string>
     <string name="home_access_unknown">Neúplné údaje</string>
     <string name="home_chart_no_data">Výsledky kontroly zatím nejsou dostupné.</string>
     <string name="home_chart_empty">Žádné aplikace ke kontrole.</string>
     <string name="home_legend_item">%1$d · %2$s</string>
-    <string name="home_chart_title">Citlivá oprávnění</string>
+    <string name="home_chart_title">Citlivé přístupy</string>
 </resources>

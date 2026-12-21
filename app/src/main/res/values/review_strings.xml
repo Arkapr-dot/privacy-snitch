@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_group_health">Zdravotní údaje</string>
+    <string name="permission_group_accessibility">Služba usnadnění přístupu</string>
+    <string name="permission_group_notification_access">Čtení oznámení</string>
+    <string name="permission_group_usage">Údaje o používání telefonu</string>
+    <string name="permission_group_audio_files">Zvukové soubory</string>
+    <string name="permission_group_accounts">Účty v telefonu</string>
+    <string name="review_health">zdravotní údaje</string>
+    <string name="review_accessibility">služba usnadnění přístupu</string>
+    <string name="review_notification_access">čtení oznámení</string>
+    <string name="review_usage">údaje o používání telefonu</string>
+    <string name="review_audio_files">zvukové soubory</string>
+    <string name="review_accounts">účty v telefonu</string>
+    <string name="review_nearby">zařízení v okolí nebo místní síť</string>
+    <string name="review_all_files">všechny soubory ve sdíleném úložišti</string>
+    <string name="review_precise_location_background">Přesnější poloha povolena, i na pozadí</string>
+    <string name="review_approximate_location_background">přibližná poloha, i na pozadí</string>
+    <string name="service_enabled">Zapnuto</string>
+    <string name="service_accessibility_text">Zapnutá služba usnadnění přístupu může podle svého nastavení číst obsah obrazovky nebo ovládat telefon za tebe. Privacy Snitch nezjišťuje, k čemu ji aplikace opravdu používá.</string>
+    <string name="service_accessibility_open">Otevřít nastavení usnadnění přístupu</string>
+    <string name="service_notifications_text">Aplikace může číst oznámení ostatních aplikací, například náhledy zpráv. Privacy Snitch nezjišťuje, která oznámení opravdu čte.</string>
+    <string name="service_notifications_open">Otevřít přístup k oznámením</string>
+    <string name="permission_requested_or_added">Požadováno aplikací nebo přidáno systémem. Tato verze Androidu je nerozlišuje.</string>
+    <string name="permission_undefined">Android v tomto telefonu toto oprávnění nezná nebo ho Privacy Snitch nezpřístupnil. Samotný stav „Neuděleno“ proto neznamená, že je daná funkce vypnutá.</string>
+    <string name="permission_health_unknown">Před Androidem 14 tento přístup spravuje samostatná aplikace Health Connect. Jeho stav tady nelze ověřit.</string>
+    <string name="layer_sent_nothing_wifi">Android za 7 dní nezaznamenal přenos přes Wi-Fi · mobilní data nezjištěna</string>
+    <string name="layer_sent_volume_wifi">%1$s za 7 dní jen přes Wi-Fi · obsah neznámý</string>
+    <string name="layer_sent_volume_shared">%1$s za 7 dní společně s dalšími aplikacemi · obsah neznámý</string>
+    <string name="layer_sent_volume_wifi_shared">%1$s za 7 dní jen přes Wi-Fi, společně s dalšími aplikacemi · obsah neznámý</string>
+</resources>

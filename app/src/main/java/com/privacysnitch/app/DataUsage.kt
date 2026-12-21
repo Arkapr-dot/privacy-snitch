@@ -69,7 +69,7 @@ internal fun Context.hasUsageAccess(): Boolean {
 }
 
 @Suppress("DEPRECATION") // NetworkStatsManager still identifies networks by these constants.
-private fun Context.readDataUsage(uid: Int): DataUsageState {
+private fun Context.readDataUsage(uid: Int, sharedUid: Boolean): DataUsageState {
     if (!hasUsageAccess()) return DataUsageState.AccessNeeded
     // Before Android 10, mobile data can only be queried with the SIM's subscriber ID.
     val includesMobile = Build.VERSION.SDK_INT >= 29
@@ -82,12 +82,13 @@ private fun Context.readDataUsage(uid: Int): DataUsageState {
     val start = end - DATA_USAGE_PERIOD.toMillis()
     return try {
         val samples = networks.flatMap { network ->
-            manager.querySummary(network, null, start, end)?.use { it.samples() }.orEmpty()
+            // Null means that Android could not collect the statistics, not that there was no traffic.
+            checkNotNull(manager.querySummary(network, null, start, end)).use { it.samples() }
         }
         DataUsageState.Ready(
             summarizeDataUsage(uid, samples),
             includesMobile,
-            sharedUid = packageManager.getPackagesForUid(uid).orEmpty().size > 1
+            sharedUid
         )
     } catch (_: Exception) {
         // Besides SecurityException, some Android versions throw runtime exceptions from this service.
@@ -109,13 +110,13 @@ private fun NetworkStats.samples(): List<DataUsageSample> = buildList {
 }
 
 @Composable
-internal fun rememberDataUsage(uid: Int?): DataUsageState {
+internal fun rememberDataUsage(uid: Int?, sharedUid: Boolean): DataUsageState {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val state by produceState<DataUsageState>(DataUsageState.Loading, uid, lifecycle) {
+    val state by produceState<DataUsageState>(DataUsageState.Loading, uid, sharedUid, lifecycle) {
         if (uid == null) return@produceState
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            value = withContext(Dispatchers.IO) { context.readDataUsage(uid) }
+            value = withContext(Dispatchers.IO) { context.readDataUsage(uid, sharedUid) }
         }
     }
     return state

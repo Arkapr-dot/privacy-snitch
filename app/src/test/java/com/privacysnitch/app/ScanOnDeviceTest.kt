@@ -1,0 +1,168 @@
+package com.privacysnitch.app
+
+import android.Manifest.permission
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.AppOpsManager
+import android.app.Application
+import android.content.ComponentName
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ActivityInfo
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
+import android.content.pm.PermissionInfo
+import android.content.pm.ResolveInfo
+import android.content.pm.ServiceInfo
+import android.graphics.drawable.BitmapDrawable
+import android.os.Build
+import android.provider.Settings
+import android.view.accessibility.AccessibilityManager
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+private fun context(): Application = RuntimeEnvironment.getApplication()
+
+/** Installs a launchable fake app into the simulated phone. */
+private fun install(name: String, label: String, target: Int, vararg permissions: Pair<String, Boolean>, shared: String? = null) {
+    val application = ApplicationInfo().apply {
+        packageName = name
+        nonLocalizedLabel = label
+        targetSdkVersion = target
+        uid = 10_000 + (name.hashCode() and 0xfff)
+        flags = ApplicationInfo.FLAG_INSTALLED
+    }
+    val manager = shadowOf(context().packageManager)
+    @Suppress("DEPRECATION")
+    manager.installPackage(PackageInfo().apply {
+        packageName = name
+        applicationInfo = application
+        sharedUserId = shared
+        requestedPermissions = permissions.map { it.first }.toTypedArray()
+        requestedPermissionsFlags = permissions.map {
+            if (it.second) PackageInfo.REQUESTED_PERMISSION_GRANTED else 0
+        }.toIntArray()
+    })
+    val activity = ComponentName(name, "$name.Main")
+    manager.addOrUpdateActivity(ActivityInfo().apply {
+        packageName = name
+        this.name = activity.className
+        applicationInfo = application
+        exported = true
+    })
+    manager.addIntentFilterForActivity(activity, IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) })
+}
+
+private fun defineSpecialAccess(name: String) {
+    @Suppress("DEPRECATION")
+    shadowOf(context().packageManager).addPermissionInfo(PermissionInfo().apply {
+        this.name = name
+        packageName = "android"
+        protectionLevel = PermissionInfo.PROTECTION_SIGNATURE or PermissionInfo.PROTECTION_FLAG_APPOP
+    })
+}
+
+private fun enableAccessibility(packageName: String) {
+    val service = AccessibilityServiceInfo()
+    AccessibilityServiceInfo::class.java.getDeclaredMethod("setComponentName", ComponentName::class.java)
+        .takeIf { Build.VERSION.SDK_INT >= 30 }?.invoke(service, ComponentName(packageName, "Service"))
+    val resolved = ResolveInfo().apply {
+        serviceInfo = ServiceInfo().apply { this.packageName = packageName; name = "Service" }
+    }
+    AccessibilityServiceInfo::class.java.getDeclaredField("mResolveInfo").apply { isAccessible = true }.set(service, resolved)
+    shadowOf(context().getSystemService(AccessibilityManager::class.java)).setEnabledAccessibilityServiceList(listOf(service))
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [26, 30, 36])
+class ScanOnDeviceTest {
+    private fun scan() = runBlocking { context().findAppReviews { _, _ -> } }.associateBy { it.app.packageName }
+
+    @Test
+    fun switchInSettingsIsReadWhereAndroidAllowsItAndUnknownElsewhere() {
+        defineSpecialAccess(permission.PACKAGE_USAGE_STATS)
+        install("test.on", "On", 34, permission.PACKAGE_USAGE_STATS to false)
+        install("test.off", "Off", 34, permission.PACKAGE_USAGE_STATS to true)
+        val ops = shadowOf(context().getSystemService(AppOpsManager::class.java))
+        for ((name, mode) in listOf("test.on" to AppOpsManager.MODE_ALLOWED, "test.off" to AppOpsManager.MODE_IGNORED)) {
+            val uid = context().packageManager.getApplicationInfo(name, 0).uid
+            ops.setMode(AppOpsManager.OPSTR_GET_USAGE_STATS, uid, name, mode)
+        }
+        val reviews = scan()
+        val readable = Build.VERSION.SDK_INT >= 30
+        assertEquals(if (readable) HomeAccessGroup.GRANTED else HomeAccessGroup.UNKNOWN, reviews.getValue("test.on").homeAccessGroup())
+        assertEquals(if (readable) HomeAccessGroup.KNOWN_NO_GRANT else HomeAccessGroup.UNKNOWN, reviews.getValue("test.off").homeAccessGroup())
+    }
+
+    @Test
+    fun appWithoutPermissionsButWithAnEnabledServiceIsNotListedAsHarmless() {
+        install("test.reader", "Reader", 34)
+        install("test.notes", "Notes", 34)
+        install("test.plain", "Plain", 34)
+        enableAccessibility("test.reader")
+        Settings.Secure.putString(context().contentResolver, "enabled_notification_listeners", "test.notes/test.notes.Listener")
+        val reviews = scan()
+        assertEquals(PermissionCategory.ACCESSIBILITY, reviews.getValue("test.reader").enabledServices().single().category)
+        assertEquals(PermissionCategory.NOTIFICATION_ACCESS, reviews.getValue("test.notes").enabledServices().single().category)
+        assertEquals(HomeAccessGroup.KNOWN_NO_GRANT, reviews.getValue("test.plain").homeAccessGroup())
+    }
+
+    @Test
+    fun undrawableIconKeepsThePermissionReport() {
+        install("test.icon", " ", 34, permission.CAMERA to true, shared = "test.shared")
+        @Suppress("DEPRECATION")
+        shadowOf(context().packageManager).setApplicationIcon("test.icon", BitmapDrawable())
+        val report = context().readAppPermissionReport("test.icon")
+        assertNull(report.icon)
+        assertEquals("test.icon", report.app.label)
+        assertTrue(report.review.hasSensitiveGrant)
+        assertTrue(report.sharedUid)
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [26, 30, 36], qualifiers = "w400dp-h800dp")
+class ScanScreensTest {
+    private val compose = createAndroidComposeRule<MainActivity>()
+
+    // The first scan starts with the activity, so the fake apps have to be there before it.
+    @get:Rule
+    val rules: RuleChain = RuleChain.outerRule(object : ExternalResource() {
+        override fun before() {
+            install("test.reader", "Čtečka", 34, permission.CAMERA to true)
+            @Suppress("DEPRECATION")
+            shadowOf(context().packageManager).setApplicationIcon("test.reader", BitmapDrawable())
+            enableAccessibility("test.reader")
+        }
+    }).around(compose)
+
+    @Test
+    fun detailOfAnAppWithAnUndrawableIconShowsItsEnabledService() {
+        compose.waitUntil(20_000) { compose.onAllNodesWithText("Čtečka").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Čtečka").performClick()
+        val title = context().getString(R.string.permission_group_accessibility)
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithText(context().getString(R.string.layer_allowed)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(title))
+        compose.onNodeWithText(title).assertIsDisplayed()
+    }
+}
