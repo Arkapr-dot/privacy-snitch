@@ -1,5 +1,7 @@
 package com.privacysnitch.app
 
+import android.content.Context
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
@@ -11,6 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+
+internal fun Context.showNotice(text: Int) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
 
 @Composable
 internal fun ClearDialog(title: Int, text: Int, onClear: () -> Unit, onDismiss: () -> Unit) {

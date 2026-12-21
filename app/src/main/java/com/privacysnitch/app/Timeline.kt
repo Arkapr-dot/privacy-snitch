@@ -61,7 +61,8 @@ internal data class TimelineState(
     val enabled: Boolean,
     val runningSince: Long?,
     val usageAccess: Boolean,
-    val entries: List<TimelineEntry>
+    /** Null when the records could not be read. */
+    val entries: List<TimelineEntry>?
 )
 
 private fun Context.readTimeline(store: ObservationStore): TimelineState {
@@ -71,12 +72,12 @@ private fun Context.readTimeline(store: ObservationStore): TimelineState {
         enabled = store.enabled,
         runningSince = store.runningSince,
         usageAccess = hasUsageAccess(),
-        entries = store.recent(System.currentTimeMillis()).map { observation ->
+        entries = store.recent(System.currentTimeMillis())?.map { observation ->
             val name = observation.packageName
             TimelineEntry(
                 observation,
                 appLabel = name?.let { labels.getOrPut(it) { packageManager.appLabel(it) } },
-                accepted = name != null && (name to observation.sensor) in accepted
+                accepted = name != null && (name to observation.sensor) in accepted.orEmpty()
             )
         }
     )
@@ -124,9 +125,16 @@ internal fun Timeline(modifier: Modifier, onBack: () -> Unit, onApp: (String) ->
         },
         onAccept = { entry ->
             val name = entry.observation.packageName
-            if (name != null) scope.launch(Dispatchers.IO) { store.accept(name, entry.observation.sensor, !entry.accepted) }
+            if (name != null) scope.launch {
+                val stored = withContext(Dispatchers.IO) { store.accept(name, entry.observation.sensor, !entry.accepted) }
+                if (!stored) context.showNotice(R.string.records_not_changed)
+            }
         },
-        onClear = { scope.launch(Dispatchers.IO) { store.clear() } }
+        onClear = {
+            scope.launch {
+                if (!withContext(Dispatchers.IO) { store.clear() }) context.showNotice(R.string.records_not_cleared)
+            }
+        }
     )
 }
 
@@ -167,7 +175,7 @@ internal fun TimelineContent(
             }
             LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)) {
                 item(key = "monitor") { MonitorSwitch(state, onEnabled) }
-                if (state.entries.isNotEmpty()) item(key = "filters") {
+                if (!state.entries.isNullOrEmpty()) item(key = "filters") {
                     Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
                             selected = !onlyWorthALook, onClick = { onlyWorthALook = false },
@@ -182,6 +190,7 @@ internal fun TimelineContent(
                 if (days.isEmpty()) item(key = "empty") {
                     TimelineNote(
                         when {
+                            state.entries == null -> R.string.records_unreadable
                             state.entries.isNotEmpty() -> R.string.timeline_nothing_to_check
                             state.runningSince != null -> R.string.timeline_empty_running
                             else -> R.string.timeline_empty
@@ -200,7 +209,7 @@ internal fun TimelineContent(
                     }
                     items(entries, key = { it.observation.id }) { TimelineRow(it, state.runningSince != null, onApp, onAccept) }
                 }
-                if (state.entries.isNotEmpty()) item(key = "clear") {
+                if (!state.entries.isNullOrEmpty()) item(key = "clear") {
                     TextButton(onClick = { confirmClear = true }, contentPadding = PaddingValues(0.dp)) {
                         Text(stringResource(R.string.timeline_clear))
                     }
@@ -328,14 +337,15 @@ internal fun rememberAppObservations(packageName: String?): AppObservations? {
     val observations by produceState<AppObservations?>(null, packageName, revision) {
         value = packageName?.let {
             withContext(Dispatchers.IO) {
-                AppObservations(store.runningSince != null, store.recent(System.currentTimeMillis(), it).size)
+                AppObservations(store.runningSince != null, store.recent(System.currentTimeMillis(), it)?.size)
             }
         }
     }
     return observations
 }
 
-internal data class AppObservations(val monitoring: Boolean, val count: Int)
+/** A null count means that the records could not be read. */
+internal data class AppObservations(val monitoring: Boolean, val count: Int?)
 
 private val czech = Locale.forLanguageTag("cs")
 private val dayFormatter = DateTimeFormatter.ofPattern("EEEE d. M.", czech)

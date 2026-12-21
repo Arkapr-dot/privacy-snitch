@@ -58,6 +58,7 @@ internal fun layerSummary(layer: EvidenceLayer, report: AppPermissionReport, sta
         }
         EvidenceLayer.OBSERVED -> when {
             observed == null -> stringResource(R.string.permission_loading)
+            observed.count == null -> stringResource(R.string.records_unreadable)
             observed.count > 0 -> stringResource(R.string.layer_observed_count, observed.count)
             observed.monitoring -> stringResource(R.string.layer_observed_none)
             else -> stringResource(R.string.layer_observed_off)

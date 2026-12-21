@@ -102,7 +102,7 @@ internal fun NetworkStats.samples(): List<DataUsageSample> = buildList {
         getNextBucket(bucket)
         add(
             DataUsageSample(
-                bucket.uid, bucket.txBytes, bucket.rxBytes,
+                appUid(bucket.uid), bucket.txBytes, bucket.rxBytes,
                 foreground = bucket.state == NetworkStats.Bucket.STATE_FOREGROUND
             )
         )

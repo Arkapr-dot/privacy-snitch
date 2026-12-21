@@ -9,9 +9,9 @@ Privacy Snitch zpracovává údaje v tvém telefonu a vývojáři je neposílá.
 ## Co aplikace čte
 
 - Seznam aplikací, které jí Android zpřístupní: název, ikonu, název balíčku, čas poslední aktualizace, stav oprávnění a to, zda má zapnutou službu usnadnění nebo přístup k oznámením. Slouží k přehledu oprávnění.
-- Soubory nainstalované aplikace, když otevřeš její detail. Hledá v nich názvy známých reklamních a analytických knihoven a jejich výchozí nastavení.
+- Instalační soubor jiné aplikace, když v jejím detailu otevřeš část Reklamní a analytické knihovny. Hledá v něm názvy známých knihoven a jejich výchozí nastavení. Výsledek neukládá.
 - Informace o telefonu: výrobce, model, verzi Androidu, úroveň API a datum bezpečnostní záplaty. Slouží k zobrazení na obrazovce Telefon a systém.
-- Objem dat přenesených aplikacemi za posledních 7 dní. Čte ho, jen když jí v nastavení Androidu povolíš přístup k údajům o používání.
+- Objem dat přenesených aplikacemi a součástmi systému, podle zvoleného období za 24 hodin až 30 dní. Čte ho, jen když jí v nastavení Androidu povolíš přístup k údajům o používání.
 
 ## Sledování kamery a mikrofonu
 
@@ -23,7 +23,7 @@ Tato funkce je volitelná a na začátku je vypnutá. Když ji zapneš, běží 
 
 Privacy Snitch při tom nic nefotí ani nenahrává. Android mu neřekne, kdo kameru nebo mikrofon použil, proto záznam není důkazem o konkrétní aplikaci. Sledování vypneš v časové ose nebo přímo v oznámení.
 
-Aplikace nečte obsah zpráv ani souborů. Ze síťového provozu čte jen dotazy na servery, a to pouze po zapnutí sledování popsaného níže.
+Aplikace nečte tvoje zprávy, fotky ani dokumenty. Ze síťového provozu čte jen dotazy na servery, a to pouze po zapnutí sledování popsaného níže.
 
 ## Sledování dotazů na servery
 
@@ -47,7 +47,7 @@ Přístup k údajům o používání můžeš kdykoli vypnout v nastavení Andro
 
 ## Sdílení
 
-Vývojář tvoje údaje nemá, takže je nemůže prodat ani předat. Odkaz na zdroj se otevře v prohlížeči až po klepnutí. Pro otevřenou stránku pak platí zásady jejího provozovatele.
+Vývojář tvoje údaje nemá, takže je nemůže prodat ani předat. Žádost nebo námitku pro vydavatele jiné aplikace Privacy Snitch jen připraví. Text předá aplikaci, kterou vybereš, a odeslání je na tobě. Odkaz na zdroj se otevře v prohlížeči až po klepnutí. Pro otevřenou stránku pak platí zásady jejího provozovatele.
 
 Pokud aplikaci nainstaluješ z Google Play, může Google podle nastavení tvého telefonu poskytnout vývojáři souhrnné statistiky a hlášení o pádech. Tyto údaje zpracovává Google, Privacy Snitch je sám nesbírá.
 
