@@ -25,7 +25,7 @@ internal data class ScanSnapshot(
     val completedAt: Instant,
 ) {
     val publisherOverview = PrivacyOverview(reviews.map { it.app })
-    val withPublisherSources = reviews.count { (app, _, _) ->
+    val withPublisherSources = reviews.count { (app, _) ->
         publisherCatalog[app.packageName].orEmpty().isNotEmpty() ||
             publisherAccessCatalog[app.packageName].orEmpty().isNotEmpty()
     }
@@ -56,9 +56,8 @@ internal class ScanViewModel(application: Application) : AndroidViewModel(applic
 
     fun refreshReport(packageName: String) = viewModelScope.async {
         packageReads.withLock {
-            val manager = getApplication<Application>().packageManager
             val result = try {
-                Result.success(withContext(Dispatchers.IO) { manager.readAppPermissionReport(packageName) })
+                Result.success(withContext(Dispatchers.IO) { getApplication<Application>().readAppPermissionReport(packageName) })
             } catch (missing: PackageManager.NameNotFoundException) {
                 Result.failure(missing)
             } catch (cancelled: CancellationException) {
@@ -85,14 +84,14 @@ internal class ScanViewModel(application: Application) : AndroidViewModel(applic
     fun scan(locale: Locale) {
         if (status.running) return
         val startedAt = SystemClock.elapsedRealtime()
-        status = status.copy(running = true, done = 0, total = null)
+        status = status.copy(running = true, done = 0, total = null, failed = false)
         val app = getApplication<Application>()
         viewModelScope.launch {
             packageReads.withLock {
                 try {
                     val snapshot = withContext(Dispatchers.IO) {
                         var lastProgress = 0L
-                        val reviews = app.packageManager.findAppReviews(app.packageName) { done, total ->
+                        val reviews = app.findAppReviews { done, total ->
                             val now = SystemClock.elapsedRealtime()
                             if (done == 0 || done == total || now - lastProgress >= 100L) {
                                 lastProgress = now

@@ -8,7 +8,7 @@ Poslední označené vydání v Gitu je [v0.3.0 – Telefon a systém](https://g
 
 - **Telefon a systém** lokálně zobrazuje výrobce, model, verzi Androidu, úroveň API a dostupné datum bezpečnostní záplaty. Nabízí také seznam systémových aplikací viditelných pro Privacy Snitch, jejich typ, počet udělených oprávnění a detail. Android může seznam omezit.
 - **Přehled soukromí** v Material 3 nabízí sken, čas poslední kontroly, stručný seznam aplikací a odkaz na všechny výsledky.
-- **Kruhový graf** rozděluje analyzované aplikace do tří skupin podle sledovaných citlivých oprávnění. Každou aplikaci započítá jednou. Klepnutí na segment nebo legendu otevře odpovídající výsledky. Potvrzené udělení má přednost, u ostatních graf rozlišuje známý stav bez udělení a neúplné údaje.
+- **Kruhový graf** rozděluje analyzované aplikace do tří skupin podle sledovaných citlivých oprávnění. Každou aplikaci započítá jednou. Zahrnuje i zapnutou službu usnadnění přístupu a čtení oznámení. Klepnutí na segment nebo legendu otevře odpovídající výsledky. Potvrzené udělení má přednost, u ostatních graf rozlišuje známý stav bez udělení a neúplné údaje.
 - **Výsledky kontroly** umožňují filtrovat aplikace s nálezem nebo hledat podle názvu ve všech výsledcích. Detail dělí informace do čtyř vrstev důkazů, používá rozbalovací skupiny a rozlišuje uživatelská, technická a systémová oprávnění podle metadat Androidu. Stav udělení, popis a technický identifikátor jsou k dispozici v detailu oprávnění. Po návratu ze systémového nastavení obnoví stav dané aplikace i ve výsledcích.
 - **Přenesená data** v detailu aplikace ukazují objem odeslaných a přijatých dat za 7 dní. Funkce je volitelná a vyžaduje přístup k údajům o používání. Před Androidem 10 zahrnuje jen Wi-Fi.
 - **Podklady vydavatelů** pokrývají personalizaci reklam, sdílení s reklamními partnery, historii prohlížení a aktivitu v aplikaci. Detail uvádí dostupné podmínky, pasáž, odkaz a datum ověření.
@@ -46,5 +46,7 @@ Příkazy z kořene projektu v PowerShellu. Instrumentované testy vyžadují za
 .\gradlew.bat :app:assembleDebug :app:assembleRelease :app:lintDebug :app:testDebugUnitTest
 .\gradlew.bat :app:connectedDebugAndroidTest
 ```
+
+Část jednotkových testů běží v simulovaném Androidu 8, 11 a 16 (Robolectric). První spuštění stáhne jeho knihovny.
 
 Gradle používá `versionName = "0.4.0"` a `versionCode = 6`.

@@ -31,8 +31,8 @@ internal sealed interface SentEvidence {
     data object Unavailable : SentEvidence
     data object Loading : SentEvidence
     /** Android was asked and recorded no traffic in the measured networks and period. */
-    data object NothingRecorded : SentEvidence
-    data class Volume(val sentBytes: Long) : SentEvidence
+    data class NothingRecorded(val wifiOnly: Boolean) : SentEvidence
+    data class Volume(val sentBytes: Long, val wifiOnly: Boolean, val sharedUid: Boolean) : SentEvidence
 }
 
 internal fun DataUsageState.evidence(): SentEvidence = when (this) {
@@ -40,8 +40,8 @@ internal fun DataUsageState.evidence(): SentEvidence = when (this) {
     DataUsageState.AccessNeeded -> SentEvidence.NotChecked
     DataUsageState.Failed -> SentEvidence.Unavailable
     is DataUsageState.Ready ->
-        if (usage.sent == 0L && usage.received == 0L) SentEvidence.NothingRecorded
-        else SentEvidence.Volume(usage.sent)
+        if (usage.sent == 0L && usage.received == 0L) SentEvidence.NothingRecorded(wifiOnly = !includesMobile)
+        else SentEvidence.Volume(usage.sent, wifiOnly = !includesMobile, sharedUid)
 }
 
 @Composable
@@ -61,9 +61,16 @@ internal fun layerSummary(layer: EvidenceLayer, report: AppPermissionReport, sta
             SentEvidence.Loading -> stringResource(R.string.permission_loading)
             SentEvidence.NotChecked -> stringResource(R.string.layer_sent_not_checked)
             SentEvidence.Unavailable -> stringResource(R.string.data_usage_failed)
-            SentEvidence.NothingRecorded -> stringResource(R.string.layer_sent_nothing)
+            is SentEvidence.NothingRecorded ->
+                stringResource(if (sent.wifiOnly) R.string.layer_sent_nothing_wifi else R.string.layer_sent_nothing)
             is SentEvidence.Volume -> stringResource(
-                R.string.layer_sent_volume, Formatter.formatShortFileSize(LocalContext.current, sent.sentBytes)
+                when {
+                    sent.wifiOnly && sent.sharedUid -> R.string.layer_sent_volume_wifi_shared
+                    sent.wifiOnly -> R.string.layer_sent_volume_wifi
+                    sent.sharedUid -> R.string.layer_sent_volume_shared
+                    else -> R.string.layer_sent_volume
+                },
+                Formatter.formatShortFileSize(LocalContext.current, sent.sentBytes)
             )
         }
     }

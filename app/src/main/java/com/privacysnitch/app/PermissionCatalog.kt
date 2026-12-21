@@ -13,9 +13,15 @@ internal enum class PermissionCategory(@get:StringRes val title: Int) {
     PHONE(R.string.permission_group_phone),
     CALENDAR(R.string.permission_group_calendar),
     BODY(R.string.permission_group_body),
+    HEALTH(R.string.permission_group_health),
+    ACCOUNTS(R.string.permission_group_accounts),
+    USAGE(R.string.permission_group_usage),
+    ACCESSIBILITY(R.string.permission_group_accessibility),
+    NOTIFICATION_ACCESS(R.string.permission_group_notification_access),
     NETWORK(R.string.permission_group_network),
     NOTIFICATIONS(R.string.permission_group_notifications),
     MEDIA(R.string.permission_group_media),
+    AUDIO_FILES(R.string.permission_group_audio_files),
     ADS(R.string.permission_group_ads),
     KEYBOARD(R.string.permission_group_keyboard),
     SYNC(R.string.permission_sync_group),
@@ -93,7 +99,7 @@ private val permissionExplanations = mapOf(
         R.string.permission_description_write_contacts
     ),
     "android.permission.GET_ACCOUNTS" to PermissionExplanation(
-        PermissionCategory.CONTACTS,
+        PermissionCategory.ACCOUNTS,
         R.string.permission_title_get_accounts,
         R.string.permission_description_get_accounts
     ),
@@ -138,7 +144,7 @@ private val permissionExplanations = mapOf(
         R.string.permission_description_read_media_video
     ),
     "android.permission.READ_MEDIA_AUDIO" to PermissionExplanation(
-        PermissionCategory.MEDIA,
+        PermissionCategory.AUDIO_FILES,
         R.string.permission_title_read_media_audio,
         R.string.permission_description_read_media_audio
     ),
@@ -299,19 +305,19 @@ private val permissionExplanations = mapOf(
         PermissionCategory.BODY, R.string.perm_personal_activity_recognition_title, R.string.perm_personal_activity_recognition_description
     ),
     "android.permission.health.READ_HEART_RATE" to PermissionExplanation(
-        PermissionCategory.BODY, R.string.perm_personal_health_read_heart_rate_title, R.string.perm_personal_health_read_heart_rate_description
+        PermissionCategory.HEALTH, R.string.perm_personal_health_read_heart_rate_title, R.string.perm_personal_health_read_heart_rate_description
     ),
     "android.permission.health.READ_OXYGEN_SATURATION" to PermissionExplanation(
-        PermissionCategory.BODY, R.string.perm_personal_health_read_oxygen_saturation_title, R.string.perm_personal_health_read_oxygen_saturation_description
+        PermissionCategory.HEALTH, R.string.perm_personal_health_read_oxygen_saturation_title, R.string.perm_personal_health_read_oxygen_saturation_description
     ),
     "android.permission.health.READ_SKIN_TEMPERATURE" to PermissionExplanation(
-        PermissionCategory.BODY, R.string.perm_personal_health_read_skin_temperature_title, R.string.perm_personal_health_read_skin_temperature_description
+        PermissionCategory.HEALTH, R.string.perm_personal_health_read_skin_temperature_title, R.string.perm_personal_health_read_skin_temperature_description
     ),
     "android.permission.MANAGE_EXTERNAL_STORAGE" to PermissionExplanation(
         PermissionCategory.MEDIA, R.string.perm_personal_manage_external_storage_title, R.string.perm_personal_manage_external_storage_description
     ),
     "android.permission.PACKAGE_USAGE_STATS" to PermissionExplanation(
-        PermissionCategory.OPERATIONS, R.string.perm_personal_package_usage_stats_title, R.string.perm_personal_package_usage_stats_description
+        PermissionCategory.USAGE, R.string.perm_personal_package_usage_stats_title, R.string.perm_personal_package_usage_stats_description
     ),
     "android.permission.QUERY_ALL_PACKAGES" to PermissionExplanation(
         PermissionCategory.OPERATIONS, R.string.perm_personal_query_all_packages_title, R.string.perm_personal_query_all_packages_description
@@ -323,5 +329,9 @@ private val permissionExplanations = mapOf(
         PermissionCategory.OPERATIONS, R.string.perm_personal_write_settings_title, R.string.perm_personal_write_settings_description
     ),
 )
+
+// Health Connect defines dozens of these and adds more with each version.
+internal fun isHealthPermission(name: String): Boolean =
+    name.startsWith("android.permission.health.READ_") || name.startsWith("android.permission.health.WRITE_")
 
 internal fun explainPermission(name: String): PermissionExplanation? = permissionExplanations[name]
