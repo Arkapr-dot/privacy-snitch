@@ -98,20 +98,30 @@ internal fun Timeline(modifier: Modifier, onBack: () -> Unit, onApp: (String) ->
     }
     // Monitoring works without the permission; only its notifications stay hidden.
     val askForNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    val turnOn = {
+        store.enabled = true
+        ObservationService.start(context)
+        if (Build.VERSION.SDK_INT >= 33) askForNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        switched++
+    }
+    var consent by rememberSaveable { mutableStateOf(false) }
+    if (consent) ConsentDialog(
+        R.string.monitor_switch,
+        listOf(R.string.monitor_consent_what, R.string.monitor_consent_background, R.string.monitor_consent_keep),
+        onAgree = { consent = false; turnOn() },
+        onDismiss = { consent = false }
+    )
     TimelineContent(
         state = state,
         modifier = modifier,
         onBack = onBack,
         onApp = onApp,
         onEnabled = { enabled ->
-            store.enabled = enabled
-            if (enabled) {
-                ObservationService.start(context)
-                if (Build.VERSION.SDK_INT >= 33) askForNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-            } else {
+            if (enabled) consent = true else {
+                store.enabled = false
                 ObservationService.stop(context)
+                switched++
             }
-            switched++
         },
         onAccept = { entry ->
             val name = entry.observation.packageName
