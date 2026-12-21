@@ -22,7 +22,7 @@ import org.junit.Test
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 
-private const val LABEL = "Sonda"
+internal const val LABEL = "Sonda"
 
 class DeviceTest {
     private val snitch = Snitch()
@@ -43,7 +43,7 @@ class DeviceTest {
     fun everyScreenOpens() {
         snitch.open()
         snitch.screenshot("home")
-        for (page in listOf("publisher_phone_permissions", "phone_system_title", "timeline_title", "home_show_all", "scan_how")) {
+        for (page in listOf("publisher_phone_permissions", "phone_system_title", "timeline_title", "network_title", "home_show_all", "scan_how")) {
             snitch.open()
             snitch.scrollTo(By.text(snitch.text(page))).click()
             snitch.device.waitForIdle()

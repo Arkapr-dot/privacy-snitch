@@ -79,7 +79,30 @@ class Snitch {
     fun monitoring(on: Boolean) {
         openTimeline()
         val switch = waitFor(By.checkable(true).hasDescendant(By.text(text("monitor_switch"))))
-        if (switch.isChecked != on) switch.click()
+        if (switch.isChecked != on) {
+            switch.click()
+            if (on) waitFor(By.text(text("consent_agree"))).click()
+        }
+        waitFor(By.text(if (on) pattern("monitor_running") else Pattern.compile(Pattern.quote(text("monitor_off")))))
+    }
+
+    fun openNetwork() {
+        open()
+        scrollTo(By.text(text("network_title"))).click()
+        waitFor(By.text(text("domains_switch")))
+    }
+
+    /** Turns the DNS monitor on through both consents, Privacy Snitch's own and Android's. */
+    fun domainMonitoring(on: Boolean) {
+        openNetwork()
+        val switch = waitFor(By.checkable(true).hasDescendant(By.text(text("domains_switch"))))
+        if (switch.isChecked != on) {
+            switch.click()
+            if (on) {
+                waitFor(By.text(text("consent_agree"))).click()
+                device.wait(Until.findObject(By.pkg("com.android.vpndialogs").res("android", "button1")), 5000)?.click()
+            }
+        }
         waitFor(By.text(if (on) pattern("monitor_running") else Pattern.compile(Pattern.quote(text("monitor_off")))))
     }
 

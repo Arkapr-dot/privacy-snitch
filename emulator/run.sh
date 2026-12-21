@@ -17,9 +17,9 @@ run() {
     timeout 900 adb shell am instrument -w -r "$@" | tr -d '\r' > "$out/$name.txt"
     grep -E '^INSTRUMENTATION_STATUS: (class|test|stack)=|^INSTRUMENTATION_STATUS_CODE|^OK|^Tests run|^INSTRUMENTATION_(CODE|RESULT|FAILED)|^\s+at com.privacysnitch|^Visible|Error' "$out/$name.txt"
     echo "::endgroup::"
+    python3 "$here/report.py" "$name" "$out/$name.txt"
     if ! grep -q '^OK (' "$out/$name.txt"; then
         failed=1
-        python3 "$here/report.py" "$name" "$out/$name.txt"
     else
         echo "$name: $(grep '^OK (' "$out/$name.txt")"
     fi
@@ -43,6 +43,7 @@ adb install -r "$apks/app-debug.apk"
 adb install -r "$apks/app-debug-androidTest.apk"
 
 run device -e class $probe.DeviceTest $probe.test/androidx.test.runner.AndroidJUnitRunner
+run network -e class $probe.NetworkTest $probe.test/androidx.test.runner.AndroidJUnitRunner
 adb logcat -d > "$out/logcat-device.txt"
 run app $app.test/androidx.test.runner.AndroidJUnitRunner
 
