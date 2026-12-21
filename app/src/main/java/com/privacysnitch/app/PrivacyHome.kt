@@ -46,6 +46,7 @@ internal fun PrivacyHome(
     onPermissions: () -> Unit,
     onPhoneSystem: () -> Unit,
     onTimeline: () -> Unit,
+    onNetwork: () -> Unit,
     onPolicy: () -> Unit,
     onApp: (String) -> Unit
 ) {
@@ -77,6 +78,9 @@ internal fun PrivacyHome(
                     }
                     TextButton(onClick = onTimeline) {
                         Text(stringResource(R.string.timeline_title))
+                    }
+                    TextButton(onClick = onNetwork) {
+                        Text(stringResource(R.string.network_title))
                     }
                 }
             }

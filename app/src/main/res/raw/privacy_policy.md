@@ -4,7 +4,7 @@ Platí od 21. 12. 2026 pro aplikaci Privacy Snitch (com.privacysnitch.app). Vyda
 
 ## Stručně
 
-Privacy Snitch zpracovává údaje jen v tvém telefonu. Vývojáři ani nikomu dalšímu je neposílá. Nemá účty, reklamy ani analytické nástroje.
+Privacy Snitch zpracovává údaje v tvém telefonu a vývojáři je neposílá. Nemá vlastní server, účty, reklamy ani analytické nástroje. Oprávnění k internetu má jen kvůli volitelnému sledování dotazů na servery.
 
 ## Co aplikace čte
 
@@ -22,19 +22,31 @@ Tato funkce je volitelná a na začátku je vypnutá. Když ji zapneš, běží 
 
 Privacy Snitch při tom nic nefotí ani nenahrává. Android mu neřekne, kdo kameru nebo mikrofon použil, proto záznam není důkazem o konkrétní aplikaci. Sledování vypneš v časové ose nebo přímo v oznámení.
 
-Aplikace nečte obsah zpráv, souborů ani síťového provozu.
+Aplikace nečte obsah zpráv ani souborů. Ze síťového provozu čte jen dotazy na servery, a to pouze po zapnutí sledování popsaného níže.
+
+## Sledování dotazů na servery
+
+Tato funkce je volitelná, na začátku je vypnutá a vyžaduje Android 10 nebo novější. Před zapnutím tě požádá o souhlas aplikace i Android. Použije místní VPN v telefonu, kterou procházejí jen dotazy na názvy serverů (DNS). Ukládá:
+
+- název serveru, například example.com,
+- aplikaci, které Android dotaz přiřadí,
+- den, počet dotazů a čas posledního z nich.
+
+Z názvů serverů se dá poznat, jaké aplikace a weby používáš. Privacy Snitch předá každý dotaz systému Android, který ho vyřídí podle nastavení tvé sítě a soukromého DNS. Dostane ho poskytovatel DNS, kterého telefon používá, například tvůj operátor. Zda je šifrovaný, záleží na nastavení telefonu. Vývojář ho nedostane.
+
+Ostatní provoz touto VPN neprochází, proto neskrývá tvou polohu ani připojení. Sledování vypneš v aplikaci nebo v oznámení. Po restartu telefonu zůstane vypnuté.
 
 ## Uložení a smazání
 
 Výsledky skenu a objemy dat drží aplikace jen v paměti. Po jejím ukončení zmizí.
 
-Záznamy o kameře a mikrofonu ukládá do databáze v telefonu, ke které ostatní aplikace nemají přístup. Záznamy starší než 7 dní neukazuje a smaže je nejpozději s dalším záznamem. Celou historii i označení aplikací smažeš v časové ose tlačítkem Smazat historii. Všechno zmizí také po odinstalování. Nic z toho se neukládá do zálohy Androidu.
+Záznamy sledování ukládá do databází v telefonu, ke kterým ostatní aplikace nemají přístup. Po 7 dnech je smaže, při vypnutém sledování až při dalším otevření aplikace. Dřív je smažeš na časové ose tlačítkem Smazat historii a na obrazovce Dotazy na servery tlačítkem Smazat záznamy serverů. Označení aplikací jako v pořádku zůstane, dokud ho nezrušíš nebo nesmažeš historii. Všechno zmizí také po odinstalování. Nic z toho se neukládá do zálohy Androidu.
 
 Přístup k údajům o používání můžeš kdykoli vypnout v nastavení Androidu. Protože vývojář žádné tvoje údaje nemá, nemá ani co smazat.
 
 ## Sdílení
 
-Aplikace údaje nikomu neprodává ani nepředává. Odkaz na zdroj se otevře v prohlížeči až po klepnutí. Pro otevřenou stránku pak platí zásady jejího provozovatele.
+Vývojář tvoje údaje nemá, takže je nemůže prodat ani předat. Odkaz na zdroj se otevře v prohlížeči až po klepnutí. Pro otevřenou stránku pak platí zásady jejího provozovatele.
 
 Pokud aplikaci nainstaluješ z Google Play, může Google podle nastavení tvého telefonu poskytnout vývojáři souhrnné statistiky a hlášení o pádech. Tyto údaje zpracovává Google, Privacy Snitch je sám nesbírá.
 

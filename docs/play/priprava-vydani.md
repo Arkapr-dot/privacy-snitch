@@ -2,7 +2,7 @@
 
 Pravidla ověřena 21. 12. 2026. Rozhodnutí o zveřejnění zatím nepadlo. Nic nebylo odesláno a žádný účet nebyl založen.
 
-Popis odpovídá aplikaci s přehledem oprávnění, objemem dat a volitelným sledováním kamery a mikrofonu. **Nezahrnuje síťové sledování přes VPN.** Pokud přibude, je nutné změnit zásady soukromí, Data safety i text v obchodě, viz [VPN](#vpn).
+Aplikace od verze 0.5.0 obsahuje volitelné sledování dotazů na servery přes místní VPN. **Text do obchodu a odpovědi níže platí pro doporučenou verzi bez této funkce. Taková verze zatím neexistuje**, viz [VPN](#vpn). Zásady soukromí popisují současnou aplikaci včetně VPN.
 
 ## Co brání zveřejnění
 
@@ -13,7 +13,7 @@ Popis odpovídá aplikaci s přehledem oprávnění, objemem dat a volitelným s
 | Klíč pro nahrávání | Vytvoří si ho vydavatel, viz [Podepisování](#podepisování). |
 | Snímky obrazovky | Aspoň 2 z telefonu. Zatím chybí. Skutečný telefon na nich ukáže nainstalované aplikace. |
 | Videa ke kontrole | Jedno k trvalé službě (sledování kamery a mikrofonu). |
-| Souhlas před sledováním | Před prvním zapnutím musí aplikace vysvětlit, co ukládá, a uživatel to musí potvrdit. Ověř, že to vydávaná verze dělá. |
+| Verze bez VPN | Zatím neexistuje. Bez ní neplatí odpovědi v Data safety ani text do obchodu. |
 | Vyzkoušení na telefonu | Objem dat ani sledování zatím na skutečném telefonu nikdo neověřil. |
 
 ## Pravidla, která se aplikace týkají
@@ -42,11 +42,11 @@ Google za sběr považuje odeslání údajů z telefonu. Zpracování jen v tele
 | Sbírá nebo sdílí aplikace některý z uvedených typů údajů? | Ne |
 | Šifrování při přenosu, žádost o smazání | Při odpovědi Ne se neuplatní. |
 
-Podklad: aplikace nemá oprávnění `INTERNET` ani knihovny pro reklamu a analytiku. Před vydáním to ověř ve výsledném manifestu, protože oprávnění může přidat i knihovna:
+Odpověď platí jen pro verzi bez VPN, která nemá oprávnění `INTERNET`. Knihovny pro reklamu a analytiku aplikace neobsahuje. Před vydáním ověř ve výsledném manifestu, že tam `INTERNET` ani `BIND_VPN_SERVICE` není:
 
 ```powershell
 .\gradlew.bat :app:processReleaseMainManifest
-Select-String -Path app\build\intermediates\merged_manifests\release\*\AndroidManifest.xml -Pattern "uses-permission"
+Select-String -Path app\build\intermediates\merged_manifests\release\*\AndroidManifest.xml -Pattern "uses-permission|BIND_VPN_SERVICE"
 ```
 
 ## Další formuláře v Play Console
@@ -108,11 +108,13 @@ Každé nahrání potřebuje vyšší `versionCode`.
 
 ## VPN
 
-Lokální sledování DNS přes `VpnService` je pro Google Play nejrizikovější část plánu:
+Sledování dotazů na servery přes `VpnService` je pro Google Play nejrizikovější část aplikace:
 
 - Rozhraní je určené pro aplikace, jejichž hlavní funkcí je VPN. Výjimky, například sledování používání aplikací nebo síťové nástroje, pravidla spojují s potřebou vzdáleného serveru. Ten tu není. [Zdroj](https://support.google.com/googleplay/android-developer/answer/12564964?hl=en)
 - Přenos ke koncovému bodu VPN musí být šifrovaný. Jak by Google posoudil VPN, která končí přímo v telefonu, není jisté.
-- Je potřeba samostatný formulář, video, zmínka v popisu a vlastní souhlas v aplikaci.
-- Přeposílané dotazy opouštějí telefon. V Data safety by proto zřejmě bylo nutné uvést historii prohlížení a u nešifrovaného DNS přiznat, že přenos šifrovaný není.
+- Je potřeba samostatný formulář, videa a zmínka v popisu. Vlastní souhlas s možností odmítnout už aplikace má.
+- Dotazy po předání systému opouštějí telefon. Není jisté, zda to Google považuje za sběr. Opatrná odpověď v Data safety je uvést historii prohlížení jako volitelnou, pro funkci aplikace. Šifrování při přenosu nejde slíbit, protože závisí na nastavení soukromého DNS.
 
-Doporučení: první vydání na Google Play připravit bez VPN a tuto funkci nabídnout jen v samostatně instalované verzi.
+**Doporučení:** první vydání na Google Play připravit bez VPN a tuto funkci nechat ve verzi instalované mimo obchod.
+
+Verze pro obchod by vynechala `DomainMonitorService` a `INTERNET` z manifestu, obrazovku Dotazy na servery s tlačítkem na úvodní obrazovce a část o serverech v detailu aplikace. Měla by i vlastní znění zásad soukromí bez této části.
