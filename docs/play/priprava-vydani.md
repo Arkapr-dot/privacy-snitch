@@ -19,6 +19,8 @@ Aplikace od verze 0.5.0 obsahuje volitelné sledování dotazů na servery přes
 ## Pravidla, která se aplikace týkají
 
 - **Seznam aplikací.** Google ho považuje za osobní a citlivý údaj. Aplikace používá jen cílené dotazy `<queries>`, nikoli `QUERY_ALL_PACKAGES`. To je potřeba zachovat, protože široké oprávnění vyžaduje zvláštní schválení a je zakázané, pokud stačí užší způsob. [Zdroj](https://support.google.com/googleplay/android-developer/answer/10158779?hl=en)
+- **Vyjmenované systémové služby.** `<queries>` obsahuje i několik konkrétních balíčků, aby přehled dat znal jejich názvy. Pořád jde o cílený dotaz. Seznam nerozšiřuj víc, než přehled potřebuje.
+- **Čtení souborů jiných aplikací.** Kvůli hledání knihoven aplikace čte v telefonu instalační soubor vybrané aplikace. Zákaz jsme v prošlých pravidlech nenašli. Výsledek patří k údajům o nainstalovaných aplikacích, a proto nesmí opustit telefon.
 - **Přístup k údajům o používání.** Samostatný formulář jsme v pravidlech nenašli. Platí obecná zásada: jen pro hlavní funkci, s vysvětlením a nejmenším rozsahem. [Zdroj](https://support.google.com/googleplay/android-developer/answer/16558241?hl=en)
 - **Služba na pozadí.** Musí být užitečná, spuštěná uživatelem nebo viditelná a musí jít vypnout. Typ `specialUse` Google posuzuje. [Kritéria](https://support.google.com/googleplay/android-developer/answer/16559646), [formulář](https://support.google.com/googleplay/android-developer/answer/13392821)
 - **Sledovací aplikace.** Pravidla míří na sledování jiné osoby. Text v obchodě proto uvádí, že je funkce jen pro vlastní telefon. Příznak `isMonitoringTool` podle našeho výkladu není potřeba, stránka ale tento případ výslovně neřeší. [Zdroj](https://support.google.com/googleplay/android-developer/answer/12955211?hl=en)
@@ -71,7 +73,7 @@ Select-String -Path app\build\intermediates\merged_manifests\release\*\AndroidMa
 
 Vše je ve [`fastlane/metadata/android/cs-CZ`](../../fastlane/metadata/android/cs-CZ): název, krátký a dlouhý popis, ikona 512 × 512 a hlavní grafika 1024 × 500. Obojí vychází ze stávajícího loga. Aplikace je jen česky, proto chybí anglický text.
 
-Doporučené snímky: přehled soukromí, detail aplikace se čtyřmi vrstvami, podklady vydavatele a časová osa. Povoleno je 2 až 8 snímků, delší strana nejvýš 2,3násobek kratší. [Zdroj](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en)
+Doporučené snímky: přehled soukromí, detail aplikace se čtyřmi vrstvami, podklady vydavatele, kdo odesílá nejvíc dat a časová osa. Povoleno je 2 až 8 snímků, delší strana nejvýš 2,3násobek kratší. [Zdroj](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en)
 
 ## Podepisování
 
@@ -117,4 +119,8 @@ Sledování dotazů na servery přes `VpnService` je pro Google Play nejrizikov�
 
 **Doporučení:** první vydání na Google Play připravit bez VPN a tuto funkci nechat ve verzi instalované mimo obchod.
 
-Verze pro obchod by vynechala `DomainMonitorService` a `INTERNET` z manifestu, obrazovku Dotazy na servery s tlačítkem na úvodní obrazovce a část o serverech v detailu aplikace. Měla by i vlastní znění zásad soukromí bez této části.
+Pokud by se VPN přesto odesílala, musí v popisu být například tento odstavec:
+
+> Volitelné sledování dotazů na servery používá rozhraní Androidu VpnService. Místní VPN v telefonu prochází jen dotazy na názvy serverů, aby bylo vidět, které servery si aplikace vyhledávají. Ostatní provoz jí neprochází a tvoji polohu ani připojení neskrývá. Funkce je na začátku vypnutá a zapne se až po tvém souhlasu.
+
+Verze pro obchod by vynechala `DomainMonitorService` a `INTERNET` z manifestu, obrazovku Dotazy na servery s tlačítkem na úvodní obrazovce, `ACCESS_NETWORK_STATE` a část o serverech v detailu aplikace. Měla by i vlastní znění zásad soukromí bez této části.
