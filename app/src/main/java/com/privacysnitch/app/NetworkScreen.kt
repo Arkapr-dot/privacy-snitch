@@ -1,9 +1,11 @@
 package com.privacysnitch.app
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
 import android.net.VpnService
 import android.os.Build
 import android.os.Process
@@ -67,20 +69,29 @@ internal data class DomainOwner(
 internal data class NetworkState(
     val runningSince: Long?,
     val supported: Boolean,
+    val privateDns: Boolean,
     val owners: List<DomainOwner>
 )
 
-/** Groups questions by owner, the most recently active first. */
+/** Groups questions by owner, the most active first. */
 internal fun domainOwners(lookups: List<DomainLookups>, label: (String?) -> String): List<DomainOwner> =
     lookups.groupBy { it.owner }.map { (key, domains) ->
         DomainOwner(key, label(key), key?.takeUnless { it.startsWith("uid:") }, domains)
-    }.sortedByDescending { owner -> owner.domains.maxOf { it.lastAt } }
+    }.sortedByDescending { owner -> owner.domains.sumOf { it.count } }
 
 private fun Context.readNetwork(store: DomainStore) = NetworkState(
     runningSince = store.runningSince,
     supported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q,
+    privateDns = usesPrivateDnsProvider(),
     owners = domainOwners(store.recent(System.currentTimeMillis())) { ownerLabel(it) }
 )
+
+/** With a chosen provider, questions may go straight to it and never reach the tunnel. */
+private fun Context.usesPrivateDnsProvider(): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+    val manager = getSystemService(ConnectivityManager::class.java)
+    return manager.getLinkProperties(manager.activeNetwork)?.privateDnsServerName != null
+}
 
 private fun Context.ownerLabel(key: String?): String {
     if (key == null) return getString(R.string.owner_unknown)
@@ -112,8 +123,14 @@ internal fun NetworkScreen(modifier: Modifier, onBack: () -> Unit, onApp: (Strin
         }
     }
     var consent by rememberSaveable { mutableStateOf(false) }
+    // Monitoring works without the permission; only its notification stays hidden.
+    val askForNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    val turnOn = {
+        if (Build.VERSION.SDK_INT >= 29) DomainMonitorService.start(context)
+        if (Build.VERSION.SDK_INT >= 33) askForNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
     val androidConsent = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK && Build.VERSION.SDK_INT >= 29) DomainMonitorService.start(context)
+        if (result.resultCode == Activity.RESULT_OK) turnOn()
     }
     if (consent) ConsentDialog(
         R.string.domains_switch,
@@ -121,8 +138,7 @@ internal fun NetworkScreen(modifier: Modifier, onBack: () -> Unit, onApp: (Strin
         onAgree = {
             consent = false
             val request = VpnService.prepare(context)
-            if (request != null) androidConsent.launch(request)
-            else if (Build.VERSION.SDK_INT >= 29) DomainMonitorService.start(context)
+            if (request != null) androidConsent.launch(request) else turnOn()
         },
         onDismiss = { consent = false }
     )
@@ -145,6 +161,11 @@ internal fun NetworkContent(
     onClear: () -> Unit
 ) {
     var opened by rememberSaveable { mutableStateOf<String?>(null) }
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
+    if (confirmClear) ClearDialog(
+        R.string.domains_clear, R.string.domains_clear_text,
+        onClear = { confirmClear = false; onClear() }, onDismiss = { confirmClear = false }
+    )
     Surface(modifier.fillMaxSize(), color = Color.White) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -175,7 +196,7 @@ internal fun NetworkContent(
                     OwnerRow(owner, opened == id, { opened = if (opened == id) null else id }, onApp)
                 }
                 if (state.owners.any { it.domains.isNotEmpty() }) item(key = "clear") {
-                    TextButton(onClick = onClear, contentPadding = PaddingValues(0.dp)) {
+                    TextButton(onClick = { confirmClear = true }, contentPadding = PaddingValues(0.dp)) {
                         Text(stringResource(R.string.domains_clear))
                     }
                 }
@@ -216,6 +237,7 @@ private fun DomainSwitch(state: NetworkState, onEnabled: (Boolean) -> Unit) {
             Switch(checked = on, onCheckedChange = null, enabled = state.supported)
         }
         NetworkNote(R.string.domains_explanation)
+        if (state.privateDns) NetworkNote(R.string.domains_private_dns)
     }
 }
 

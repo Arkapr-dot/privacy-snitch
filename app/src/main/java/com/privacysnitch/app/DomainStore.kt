@@ -3,6 +3,7 @@ package com.privacysnitch.app
 import android.content.Context
 import android.content.pm.PackageManager
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteException
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.database.sqlite.transaction
 import java.time.Duration
@@ -13,10 +14,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+/** A full or damaged storage loses records, but must not stop monitoring or the whole app. */
+internal inline fun <T> ignoringDatabaseErrors(work: () -> T): T? = try {
+    work()
+} catch (_: SQLiteException) {
+    null
+}
+
 internal val DOMAIN_RETENTION: Duration = Duration.ofDays(7)
 
 /** Questions for one domain by one owner. A null owner means Android did not name the app. */
-internal data class DomainLookups(val owner: String?, val domain: String, val count: Int, val lastAt: Long)
+internal data class DomainLookups(val owner: String?, val domain: String, val count: Int)
 
 private const val UIDS_PER_USER = 100_000
 private val SANDBOX_APP_IDS = 20_000..29_999
@@ -44,22 +52,14 @@ internal fun PackageManager.ownerKey(uid: Int): String {
     }
 }
 
-/** Adds questions up in memory, so that the database is written every few seconds at most. */
-internal class LookupBuffer {
-    private val counts = LinkedHashMap<Pair<String?, String>, DomainLookups>()
+/**
+ * Daily totals only. The order and times of single questions are never stored. Questions first add
+ * up in memory, so that the database is written every few seconds at most.
+ */
+internal class DomainStore private constructor(context: Context) : SQLiteOpenHelper(context, "domains.db", null, 2) {
+    private data class Key(val owner: String?, val domain: String, val day: Long)
 
-    @Synchronized
-    fun add(owner: String?, domain: String, at: Long) {
-        val key = owner to domain
-        counts[key] = DomainLookups(owner, domain, (counts[key]?.count ?: 0) + 1, at)
-    }
-
-    @Synchronized
-    fun drain(): List<DomainLookups> = counts.values.toList().also { counts.clear() }
-}
-
-/** Daily totals only. The order and exact times of single questions are never stored. */
-internal class DomainStore private constructor(context: Context) : SQLiteOpenHelper(context, "domains.db", null, 1) {
+    private val waiting = LinkedHashMap<Key, Int>()
     private val revisions = MutableStateFlow(0)
     val revision: StateFlow<Int> = revisions.asStateFlow()
 
@@ -73,46 +73,59 @@ internal class DomainStore private constructor(context: Context) : SQLiteOpenHel
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
             "CREATE TABLE lookup (owner TEXT NOT NULL, domain TEXT NOT NULL, day INTEGER NOT NULL, " +
-                "count INTEGER NOT NULL, last INTEGER NOT NULL, PRIMARY KEY (owner, domain, day))"
+                "count INTEGER NOT NULL, PRIMARY KEY (owner, domain, day))"
         )
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    /** Version 1 existed only in test builds and also stored the time of the last question. */
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        db.execSQL("DROP TABLE lookup")
+        onCreate(db)
+    }
 
-    fun add(lookups: List<DomainLookups>) {
-        if (lookups.isEmpty()) return
-        writableDatabase.transaction {
-            for (lookup in lookups) {
-                val key = arrayOf<Any>(lookup.owner.orEmpty(), lookup.domain, day(lookup.lastAt))
-                execSQL("INSERT OR IGNORE INTO lookup VALUES (?, ?, ?, 0, 0)", key)
-                execSQL(
-                    "UPDATE lookup SET count = count + ?, last = max(last, ?) WHERE owner = ? AND domain = ? AND day = ?",
-                    arrayOf<Any>(lookup.count, lookup.lastAt, *key)
-                )
+    fun record(owner: String?, domain: String, at: Long = System.currentTimeMillis()) {
+        synchronized(waiting) { waiting.merge(Key(owner, domain, day(at)), 1, Int::plus) }
+    }
+
+    /** Synchronized with [clear], so that deleted records cannot be written back. */
+    @Synchronized
+    fun flush(now: Long = System.currentTimeMillis()) {
+        val counts = synchronized(waiting) { waiting.toMap().also { waiting.clear() } }
+        if (counts.isEmpty()) return
+        ignoringDatabaseErrors {
+            writableDatabase.transaction {
+                for ((key, count) in counts) {
+                    val row = arrayOf<Any>(key.owner.orEmpty(), key.domain, key.day)
+                    execSQL("INSERT OR IGNORE INTO lookup VALUES (?, ?, ?, 0)", row)
+                    execSQL(
+                        "UPDATE lookup SET count = count + ? WHERE owner = ? AND domain = ? AND day = ?",
+                        arrayOf<Any>(count, *row)
+                    )
+                }
             }
         }
-        deleteExpired(lookups.maxOf { it.lastAt })
+        deleteExpired(now)
         revisions.update { it + 1 }
     }
 
-    fun deleteExpired(now: Long) {
+    fun deleteExpired(now: Long) = ignoringDatabaseErrors {
         writableDatabase.delete("lookup", "day <= ?", arrayOf(oldestDay(now).toString()))
     }
 
-    /** Totals for the retention period, the most recent first. */
+    /** Totals for the retention period, the most frequent first. */
     fun recent(now: Long): List<DomainLookups> = readableDatabase.rawQuery(
-        "SELECT owner, domain, sum(count), max(last) FROM lookup WHERE day > ? GROUP BY owner, domain ORDER BY max(last) DESC",
+        "SELECT owner, domain, sum(count) FROM lookup WHERE day > ? GROUP BY owner, domain ORDER BY sum(count) DESC, domain",
         arrayOf(oldestDay(now).toString())
     ).use { rows ->
         buildList {
-            while (rows.moveToNext()) {
-                add(DomainLookups(rows.getString(0).ifEmpty { null }, rows.getString(1), rows.getInt(2), rows.getLong(3)))
-            }
+            while (rows.moveToNext()) add(DomainLookups(rows.getString(0).ifEmpty { null }, rows.getString(1), rows.getInt(2)))
         }
     }
 
+    @Synchronized
     fun clear() {
-        writableDatabase.delete("lookup", null, null)
+        synchronized(waiting) { waiting.clear() }
+        ignoringDatabaseErrors { writableDatabase.delete("lookup", null, null) }
         revisions.update { it + 1 }
     }
 

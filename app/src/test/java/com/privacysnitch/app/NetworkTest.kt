@@ -74,11 +74,11 @@ class NetworkTest {
 
     @Test
     fun comparisonNeverTurnsAMissingStatementIntoAFinding() {
-        val ad = listOf(DomainLookups("app", "doubleclick.net", 1, 0))
+        val ad = listOf(DomainLookups("app", "doubleclick.net", 1))
         val reported = publisherCatalog.getValue("com.spotify.music")
         val absent = reported.filter { it.category != PublisherCategory.ACTIVITY }
             .map { it.copy(outcome = EvidenceOutcome.EXPLICITLY_ABSENT) }
-        assertNull(compareAds(listOf(DomainLookups("app", "example.com", 1, 0)), absent, false))
+        assertNull(compareAds(listOf(DomainLookups("app", "example.com", 1)), absent, false))
         assertEquals(AdComparison.NO_STATEMENT, compareAds(ad, emptyList(), false))
         assertEquals(AdComparison.MATCHES_STATEMENT, compareAds(ad, reported, false))
         assertEquals(AdComparison.DIFFERS, compareAds(ad, absent, false))
@@ -86,15 +86,9 @@ class NetworkTest {
     }
 
     @Test
-    fun lookupsAddUpAndUnknownOwnersStayApart() {
-        val buffer = LookupBuffer()
-        buffer.add("a", "x.com", 1)
-        buffer.add("a", "x.com", 5)
-        buffer.add(null, "y.com", 2)
-        val lookups = buffer.drain()
-        assertEquals(listOf(DomainLookups("a", "x.com", 2, 5), DomainLookups(null, "y.com", 1, 2)), lookups)
-        assertTrue(buffer.drain().isEmpty())
-        val owners = domainOwners(lookups + DomainLookups("uid:1000", "z.com", 1, 9)) { it ?: "?" }
+    fun sharedAndUnknownOwnersStayApart() {
+        val lookups = listOf(DomainLookups(null, "y.com", 1), DomainLookups("a", "x.com", 2), DomainLookups("uid:1000", "z.com", 9))
+        val owners = domainOwners(lookups) { it ?: "?" }
         assertEquals(listOf("uid:1000", "a", null), owners.map { it.key })
         assertEquals(listOf(null, "a", null), owners.map { it.packageName })
         assertEquals("one", ownerKey(10001, listOf("one")) { false })
