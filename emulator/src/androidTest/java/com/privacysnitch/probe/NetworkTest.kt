@@ -11,6 +11,7 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.URL
+import kotlin.concurrent.thread
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -84,6 +85,29 @@ class NetworkTest {
         snitch.domainMonitoring(on = false)
         waitForVpn(active = false)
         assertTrue("No internet after turning the monitor off", online())
+    }
+
+    @Test
+    fun turningOffUnderLoadDoesNotCrash() {
+        assumeTrue(supported)
+        repeat(4) {
+            snitch.domainMonitoring(on = true)
+            val before = snitch.shell("pidof ${Snitch.PACKAGE}").trim()
+            val until = SystemClock.elapsedRealtime() + 6000
+            val load = List(8) { worker ->
+                thread {
+                    var count = 0
+                    while (SystemClock.elapsedRealtime() < until) ask("w$worker-${count++}-$until.example.com")
+                }
+            }
+            SystemClock.sleep(1000)
+            val switch = snitch.waitFor(By.checkable(true).hasDescendant(By.text(snitch.text("domains_switch"))))
+            switch.click()
+            load.forEach { it.join() }
+            snitch.assertAlive()
+            assertEquals("Privacy Snitch crashed", before, snitch.shell("pidof ${Snitch.PACKAGE}").trim())
+        }
+        assertTrue("No internet afterwards", online())
     }
 
     @Test

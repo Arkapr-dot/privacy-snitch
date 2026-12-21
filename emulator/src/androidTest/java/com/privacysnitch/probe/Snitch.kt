@@ -76,6 +76,13 @@ class Snitch {
         waitFor(By.text(text("layer_allowed")))
     }
 
+    /** Scrolls back to the start of the current page. */
+    fun scrollToTop() {
+        val list = device.findObject(By.pkg(PACKAGE).scrollable(true)) ?: return
+        list.setGestureMargin(device.displayHeight / 10)
+        repeat(20) { if (!list.scroll(Direction.UP, 0.8f)) return }
+    }
+
     fun monitoring(on: Boolean) {
         openTimeline()
         val switch = waitFor(By.checkable(true).hasDescendant(By.text(text("monitor_switch"))))
