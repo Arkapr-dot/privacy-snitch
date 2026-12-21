@@ -37,6 +37,7 @@ private enum class SensitiveGroup(
         PermissionCategory.SMS, R.string.review_sms, permission.READ_SMS, permission.RECEIVE_SMS,
         permission.RECEIVE_MMS, permission.RECEIVE_WAP_PUSH, permission.SEND_SMS
     ),
+    @Suppress("DEPRECATION") // Still grants access on Android 8 and 9, and apps still request it.
     CALL_LOG(
         PermissionCategory.CALL_LOG, R.string.review_call_log, permission.READ_CALL_LOG,
         permission.WRITE_CALL_LOG, permission.PROCESS_OUTGOING_CALLS
