@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.update
 
 internal val OBSERVATION_RETENTION: Duration = Duration.ofDays(7)
 
-/** Local history of observations. It never leaves the phone and old rows are dropped on every write. */
+/** Local history of observations. It never leaves the phone and old rows are dropped on every write and app start. */
 internal class ObservationStore private constructor(context: Context) :
     SQLiteOpenHelper(context, "observations.db", null, 1) {
 
@@ -47,9 +47,8 @@ internal class ObservationStore private constructor(context: Context) :
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
 
     fun begin(sensor: ObservedSensor, startedAt: Long, packageName: String?, note: ObservationNote): Long {
-        val db = writableDatabase
-        db.delete("observation", "started < ?", arrayOf((startedAt - OBSERVATION_RETENTION.toMillis()).toString()))
-        val id = db.insertOrThrow("observation", null, ContentValues().apply {
+        deleteExpired(startedAt)
+        val id = writableDatabase.insertOrThrow("observation", null, ContentValues().apply {
             put("sensor", sensor.name)
             put("started", startedAt)
             put("package", packageName)
@@ -71,6 +70,10 @@ internal class ObservationStore private constructor(context: Context) :
     fun closeInterrupted() {
         writableDatabase.update("observation", ContentValues().apply { put("open", 0) }, "open = 1", null)
         revisions.update { it + 1 }
+    }
+
+    fun deleteExpired(now: Long) {
+        writableDatabase.delete("observation", "started < ?", arrayOf((now - OBSERVATION_RETENTION.toMillis()).toString()))
     }
 
     fun recent(now: Long, packageName: String? = null): List<Observation> {
