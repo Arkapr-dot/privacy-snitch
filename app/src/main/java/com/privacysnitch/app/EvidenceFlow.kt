@@ -45,7 +45,7 @@ internal fun DataUsageState.evidence(): SentEvidence = when (this) {
 }
 
 @Composable
-internal fun layerSummary(layer: EvidenceLayer, report: AppPermissionReport, statements: Int, usage: DataUsageState): String =
+internal fun layerSummary(layer: EvidenceLayer, report: AppPermissionReport, statements: Int, usage: DataUsageState, observed: AppObservations?): String =
     when (layer) {
         EvidenceLayer.DECLARED ->
             if (statements == 0) stringResource(R.string.publisher_unverified)
@@ -56,7 +56,12 @@ internal fun layerSummary(layer: EvidenceLayer, report: AppPermissionReport, sta
             if (unknown == 0) stringResource(R.string.phone_system_grants, granted)
             else stringResource(R.string.layer_allowed_incomplete, granted, unknown)
         }
-        EvidenceLayer.OBSERVED -> stringResource(R.string.layer_observed_unavailable)
+        EvidenceLayer.OBSERVED -> when {
+            observed == null -> stringResource(R.string.permission_loading)
+            observed.count > 0 -> stringResource(R.string.layer_observed_count, observed.count)
+            observed.monitoring -> stringResource(R.string.layer_observed_none)
+            else -> stringResource(R.string.layer_observed_off)
+        }
         EvidenceLayer.SENT -> when (val sent = usage.evidence()) {
             SentEvidence.Loading -> stringResource(R.string.permission_loading)
             SentEvidence.NotChecked -> stringResource(R.string.layer_sent_not_checked)
@@ -106,6 +111,11 @@ internal fun AccessEvidenceRow(evidence: AccessEvidence) {
 @Composable
 internal fun ObservedAccess(modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            stringResource(R.string.timeline_limits),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         Text(
             stringResource(R.string.observed_text),
             style = MaterialTheme.typography.bodySmall,

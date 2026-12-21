@@ -322,6 +322,12 @@ private val permissionExplanations = mapOf(
     "android.permission.WRITE_SETTINGS" to PermissionExplanation(
         PermissionCategory.OPERATIONS, R.string.perm_personal_write_settings_title, R.string.perm_personal_write_settings_description
     ),
+    "com.google.android.gms.permission.AD_ID" to PermissionExplanation(
+        PermissionCategory.ADS, R.string.perm_ad_id_title, R.string.perm_ad_id_description
+    ),
+    "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE" to PermissionExplanation(
+        PermissionCategory.ADS, R.string.perm_install_referrer_title, R.string.perm_install_referrer_description
+    ),
 )
 
 internal fun explainPermission(name: String): PermissionExplanation? = permissionExplanations[name]
