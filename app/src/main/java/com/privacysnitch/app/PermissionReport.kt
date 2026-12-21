@@ -99,7 +99,7 @@ internal fun PermissionReport(
                                 }
                                 EvidenceLayer.SENT -> item {
                                     DataUsageContent(usage)
-                                    AppDomains(report.app.packageName, publisherFindings)
+                                    AppDomains(report.app.packageName, report.uid, publisherFindings)
                                 }
                             }
                         }

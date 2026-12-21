@@ -55,8 +55,8 @@ class ObservationService : Service() {
     private val cameras by lazy { getSystemService(CameraManager::class.java) }
     private val audio by lazy { getSystemService(AudioManager::class.java) }
     private val sessions = CameraSessions()
-    private var cameraRow: Deferred<Long>? = null
-    private var microphoneRow: Deferred<Long>? = null
+    private var cameraRow: Deferred<Long?>? = null
+    private var microphoneRow: Deferred<Long?>? = null
     private var listening = false
 
     private val cameraCallback = object : CameraManager.AvailabilityCallback() {
@@ -83,10 +83,16 @@ class ObservationService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) store.enabled = false
         // A foreground service must show its notification even when it stops right away.
-        ServiceCompat.startForeground(
-            this, STATUS_NOTIFICATION, statusNotification(),
-            if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
-        )
+        try {
+            ServiceCompat.startForeground(
+                this, STATUS_NOTIFICATION, statusNotification(),
+                if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
+            )
+        } catch (_: IllegalStateException) {
+            // Android may refuse when it restarts the service itself. Opening the app resumes monitoring.
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (!store.enabled) {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
@@ -118,7 +124,7 @@ class ObservationService : Service() {
         }
     }
 
-    private fun record(sensor: () -> ObservedSensor): Deferred<Long> {
+    private fun record(sensor: () -> ObservedSensor): Deferred<Long?> {
         val startedAt = System.currentTimeMillis()
         return scope.async {
             delay(SETTLE_MS)
@@ -127,15 +133,15 @@ class ObservationService : Service() {
         }
     }
 
-    private fun finish(row: Deferred<Long>?) {
+    private fun finish(row: Deferred<Long?>?) {
         val endedAt = System.currentTimeMillis()
         if (row != null) scope.launch {
-            val id = row.await()
+            val id = row.await() ?: return@launch
             scope.launch(Dispatchers.IO) { store.end(id, endedAt) }
         }
     }
 
-    private fun save(sensor: ObservedSensor, startedAt: Long): Long {
+    private fun save(sensor: ObservedSensor, startedAt: Long): Long? {
         val screen = screenApp()
         val packageName = (screen as? ScreenApp.One)?.packageName
         val note = when (screen) {
@@ -144,10 +150,12 @@ class ObservationService : Service() {
             ScreenApp.Several -> ObservationNote.SEVERAL_APPS
             is ScreenApp.One -> observationNote(sensor, facts(screen.packageName, sensor))
         }
-        val alert = note == ObservationNote.WORTH_A_LOOK && packageName != null &&
+        val alert = note == ObservationNote.WORTH_A_LOOK && packageName != null && ignoringDatabaseErrors {
             (packageName to sensor) !in store.accepted() &&
-            !store.wasAlertedSince(packageName, sensor, startedAt - ALERT_INTERVAL.toMillis())
-        val id = store.begin(sensor, startedAt, packageName, note)
+                !store.wasAlertedSince(packageName, sensor, startedAt - ALERT_INTERVAL.toMillis())
+        } == true
+        // An alert without a record would repeat and have nothing to show.
+        val id = store.begin(sensor, startedAt, packageName, note) ?: return null
         if (alert) showAlert(id, sensor, checkNotNull(packageName))
         return id
     }

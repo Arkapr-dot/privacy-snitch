@@ -21,6 +21,11 @@ class ObservationTest {
         )
         assertEquals(ScreenApp.None, screenAppAfter(listOf(shown("game"), hidden("game"))))
         assertEquals(ScreenApp.Several, screenAppAfter(listOf(shown("game"), shown("chat"))))
+        // The stop of an older copy of the same activity arrives after the new copy is shown.
+        val stopped = ScreenEvent(Event.ACTIVITY_STOPPED, "game", shown("game").className)
+        assertEquals(
+            ScreenApp.One("game"), screenAppAfter(listOf(shown("game"), hidden("game"), shown("game"), stopped))
+        )
         // A restart ends everything even when no pause was written.
         assertEquals(ScreenApp.None, screenAppAfter(listOf(shown("game"), ScreenEvent(Event.DEVICE_STARTUP, "android", null))))
     }

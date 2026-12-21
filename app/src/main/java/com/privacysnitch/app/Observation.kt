@@ -53,7 +53,9 @@ internal fun screenAppAfter(events: List<ScreenEvent>): ScreenApp {
         val activity = event.packageName to event.className
         when (event.type) {
             UsageEvents.Event.MOVE_TO_FOREGROUND -> resumed += activity
-            UsageEvents.Event.MOVE_TO_BACKGROUND, ACTIVITY_STOPPED -> resumed -= activity
+            // Stops are ignored: each follows a pause, and a late one may belong to an older copy of
+            // the activity that is on screen now.
+            UsageEvents.Event.MOVE_TO_BACKGROUND -> resumed -= activity
             DEVICE_SHUTDOWN, DEVICE_STARTUP -> resumed.clear()
         }
     }
@@ -65,7 +67,6 @@ internal fun screenAppAfter(events: List<ScreenEvent>): ScreenApp {
     }
 }
 
-private const val ACTIVITY_STOPPED = 23 // UsageEvents.Event.ACTIVITY_STOPPED, Android 10+
 private const val DEVICE_SHUTDOWN = 26 // UsageEvents.Event.DEVICE_SHUTDOWN, Android 10+
 private const val DEVICE_STARTUP = 27 // UsageEvents.Event.DEVICE_STARTUP, Android 10+
 

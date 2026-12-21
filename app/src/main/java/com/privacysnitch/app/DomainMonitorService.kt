@@ -13,6 +13,7 @@ import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.Process
+import android.os.SystemClock
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
@@ -24,9 +25,10 @@ import androidx.core.content.ContextCompat
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
-import java.util.concurrent.Executors
 import java.util.concurrent.Semaphore
 import kotlin.concurrent.thread
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 
 private const val CHANNEL = "domains"
 private const val NOTIFICATION = 2
@@ -34,7 +36,6 @@ private const val ACTION_STOP = "com.privacysnitch.app.STOP_DOMAINS"
 private const val TUNNEL_ADDRESS = "10.111.222.1"
 private const val TUNNEL_DNS = "10.111.222.2"
 private const val PACKET_SIZE = 9000 // Leaves room for large DNS answers.
-private const val POLL_MS = 1000
 private const val FLUSH_MS = 5000L
 private const val MAX_PENDING = 128
 private const val DNS_UID = 1051 // Android's own resolver; the asking app is not known.
@@ -48,12 +49,12 @@ private const val DNS_UID = 1051 // Android's own resolver; the asking app is no
 @RequiresApi(Build.VERSION_CODES.Q)
 class DomainMonitorService : VpnService() {
     private val store by lazy { DomainStore.get(this) }
-    private val answers = Executors.newSingleThreadExecutor()
+    /** Shared and never shut down, because answers may still arrive after the service ends. */
+    private val answers = Dispatchers.IO.asExecutor()
     private val pending = Semaphore(MAX_PENDING)
-    private val lookups = LookupBuffer()
 
     @Volatile
-    private var tunnel: ParcelFileDescriptor? = null
+    private var tunnel: Tunnel? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // A foreground service must show its notification even when it stops right away.
@@ -74,7 +75,7 @@ class DomainMonitorService : VpnService() {
         return START_NOT_STICKY
     }
 
-    private fun openTunnel(): ParcelFileDescriptor? = try {
+    private fun openTunnel(): Tunnel? = try {
         Builder()
             .setSession(getString(R.string.app_name))
             .addAddress(TUNNEL_ADDRESS, 32)
@@ -85,72 +86,111 @@ class DomainMonitorService : VpnService() {
             .addDisallowedApplication(packageName) // Forwarded questions must not come back here.
             .setMtu(PACKET_SIZE)
             .setMetered(false)
-            .establish()
+            .establish()?.let(::Tunnel)
     } catch (_: IllegalStateException) {
+        null
+    } catch (_: IOException) {
         null
     } catch (_: SecurityException) {
         null
     }
 
-    private fun run(descriptor: ParcelFileDescriptor) {
-        val input = FileInputStream(descriptor.fileDescriptor)
-        val output = FileOutputStream(descriptor.fileDescriptor)
+    /** Runs until the tunnel fails or the other end of [tunnel]'s pipe is closed. Owns the descriptors. */
+    private fun run(tunnel: Tunnel) {
+        val input = FileInputStream(tunnel.descriptor.fileDescriptor)
         val packet = ByteArray(PACKET_SIZE)
-        var flushedAt = System.currentTimeMillis()
-        val poll = StructPollfd().apply {
-            fd = descriptor.fileDescriptor
-            events = OsConstants.POLLIN.toShort()
-        }
+        val packets = pollFor(tunnel.descriptor)
+        val stop = pollFor(tunnel.stopped)
+        var flushAt: Long? = null
         try {
-            while (tunnel === descriptor) {
-                // Closing the descriptor does not interrupt a blocked read, so wait in short steps.
-                if (Os.poll(arrayOf(poll), POLL_MS) > 0) {
-                    if (poll.revents.toInt() and OsConstants.POLLIN == 0) break // Android closed the tunnel.
+            while (true) {
+                // Sleeps without a limit while no app asks anything.
+                val wait = flushAt?.let { (it - SystemClock.elapsedRealtime()).coerceAtLeast(0).toInt() } ?: -1
+                poll(packets, stop, timeout = wait)
+                if (stop.revents.toInt() != 0) break
+                if (packets.revents.toInt() and OsConstants.POLLIN != 0) {
                     val length = input.read(packet)
-                    if (length > 0) parseDnsQuery(packet, length)?.let { handle(it, output) }
+                    if (length > 0) parseDnsQuery(packet, length)?.let { handle(it, tunnel) }
+                    if (flushAt == null) flushAt = SystemClock.elapsedRealtime() + FLUSH_MS
+                } else if (packets.revents.toInt() != 0) {
+                    break // Android closed the tunnel.
                 }
-                val now = System.currentTimeMillis()
-                if (now - flushedAt >= FLUSH_MS) {
-                    store.add(lookups.drain())
-                    flushedAt = now
+                if (flushAt != null && SystemClock.elapsedRealtime() >= flushAt) {
+                    store.flush()
+                    flushAt = null
                 }
             }
         } catch (_: ErrnoException) {
-            // The tunnel is gone. The finally block restores normal networking.
+            // The tunnel is gone. Closing it below restores normal networking.
         } catch (_: IOException) {
         } finally {
-            store.add(lookups.drain())
-            ContextCompat.getMainExecutor(this).execute { if (tunnel === descriptor) shutDown() }
+            tunnel.close()
+            ContextCompat.getMainExecutor(this).execute { if (this.tunnel === tunnel) shutDown() }
+            store.flush()
         }
     }
 
-    private fun handle(query: DnsQuery, output: FileOutputStream) {
-        query.domain?.let { lookups.add(ownerOf(query), it, System.currentTimeMillis()) }
+    private fun pollFor(descriptor: ParcelFileDescriptor) = StructPollfd().apply {
+        fd = descriptor.fileDescriptor
+        events = OsConstants.POLLIN.toShort()
+    }
+
+    private fun poll(vararg descriptors: StructPollfd, timeout: Int) {
+        try {
+            Os.poll(descriptors, timeout)
+        } catch (error: ErrnoException) {
+            if (error.errno != OsConstants.EINTR) throw error
+            for (descriptor in descriptors) descriptor.revents = 0 // Interrupted by a signal, so ask again.
+        }
+    }
+
+    /** The VPN interface with a pipe that wakes its thread when monitoring stops. */
+    private class Tunnel(val descriptor: ParcelFileDescriptor) {
+        private val pipe = ParcelFileDescriptor.createPipe()
+        private val output = FileOutputStream(descriptor.fileDescriptor)
+        val stopped: ParcelFileDescriptor = pipe[0]
+
+        fun stop() = pipe[1].close()
+
+        fun send(query: DnsQuery, answer: ByteArray?) {
+            val reply = answer?.takeIf { it.size >= DNS_HEADER }?.let(query::reply)
+            // An answer that does not fit would be lost and the app would wait for nothing.
+            write(reply?.takeIf { it.size <= PACKET_SIZE } ?: query.failure())
+        }
+
+        @Synchronized
+        private fun write(packet: ByteArray) = try {
+            output.write(packet)
+        } catch (_: IOException) {
+            // The tunnel closed while the answer was on its way.
+        }
+
+        @Synchronized
+        fun close() {
+            descriptor.close()
+            stopped.close()
+        }
+    }
+
+    private fun handle(query: DnsQuery, tunnel: Tunnel) {
+        query.domain?.let { store.record(ownerOf(query), it) }
         if (!pending.tryAcquire()) {
-            output.send(query.failure())
+            tunnel.send(query, null)
             return
         }
         val callback = object : DnsResolver.Callback<ByteArray> {
             override fun onAnswer(answer: ByteArray, rcode: Int) {
                 pending.release()
-                output.send(if (answer.size < 12) query.failure() else query.reply(answer))
+                tunnel.send(query, answer)
             }
 
             override fun onError(error: DnsResolver.DnsException) {
                 pending.release()
-                output.send(query.failure())
+                tunnel.send(query, null)
             }
         }
         @Suppress("DEPRECATION") // The replacement needs Android 17.
         DnsResolver.getInstance().rawQuery(null, query.payload, DnsResolver.FLAG_EMPTY, answers, null, callback)
-    }
-
-    private fun FileOutputStream.send(packet: ByteArray) = synchronized(this) {
-        try {
-            write(packet)
-        } catch (_: IOException) {
-            // The tunnel closed while the answer was on its way.
-        }
     }
 
     /** Null when Android does not name a single app. That is stored as unknown, never guessed. */
@@ -162,18 +202,13 @@ class DomainMonitorService : VpnService() {
             return null
         }
         if (uid == Process.INVALID_UID || uid == Process.ROOT_UID || uid == DNS_UID) return null
-        return ownerKey(uid, packageManager.getPackagesForUid(uid)?.toList().orEmpty())
+        return packageManager.ownerKey(uid)
     }
 
     private fun shutDown() {
-        val open = tunnel
+        tunnel?.stop()
         tunnel = null
         store.runningSince = null
-        try {
-            open?.close()
-        } catch (_: IOException) {
-            // Already closed.
-        }
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -185,7 +220,6 @@ class DomainMonitorService : VpnService() {
 
     override fun onDestroy() {
         shutDown()
-        answers.shutdown()
         super.onDestroy()
     }
 

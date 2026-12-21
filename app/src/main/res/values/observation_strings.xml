@@ -44,7 +44,7 @@
     <string name="channel_alerts">K prověření</string>
     <string name="alert_title">Použití, které stojí za pozornost</string>
     <string name="alert_text">%1$s se používá a na obrazovce je %2$s.</string>
-    <string name="alert_limits">Neznamená to, že ji použila právě tato aplikace.</string>
+    <string name="alert_limits">Neznamená to, že kameru nebo mikrofon použila právě tato aplikace.</string>
     <string name="layer_observed_off">Nezjišťováno · sledování je vypnuté</string>
     <string name="layer_observed_none">Od zapnutí sledování žádný záznam u této aplikace</string>
     <string name="layer_observed_count">Záznamy z doby, kdy byla na obrazovce: %1$d</string>

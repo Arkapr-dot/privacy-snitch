@@ -45,9 +45,11 @@ internal fun PrivacyHome(
     onAccessGroup: (HomeAccessGroup) -> Unit,
     onPermissions: () -> Unit,
     onPhoneSystem: () -> Unit,
+    onDataOverview: () -> Unit,
     onTimeline: () -> Unit,
     onNetwork: () -> Unit,
     onSharing: () -> Unit,
+    onPolicy: () -> Unit,
     onApp: (String) -> Unit
 ) {
     var showHow by rememberSaveable { mutableStateOf(false) }
@@ -75,6 +77,9 @@ internal fun PrivacyHome(
                     }
                     TextButton(onClick = onPhoneSystem) {
                         Text(stringResource(R.string.phone_system_title))
+                    }
+                    TextButton(onClick = onDataOverview) {
+                        Text(stringResource(R.string.data_overview_title))
                     }
                     TextButton(onClick = onTimeline) {
                         Text(stringResource(R.string.timeline_title))
@@ -136,8 +141,13 @@ internal fun PrivacyHome(
                 }
             }
             item(key = "home_explanation") {
-                TextButton(onClick = { showHow = true }) {
-                    Text(stringResource(R.string.scan_how))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { showHow = true }) {
+                        Text(stringResource(R.string.scan_how))
+                    }
+                    TextButton(onClick = onPolicy) {
+                        Text(stringResource(R.string.privacy_policy_open))
+                    }
                 }
             }
         }

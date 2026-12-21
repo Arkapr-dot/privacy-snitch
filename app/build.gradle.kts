@@ -3,6 +3,15 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Values come from ~/.gradle/gradle.properties or ORG_GRADLE_PROJECT_* variables, never from this repository.
+val uploadSigning = listOf("privacySnitchStoreFile", "privacySnitchStorePassword", "privacySnitchKeyAlias")
+    .associateWith { providers.gradleProperty(it).orNull }
+val hasUploadSigning = uploadSigning.values.any { it != null }
+if (hasUploadSigning) {
+    val missing = uploadSigning.filterValues { it.isNullOrBlank() }.keys
+    require(missing.isEmpty()) { "Release signing is incomplete. Missing: ${missing.joinToString()}" }
+}
+
 android {
     namespace = "com.privacysnitch.app"
     compileSdk {
@@ -19,8 +28,22 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (hasUploadSigning) {
+            create("upload") {
+                storeFile = file(uploadSigning.getValue("privacySnitchStoreFile")!!)
+                storePassword = uploadSigning.getValue("privacySnitchStorePassword")
+                keyAlias = uploadSigning.getValue("privacySnitchKeyAlias")
+                // PKCS12 keystores use one password for the store and the key.
+                keyPassword = uploadSigning.getValue("privacySnitchStorePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            // Without the properties, release builds stay unsigned.
+            signingConfig = signingConfigs.findByName("upload")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

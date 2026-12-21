@@ -12,6 +12,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
+@Composable
+internal fun ClearDialog(title: Int, text: Int, onClear: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(title)) },
+        text = { Text(stringResource(text)) },
+        confirmButton = { TextButton(onClick = onClear) { Text(stringResource(R.string.timeline_clear_confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.timeline_cancel)) } }
+    )
+}
+
 /** Says what a feature records before it starts. Dismissing in any way counts as a refusal. */
 @Composable
 internal fun ConsentDialog(title: Int, paragraphs: List<Int>, onAgree: () -> Unit, onDismiss: () -> Unit) {
