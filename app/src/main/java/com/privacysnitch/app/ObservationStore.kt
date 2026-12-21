@@ -1,0 +1,137 @@
+package com.privacysnitch.app
+
+import android.content.ContentValues
+import android.content.Context
+import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.content.edit
+import java.time.Duration
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+internal val OBSERVATION_RETENTION: Duration = Duration.ofDays(7)
+
+/** Local history of observations. It never leaves the phone and old rows are dropped on every write. */
+internal class ObservationStore private constructor(context: Context) :
+    SQLiteOpenHelper(context, "observations.db", null, 1) {
+
+    private val settings = context.getSharedPreferences("observation", Context.MODE_PRIVATE)
+    private val revisions = MutableStateFlow(0)
+
+    /** Changes whenever rows or accepted apps change. */
+    val revision: StateFlow<Int> = revisions.asStateFlow()
+
+    var enabled: Boolean
+        get() = settings.getBoolean(KEY_ENABLED, false)
+        set(value) = settings.edit { putBoolean(KEY_ENABLED, value) }
+
+    /** Start of the current uninterrupted monitoring, or null when it is not running. */
+    var runningSince: Long? = null
+        set(value) {
+            field = value
+            revisions.update { it + 1 }
+        }
+
+    override fun onCreate(db: SQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE observation (id INTEGER PRIMARY KEY, sensor TEXT NOT NULL, started INTEGER NOT NULL, " +
+                "ended INTEGER, package TEXT, note TEXT NOT NULL, open INTEGER NOT NULL)"
+        )
+        db.execSQL("CREATE INDEX observation_started ON observation(started)")
+        db.execSQL("CREATE TABLE accepted (package TEXT NOT NULL, sensor TEXT NOT NULL, PRIMARY KEY (package, sensor))")
+    }
+
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+
+    fun begin(sensor: ObservedSensor, startedAt: Long, packageName: String?, note: ObservationNote): Long {
+        val db = writableDatabase
+        db.delete("observation", "started < ?", arrayOf((startedAt - OBSERVATION_RETENTION.toMillis()).toString()))
+        val id = db.insertOrThrow("observation", null, ContentValues().apply {
+            put("sensor", sensor.name)
+            put("started", startedAt)
+            put("package", packageName)
+            put("note", note.name)
+            put("open", 1)
+        })
+        revisions.update { it + 1 }
+        return id
+    }
+
+    fun end(id: Long, endedAt: Long) {
+        writableDatabase.update(
+            "observation", ContentValues().apply { put("ended", endedAt); put("open", 0) }, "id = ?", arrayOf(id.toString())
+        )
+        revisions.update { it + 1 }
+    }
+
+    /** After an interruption the end of an open observation is unknown and stays that way. */
+    fun closeInterrupted() {
+        writableDatabase.update("observation", ContentValues().apply { put("open", 0) }, "open = 1", null)
+        revisions.update { it + 1 }
+    }
+
+    fun recent(now: Long, packageName: String? = null): List<Observation> {
+        val since = (now - OBSERVATION_RETENTION.toMillis()).toString()
+        val (where, arguments) = if (packageName == null) "started >= ?" to arrayOf(since)
+            else "started >= ? AND package = ?" to arrayOf(since, packageName)
+        return readableDatabase.query("observation", null, where, arguments, null, null, "started DESC").use { rows ->
+            buildList { while (rows.moveToNext()) add(rows.observation()) }
+        }
+    }
+
+    fun wasAlertedSince(packageName: String, sensor: ObservedSensor, since: Long): Boolean =
+        readableDatabase.query(
+            "observation", arrayOf("id"), "package = ? AND sensor = ? AND note = ? AND started >= ?",
+            arrayOf(packageName, sensor.name, ObservationNote.WORTH_A_LOOK.name, since.toString()), null, null, null, "1"
+        ).use { it.moveToFirst() }
+
+    fun accept(packageName: String, sensor: ObservedSensor, accepted: Boolean) {
+        if (accepted) {
+            writableDatabase.insertWithOnConflict(
+                "accepted", null, ContentValues().apply { put("package", packageName); put("sensor", sensor.name) },
+                SQLiteDatabase.CONFLICT_IGNORE
+            )
+        } else {
+            writableDatabase.delete("accepted", "package = ? AND sensor = ?", arrayOf(packageName, sensor.name))
+        }
+        revisions.update { it + 1 }
+    }
+
+    fun accepted(): Set<Pair<String, ObservedSensor>> =
+        readableDatabase.query("accepted", null, null, null, null, null, null).use { rows ->
+            buildSet {
+                while (rows.moveToNext()) add(rows.getString(0) to ObservedSensor.valueOf(rows.getString(1)))
+            }
+        }
+
+    /** Removes the history and the accepted apps, which also say what was used. */
+    fun clear() {
+        writableDatabase.delete("observation", null, null)
+        writableDatabase.delete("accepted", null, null)
+        revisions.update { it + 1 }
+    }
+
+    private fun Cursor.observation() = Observation(
+        id = getLong(getColumnIndexOrThrow("id")),
+        sensor = ObservedSensor.valueOf(getString(getColumnIndexOrThrow("sensor"))),
+        startedAt = getLong(getColumnIndexOrThrow("started")),
+        endedAt = getColumnIndexOrThrow("ended").let { if (isNull(it)) null else getLong(it) },
+        packageName = getString(getColumnIndexOrThrow("package")),
+        note = ObservationNote.valueOf(getString(getColumnIndexOrThrow("note"))),
+        open = getInt(getColumnIndexOrThrow("open")) == 1
+    )
+
+    companion object {
+        private const val KEY_ENABLED = "enabled"
+
+        @Volatile
+        private var instance: ObservationStore? = null
+
+        fun get(context: Context): ObservationStore = instance ?: synchronized(this) {
+            instance ?: ObservationStore(context.applicationContext).also { instance = it }
+        }
+    }
+}

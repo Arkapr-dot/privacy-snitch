@@ -18,7 +18,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.repeatOnLifecycle
 
 @Composable
-internal fun ComponentActivity.PermissionBrowser(modifier: Modifier) {
+internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, timelineRequests: Int) {
     var page by rememberSaveable { mutableStateOf(PrivacyPage.HOME) }
     var filter by rememberSaveable { mutableStateOf(PublisherCategory.BROWSING) }
     var accessGroup by rememberSaveable { mutableStateOf(HomeAccessGroup.GRANTED) }
@@ -30,6 +30,15 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier) {
     val overview = status.snapshot?.publisherOverview
     LaunchedEffect(scan) {
         if (scan.status.snapshot == null && !scan.status.failed) scan.scan(locale)
+    }
+
+    var handledRequests by rememberSaveable { mutableStateOf(0) }
+    LaunchedEffect(timelineRequests) {
+        if (timelineRequests > handledRequests) {
+            selectedPackage = null
+            page = PrivacyPage.TIMELINE
+        }
+        handledRequests = timelineRequests
     }
 
     val selection = selectedPackage
@@ -76,9 +85,11 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier) {
                     },
                     onPermissions = { page = PrivacyPage.PHONE },
                     onPhoneSystem = { page = PrivacyPage.SYSTEM },
+                    onTimeline = { page = PrivacyPage.TIMELINE },
                     onApp = openApp
                 )
                 PrivacyPage.SYSTEM -> PhoneSystem(modifier, onBack = goBack, onApp = openApp)
+                PrivacyPage.TIMELINE -> Timeline(modifier, onBack = goBack, onApp = openApp)
                 PrivacyPage.FILTER -> PublisherAppList(
                     overview = overview,
                     category = filter,
@@ -100,4 +111,4 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier) {
     }
 }
 
-private enum class PrivacyPage { HOME, ALL, FILTER, PHONE, SYSTEM, CHART }
+private enum class PrivacyPage { HOME, ALL, FILTER, PHONE, SYSTEM, CHART, TIMELINE }

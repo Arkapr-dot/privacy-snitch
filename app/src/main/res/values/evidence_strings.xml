@@ -8,7 +8,6 @@
     <string name="layer_declared_access">Vysvětlení přístupu</string>
     <string name="layer_allowed_incomplete">Udělená oprávnění: %1$d · stav nedostupný: %2$d</string>
     <string name="layer_allowed_read">Zjištěno %1$s</string>
-    <string name="layer_observed_unavailable">Privacy Snitch to nemůže zjistit</string>
     <string name="layer_sent_not_checked">Nezjišťováno · vyžaduje tvé povolení</string>
     <string name="layer_sent_nothing">Android za 7 dní nezaznamenal přenos</string>
     <string name="layer_sent_volume">%1$s za 7 dní · obsah neznámý</string>
