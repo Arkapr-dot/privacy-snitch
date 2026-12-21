@@ -6,6 +6,7 @@
 - Časová osa záznamů za 7 dní. Upozornění přijde nejvýš jednou denně pro stejnou aplikaci a senzor, a jen když použití neodpovídá druhu aplikace. Očekávané použití jde označit.
 - Volitelné sledování dotazů na servery přes místní VPN (Android 10 a novější). VPN prochází jen vyhledávání adres serverů, ostatní provoz ne. Ukládá se název serveru, aplikace, den a počet.
 - U známých domén je uvedeno, komu patří a zda slouží reklamě, analytice nebo hlášení chyb. Dotazy na reklamní služby se porovnají s tvrzením vydavatele, bez verdiktu.
+- S nastaveným poskytovatelem soukromého DNS sledování dotazů nejde zapnout, protože by telefon ztratil připojení k internetu.
 - Obě sledování jsou vypnutá, dokud je po vysvětlení nezapneš. Záznamy zůstávají v telefonu a jdou smazat.
 - Aplikace nově potřebuje oprávnění k internetu, aby mohla předat dotazy sledované přes místní VPN.
 - Nový přehled **Kdo odesílá nejvíc dat** řadí aplikace, systém Android a předinstalované služby podle odeslaného objemu za 24 hodin, 7 nebo 30 dní. Ukazuje jen objemy, ne obsah ani příjemce.
