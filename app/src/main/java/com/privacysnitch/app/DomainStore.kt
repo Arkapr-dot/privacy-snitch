@@ -1,6 +1,7 @@
 package com.privacysnitch.app
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.database.sqlite.transaction
@@ -17,8 +18,31 @@ internal val DOMAIN_RETENTION: Duration = Duration.ofDays(7)
 /** Questions for one domain by one owner. A null owner means Android did not name the app. */
 internal data class DomainLookups(val owner: String?, val domain: String, val count: Int, val lastAt: Long)
 
+private const val UIDS_PER_USER = 100_000
+private val SANDBOX_APP_IDS = 20_000..29_999
+
+/** The part of a UID that is the same for every user of the phone. */
+internal fun appId(uid: Int): Int = uid % UIDS_PER_USER
+
+/** Android 13+ runs ad SDKs in a separate process whose UID is the app's UID plus 10,000. */
+internal fun appUid(uid: Int): Int = if (appId(uid) in SANDBOX_APP_IDS) uid - 10_000 else uid
+
 /** A package name, or the numeric Android user when several packages share it. */
-internal fun ownerKey(uid: Int, packages: List<String>): String = packages.singleOrNull() ?: "uid:$uid"
+internal fun ownerKey(uid: Int, packages: List<String>, declaresShared: (String) -> Boolean): String =
+    packages.singleOrNull()?.takeUnless(declaresShared) ?: "uid:$uid"
+
+@Suppress("DEPRECATION") // Shared user IDs are deprecated but still in use.
+internal fun PackageManager.ownerKey(uid: Int): String {
+    val owner = appUid(uid)
+    return ownerKey(owner, getPackagesForUid(owner)?.toList().orEmpty()) { name ->
+        // Android may hide the other packages of a shared UID, so the declaration counts too.
+        try {
+            getPackageInfo(name, 0).sharedUserId != null
+        } catch (_: PackageManager.NameNotFoundException) {
+            true
+        }
+    }
+}
 
 /** Adds questions up in memory, so that the database is written every few seconds at most. */
 internal class LookupBuffer {

@@ -24,9 +24,10 @@ import androidx.core.content.ContextCompat
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
-import java.util.concurrent.Executors
 import java.util.concurrent.Semaphore
 import kotlin.concurrent.thread
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 
 private const val CHANNEL = "domains"
 private const val NOTIFICATION = 2
@@ -48,7 +49,8 @@ private const val DNS_UID = 1051 // Android's own resolver; the asking app is no
 @RequiresApi(Build.VERSION_CODES.Q)
 class DomainMonitorService : VpnService() {
     private val store by lazy { DomainStore.get(this) }
-    private val answers = Executors.newSingleThreadExecutor()
+    /** Shared and never shut down, because answers may still arrive after the service ends. */
+    private val answers = Dispatchers.IO.asExecutor()
     private val pending = Semaphore(MAX_PENDING)
     private val lookups = LookupBuffer()
 
@@ -162,7 +164,7 @@ class DomainMonitorService : VpnService() {
             return null
         }
         if (uid == Process.INVALID_UID || uid == Process.ROOT_UID || uid == DNS_UID) return null
-        return ownerKey(uid, packageManager.getPackagesForUid(uid)?.toList().orEmpty())
+        return packageManager.ownerKey(uid)
     }
 
     private fun shutDown() {
@@ -185,7 +187,6 @@ class DomainMonitorService : VpnService() {
 
     override fun onDestroy() {
         shutDown()
-        answers.shutdown()
         super.onDestroy()
     }
 

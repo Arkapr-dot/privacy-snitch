@@ -44,12 +44,17 @@ internal fun knownService(domain: String): KnownService? =
 internal enum class AdComparison(@get:StringRes val text: Int) {
     MATCHES_STATEMENT(R.string.compare_matches),
     NO_STATEMENT(R.string.compare_no_statement),
-    DIFFERS(R.string.compare_differs)
+    DIFFERS(R.string.compare_differs),
+    OPENS_ANY_WEB(R.string.compare_browser)
 }
 
 /** Null when no advertising domain was seen, because then there is nothing to compare. */
-internal fun compareAds(lookups: List<DomainLookups>, findings: List<PublisherFinding>): AdComparison? {
+internal fun compareAds(
+    lookups: List<DomainLookups>, findings: List<PublisherFinding>, opensAnyWeb: Boolean
+): AdComparison? {
     if (lookups.none { knownService(it.domain)?.kind == ServiceKind.ADS }) return null
+    // The sites a browser opens look up ad servers too, so its publisher cannot be judged by them.
+    if (opensAnyWeb) return AdComparison.OPENS_ANY_WEB
     val statements = findings.filter {
         it.category == PublisherCategory.AD_TARGETING || it.category == PublisherCategory.AD_SHARING
     }

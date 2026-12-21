@@ -78,10 +78,11 @@ class NetworkTest {
         val reported = publisherCatalog.getValue("com.spotify.music")
         val absent = reported.filter { it.category != PublisherCategory.ACTIVITY }
             .map { it.copy(outcome = EvidenceOutcome.EXPLICITLY_ABSENT) }
-        assertNull(compareAds(listOf(DomainLookups("app", "example.com", 1, 0)), absent))
-        assertEquals(AdComparison.NO_STATEMENT, compareAds(ad, emptyList()))
-        assertEquals(AdComparison.MATCHES_STATEMENT, compareAds(ad, reported))
-        assertEquals(AdComparison.DIFFERS, compareAds(ad, absent))
+        assertNull(compareAds(listOf(DomainLookups("app", "example.com", 1, 0)), absent, false))
+        assertEquals(AdComparison.NO_STATEMENT, compareAds(ad, emptyList(), false))
+        assertEquals(AdComparison.MATCHES_STATEMENT, compareAds(ad, reported, false))
+        assertEquals(AdComparison.DIFFERS, compareAds(ad, absent, false))
+        assertEquals(AdComparison.OPENS_ANY_WEB, compareAds(ad, absent, true))
     }
 
     @Test
@@ -96,6 +97,9 @@ class NetworkTest {
         val owners = domainOwners(lookups + DomainLookups("uid:1000", "z.com", 1, 9)) { it ?: "?" }
         assertEquals(listOf("uid:1000", "a", null), owners.map { it.key })
         assertEquals(listOf(null, "a", null), owners.map { it.packageName })
-        assertEquals("uid:1000", ownerKey(1000, listOf("one", "two")))
+        assertEquals("one", ownerKey(10001, listOf("one")) { false })
+        assertEquals("uid:10001", ownerKey(10001, listOf("one")) { true })
+        assertEquals("uid:1000", ownerKey(1000, listOf("one", "two")) { false })
+        assertEquals(listOf(10123, 1010123, 1051), listOf(20123, 1020123, 1051).map(::appUid))
     }
 }

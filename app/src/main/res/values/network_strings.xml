@@ -6,7 +6,10 @@
     <string name="owner_unknown">Android neuvedl aplikaci</string>
     <string name="owner_system">Systém Android</string>
     <string name="owner_other">Systémová služba %1$d</string>
-    <string name="owner_shared">%1$s a další (sdílený účet, balíčků: %2$d)</string>
+    <string name="owner_shared">%1$s a další (sdílený účet)</string>
+    <string name="owner_hidden">Neznámá aplikace</string>
+    <string name="domains_shared">Aplikace sdílí účet Androidu s dalšími. Dotazy mohou patřit i jim.</string>
+    <string name="compare_browser">Tato aplikace otevírá libovolné weby. Reklamní servery mohou patřit webům, které navštívíš, takže je s tvrzením vydavatele neporovnáváme.</string>
     <string name="domains_switch">Sledovat dotazy na servery</string>
     <string name="domains_title">Servery, na které se ptala</string>
     <string name="domains_unsupported">Vyžaduje Android 10 nebo novější</string>
