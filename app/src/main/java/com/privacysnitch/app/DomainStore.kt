@@ -108,21 +108,25 @@ internal class DomainStore private constructor(context: Context) : SQLiteOpenHel
         writableDatabase.delete("lookup", "day <= ?", arrayOf(oldestDay(now).toString()))
     }
 
-    /** Totals for the retention period, the most frequent first. */
-    fun recent(now: Long): List<DomainLookups> = readableDatabase.rawQuery(
-        "SELECT owner, domain, sum(count) FROM lookup WHERE day > ? GROUP BY owner, domain ORDER BY sum(count) DESC, domain",
-        arrayOf(oldestDay(now).toString())
-    ).use { rows ->
-        buildList {
-            while (rows.moveToNext()) add(DomainLookups(rows.getString(0).ifEmpty { null }, rows.getString(1), rows.getInt(2)))
+    /** Totals for the retention period, the most frequent first. Null when they could not be read. */
+    fun recent(now: Long): List<DomainLookups>? = ignoringDatabaseErrors {
+        readableDatabase.rawQuery(
+            "SELECT owner, domain, sum(count) FROM lookup WHERE day > ? GROUP BY owner, domain ORDER BY sum(count) DESC, domain",
+            arrayOf(oldestDay(now).toString())
+        ).use { rows ->
+            buildList {
+                while (rows.moveToNext()) add(DomainLookups(rows.getString(0).ifEmpty { null }, rows.getString(1), rows.getInt(2)))
+            }
         }
     }
 
+    /** False when the stored records are still there. */
     @Synchronized
-    fun clear() {
+    fun clear(): Boolean {
         synchronized(waiting) { waiting.clear() }
-        ignoringDatabaseErrors { writableDatabase.delete("lookup", null, null) }
+        val cleared = ignoringDatabaseErrors { writableDatabase.delete("lookup", null, null) }
         revisions.update { it + 1 }
+        return cleared != null
     }
 
     private fun day(at: Long) = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()

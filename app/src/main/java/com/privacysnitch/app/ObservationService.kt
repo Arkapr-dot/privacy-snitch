@@ -151,7 +151,7 @@ class ObservationService : Service() {
             is ScreenApp.One -> observationNote(sensor, facts(screen.packageName, sensor))
         }
         val alert = note == ObservationNote.WORTH_A_LOOK && packageName != null && ignoringDatabaseErrors {
-            (packageName to sensor) !in store.accepted() &&
+            store.accepted()?.contains(packageName to sensor) == false &&
                 !store.wasAlertedSince(packageName, sensor, startedAt - ALERT_INTERVAL.toMillis())
         } == true
         // An alert without a record would repeat and have nothing to show.

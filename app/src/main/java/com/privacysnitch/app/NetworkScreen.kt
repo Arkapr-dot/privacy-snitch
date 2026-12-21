@@ -70,7 +70,8 @@ internal data class NetworkState(
     val runningSince: Long?,
     val supported: Boolean,
     val privateDns: Boolean,
-    val owners: List<DomainOwner>
+    /** Null when the records could not be read. */
+    val owners: List<DomainOwner>?
 )
 
 /** Groups questions by owner, the most active first. */
@@ -83,7 +84,7 @@ private fun Context.readNetwork(store: DomainStore) = NetworkState(
     runningSince = store.runningSince,
     supported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q,
     privateDns = usesPrivateDnsProvider(),
-    owners = domainOwners(store.recent(System.currentTimeMillis())) { ownerLabel(it) }
+    owners = store.recent(System.currentTimeMillis())?.let { lookups -> domainOwners(lookups) { ownerLabel(it) } }
 )
 
 /** With a chosen provider, questions may go straight to it and never reach the tunnel. */
@@ -147,7 +148,11 @@ internal fun NetworkScreen(modifier: Modifier, onBack: () -> Unit, onApp: (Strin
         onEnabled = { enabled ->
             if (enabled) consent = true else if (Build.VERSION.SDK_INT >= 29) DomainMonitorService.stop(context)
         },
-        onClear = { scope.launch(Dispatchers.IO) { store.clear() } }
+        onClear = {
+            scope.launch {
+                if (!withContext(Dispatchers.IO) { store.clear() }) context.showNotice(R.string.records_not_cleared)
+            }
+        }
     )
 }
 
@@ -190,12 +195,14 @@ internal fun NetworkContent(
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
-                if (state.owners.isEmpty()) item(key = "empty") { NetworkNote(R.string.network_empty) }
-                items(state.owners, key = { it.key ?: "unknown" }) { owner ->
+                if (state.owners.isNullOrEmpty()) item(key = "empty") {
+                    NetworkNote(if (state.owners == null) R.string.records_unreadable else R.string.network_empty)
+                }
+                items(state.owners.orEmpty(), key = { it.key ?: "unknown" }) { owner ->
                     val id = owner.key ?: "unknown"
                     OwnerRow(owner, opened == id, { opened = if (opened == id) null else id }, onApp)
                 }
-                if (state.owners.any { it.domains.isNotEmpty() }) item(key = "clear") {
+                if (!state.owners.isNullOrEmpty()) item(key = "clear") {
                     TextButton(onClick = { confirmClear = true }, contentPadding = PaddingValues(0.dp)) {
                         Text(stringResource(R.string.domains_clear))
                     }
@@ -297,12 +304,12 @@ internal fun AppDomains(packageName: String, uid: Int?, findings: List<Publisher
     val state by produceState<AppDomainsState?>(null, packageName, uid, findings, revision) {
         value = withContext(Dispatchers.IO) {
             val owner = uid?.let(context.packageManager::ownerKey) ?: packageName
-            val lookups = store.recent(System.currentTimeMillis()).filter { it.owner == owner }
+            val lookups = store.recent(System.currentTimeMillis())?.filter { it.owner == owner }
             val shared = owner != packageName
             AppDomainsState(
                 lookups, monitoring = store.runningSince != null, shared,
                 // Questions of a shared account may come from another app.
-                comparison = if (shared) null else compareAds(lookups, findings, context.opensAnyWeb(packageName))
+                comparison = if (shared || lookups == null) null else compareAds(lookups, findings, context.opensAnyWeb(packageName))
             )
         }
     }
@@ -310,7 +317,8 @@ internal fun AppDomains(packageName: String, uid: Int?, findings: List<Publisher
 }
 
 internal data class AppDomainsState(
-    val lookups: List<DomainLookups>,
+    /** Null when the records could not be read. */
+    val lookups: List<DomainLookups>?,
     val monitoring: Boolean,
     val shared: Boolean,
     val comparison: AdComparison?
@@ -333,7 +341,9 @@ internal fun AppDomainsContent(state: AppDomainsState) {
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.primary
         )
-        if (state.lookups.isEmpty()) {
+        if (state.lookups == null) {
+            NetworkNote(R.string.records_unreadable)
+        } else if (state.lookups.isEmpty()) {
             NetworkNote(if (state.monitoring) R.string.domains_none_running else R.string.domains_none)
         } else {
             DomainList(state.lookups)

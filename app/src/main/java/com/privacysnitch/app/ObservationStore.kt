@@ -6,6 +6,7 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.content.edit
+import androidx.core.database.sqlite.transaction
 import java.time.Duration
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -78,12 +79,15 @@ internal class ObservationStore private constructor(context: Context) :
         writableDatabase.delete("observation", "started < ?", arrayOf((now - OBSERVATION_RETENTION.toMillis()).toString()))
     }
 
-    fun recent(now: Long, packageName: String? = null): List<Observation> {
+    /** Null when the records could not be read, which is not the same as having none. */
+    fun recent(now: Long, packageName: String? = null): List<Observation>? {
         val since = (now - OBSERVATION_RETENTION.toMillis()).toString()
         val (where, arguments) = if (packageName == null) "started >= ?" to arrayOf(since)
             else "started >= ? AND package = ?" to arrayOf(since, packageName)
-        return readableDatabase.query("observation", null, where, arguments, null, null, "started DESC").use { rows ->
-            buildList { while (rows.moveToNext()) add(rows.observation()) }
+        return ignoringDatabaseErrors {
+            readableDatabase.query("observation", null, where, arguments, null, null, "started DESC").use { rows ->
+                buildList { while (rows.moveToNext()) add(rows.observation()) }
+            }
         }
     }
 
@@ -93,30 +97,41 @@ internal class ObservationStore private constructor(context: Context) :
             arrayOf(packageName, sensor.name, ObservationNote.WORTH_A_LOOK.name, since.toString()), null, null, null, "1"
         ).use { it.moveToFirst() }
 
-    fun accept(packageName: String, sensor: ObservedSensor, accepted: Boolean) {
-        if (accepted) {
-            writableDatabase.insertWithOnConflict(
-                "accepted", null, ContentValues().apply { put("package", packageName); put("sensor", sensor.name) },
-                SQLiteDatabase.CONFLICT_IGNORE
-            )
-        } else {
-            writableDatabase.delete("accepted", "package = ? AND sensor = ?", arrayOf(packageName, sensor.name))
+    /** False when the change could not be stored. */
+    fun accept(packageName: String, sensor: ObservedSensor, accepted: Boolean): Boolean {
+        val stored = ignoringDatabaseErrors {
+            if (accepted) {
+                // Unlike insert, replace reports a full storage as an exception.
+                writableDatabase.replaceOrThrow(
+                    "accepted", null, ContentValues().apply { put("package", packageName); put("sensor", sensor.name) }
+                )
+            } else {
+                writableDatabase.delete("accepted", "package = ? AND sensor = ?", arrayOf(packageName, sensor.name))
+            }
         }
         revisions.update { it + 1 }
+        return stored != null
     }
 
-    fun accepted(): Set<Pair<String, ObservedSensor>> =
+    /** Null when it could not be read. */
+    fun accepted(): Set<Pair<String, ObservedSensor>>? = ignoringDatabaseErrors {
         readableDatabase.query("accepted", null, null, null, null, null, null).use { rows ->
             buildSet {
                 while (rows.moveToNext()) add(rows.getString(0) to ObservedSensor.valueOf(rows.getString(1)))
             }
         }
+    }
 
-    /** Removes the history and the accepted apps, which also say what was used. */
-    fun clear() {
-        writableDatabase.delete("observation", null, null)
-        writableDatabase.delete("accepted", null, null)
+    /** Removes the history and the accepted apps, which also say what was used. False when both are still there. */
+    fun clear(): Boolean {
+        val cleared = ignoringDatabaseErrors {
+            writableDatabase.transaction {
+                delete("observation", null, null)
+                delete("accepted", null, null)
+            }
+        }
         revisions.update { it + 1 }
+        return cleared != null
     }
 
     private fun Cursor.observation() = Observation(

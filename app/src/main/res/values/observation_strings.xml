@@ -52,4 +52,7 @@
     <string name="perm_ad_id_description">Umožňuje přečíst reklamní identifikátor služeb Google Play. Reklamní partneři podle něj mohou rozpoznat stejné zařízení v různých aplikacích. V nastavení Androidu ho můžeš smazat.</string>
     <string name="perm_install_referrer_title">Zjistit, odkud přišla instalace</string>
     <string name="perm_install_referrer_description">Umožňuje zjistit od Google Play, přes který odkaz nebo reklamu byla aplikace nainstalována.</string>
+    <string name="records_unreadable">Záznamy se nepodařilo přečíst</string>
+    <string name="records_not_cleared">Smazání se nepovedlo. Záznamy v telefonu zůstaly. Uvolni místo v úložišti a zkus to znovu.</string>
+    <string name="records_not_changed">Změnu se nepodařilo uložit. Uvolni místo v úložišti a zkus to znovu.</string>
 </resources>
