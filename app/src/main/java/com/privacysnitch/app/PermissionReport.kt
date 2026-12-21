@@ -46,6 +46,7 @@ internal fun PermissionReport(
     var showOther by rememberSaveable { mutableStateOf(false) }
     var openLayer by rememberSaveable { mutableStateOf<EvidenceLayer?>(EvidenceLayer.ALLOWED) }
     val measured = rememberDataUsage(report?.uid, report?.sharedUid == true)
+    val observed = rememberAppObservations(report?.app?.packageName)
     val usage = if (report != null && report.uid == null) DataUsageState.Failed else measured
     val groups = remember(report, showOther) {
         report?.permissions.orEmpty()
@@ -76,7 +77,7 @@ internal fun PermissionReport(
                             val expanded = openLayer == layer
                             item(key = "layer:${layer.name}") {
                                 EvidenceLayerHeader(
-                                    layer, layerSummary(layer, report, publisherFindings.size + accessEvidence.size, usage),
+                                    layer, layerSummary(layer, report, publisherFindings.size + accessEvidence.size, usage, observed),
                                     expanded, onClick = { openLayer = if (expanded) null else layer }
                                 )
                             }
@@ -94,7 +95,10 @@ internal fun PermissionReport(
                                 EvidenceLayer.OBSERVED -> item {
                                     ObservedAccess(Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
                                 }
-                                EvidenceLayer.SENT -> item { DataUsageContent(usage) }
+                                EvidenceLayer.SENT -> item {
+                                    DataUsageContent(usage)
+                                    AppDomains(report.app.packageName, publisherFindings)
+                                }
                             }
                         }
                         item(key = "app_settings") {

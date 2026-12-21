@@ -62,7 +62,7 @@ internal sealed interface DataUsageState {
 
 // Without this check Android may return only Privacy Snitch's own traffic, which would look like zero.
 @Suppress("DEPRECATION") // The replacement needs Android 10.
-private fun Context.hasUsageAccess(): Boolean {
+internal fun Context.hasUsageAccess(): Boolean {
     val ops = getSystemService(AppOpsManager::class.java)
     return ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), packageName) ==
         AppOpsManager.MODE_ALLOWED

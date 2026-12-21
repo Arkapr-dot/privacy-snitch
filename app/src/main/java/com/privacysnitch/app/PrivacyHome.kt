@@ -45,6 +45,8 @@ internal fun PrivacyHome(
     onAccessGroup: (HomeAccessGroup) -> Unit,
     onPermissions: () -> Unit,
     onPhoneSystem: () -> Unit,
+    onTimeline: () -> Unit,
+    onNetwork: () -> Unit,
     onApp: (String) -> Unit
 ) {
     var showHow by rememberSaveable { mutableStateOf(false) }
@@ -72,6 +74,12 @@ internal fun PrivacyHome(
                     }
                     TextButton(onClick = onPhoneSystem) {
                         Text(stringResource(R.string.phone_system_title))
+                    }
+                    TextButton(onClick = onTimeline) {
+                        Text(stringResource(R.string.timeline_title))
+                    }
+                    TextButton(onClick = onNetwork) {
+                        Text(stringResource(R.string.network_title))
                     }
                 }
             }
