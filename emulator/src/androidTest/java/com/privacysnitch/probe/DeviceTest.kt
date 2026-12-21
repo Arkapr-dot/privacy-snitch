@@ -43,7 +43,10 @@ class DeviceTest {
     fun everyScreenOpens() {
         snitch.open()
         snitch.screenshot("home")
-        for (page in listOf("publisher_phone_permissions", "phone_system_title", "timeline_title", "network_title", "sharing_title", "home_show_all", "scan_how")) {
+        for (page in listOf(
+            "publisher_phone_permissions", "phone_system_title", "timeline_title", "network_title", "sharing_title", "data_overview_title",
+            "privacy_policy_open", "home_show_all", "scan_how"
+        )) {
             snitch.open()
             snitch.scrollTo(By.text(snitch.text(page))).click()
             snitch.device.waitForIdle()
@@ -138,6 +141,12 @@ class DeviceTest {
         val value = checkNotNull(Regex("""(\d+)[.,]?(\d*)\D*MB""").find(shown)) { "Expected megabytes, but got: $shown" }
         // At least what was sent now, and not wildly more after several runs on the same emulator.
         assertTrue("Sent 6 MB, but the app says: $shown", value.groupValues[1].toInt() in 6..60)
+
+        snitch.open()
+        snitch.scrollTo(By.text(snitch.text("data_overview_title"))).click()
+        snitch.waitFor(By.text(snitch.text("data_overview_summary")))
+        snitch.screenshot("data-overview")
+        snitch.scrollTo(By.text(LABEL))
     }
 
     @Test

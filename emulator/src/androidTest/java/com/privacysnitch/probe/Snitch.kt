@@ -74,7 +74,9 @@ class Snitch {
         waitFor(By.text(text("scan_filter_all"))).click()
         waitFor(By.clazz("android.widget.EditText")).text = label
         waitFor(By.text(label).clazz("android.widget.TextView")).click()
+        val started = SystemClock.elapsedRealtime()
         waitFor(By.text(text("layer_allowed")))
+        note("Detail of $label opened after ${SystemClock.elapsedRealtime() - started} ms")
     }
 
     /** Scrolls back to the start of the current page. */

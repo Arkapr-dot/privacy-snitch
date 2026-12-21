@@ -71,6 +71,11 @@ class NetworkTest {
         snitch.screenshot("network")
         val owners = snitch.visibleTexts()
         val owner = snitch.find(By.text(LABEL))
+        if (owner == null) {
+            val unknown = snitch.run { scrollToTop(); find(By.text(text("owner_unknown"))) }
+            unknown?.click()
+            snitch.screenshot("network-unknown")
+        }
         assertTrue("The probe is not listed. On screen: $owners", owner != null)
         checkNotNull(owner).click()
         snitch.scrollTo(By.text(domain))
@@ -160,6 +165,15 @@ class NetworkTest {
         assumeTrue("Private DNS does not work here even without the monitor", online())
         snitch.domainMonitoring(on = true)
         assertTrue("No internet with strict Private DNS", online())
+        val domain = "strict${SystemClock.elapsedRealtime()}.example.com"
+        ask(domain)
+        SystemClock.sleep(8000)
+        snitch.openNetwork()
+        snitch.screenshot("network-strict")
+        snitch.waitFor(By.text(snitch.text("domains_private_dns")))
+        // Not a requirement, only a fact worth knowing for each Android version.
+        val listed = snitch.find(By.text(LABEL))?.run { click(); snitch.find(By.text(domain)) } != null
+        snitch.note("Strict Private DNS: the question ${if (listed) "reached" else "did not reach"} the tunnel under the probe")
     }
 
     /** Asks for a new name every time, because known answers are cached. */
