@@ -32,7 +32,8 @@ class AccessTest {
     @After
     fun restore() {
         snitch.shell("settings delete secure enabled_accessibility_services")
-        snitch.shell("cmd notification disallow_listener $PROBE/$PROBE.ProbeListener")
+        if (Build.VERSION.SDK_INT >= 27) snitch.shell("cmd notification disallow_listener $PROBE/$PROBE.ProbeListener")
+        else snitch.shell("settings delete secure enabled_notification_listeners")
         snitch.shell("appops set $PROBE SYSTEM_ALERT_WINDOW default")
         snitch.shell("appops set $PROBE GET_USAGE_STATS default")
     }
@@ -61,7 +62,8 @@ class AccessTest {
     fun notificationListenerIsShownOnlyWhileOn() {
         snitch.openDetail(LABEL)
         assertNull(snitch.find(By.text(snitch.text("permission_group_notification_access"))))
-        snitch.shell("cmd notification allow_listener $PROBE/$PROBE.ProbeListener")
+        if (Build.VERSION.SDK_INT >= 27) snitch.shell("cmd notification allow_listener $PROBE/$PROBE.ProbeListener")
+        else snitch.shell("settings put secure enabled_notification_listeners $PROBE/$PROBE.ProbeListener")
         SystemClock.sleep(3000)
         snitch.openDetail(LABEL)
         snitch.scrollTo(By.text(snitch.text("permission_group_notification_access")))

@@ -15,7 +15,7 @@ show_log() {
     adb logcat -d > "$out/logcat-$1.txt"
     adb logcat -c
     echo "::group::Log of $1"
-    grep -E ' ProbeNote *: | AndroidRuntime: |ANR in com.privacysnitch' "$out/logcat-$1.txt" | cut -c1-1500
+    grep -E ' ProbeNote *: | E AndroidRuntime: |ANR in com.privacysnitch' "$out/logcat-$1.txt" | cut -c1-1500
     echo "::endgroup::"
 }
 
@@ -35,17 +35,34 @@ run() {
     fi
 }
 
+# Android 17 can restart its system right after the first boot, so wait until it stays up.
+wait_until_stable() {
+    local streak=0
+    for _ in $(seq 90); do
+        if adb shell 'service check package; service check activity; pm path android' 2>&1 | grep -c ': found\|^package:' | grep -q 3; then
+            streak=$((streak + 1))
+        else
+            streak=0
+        fi
+        [ $streak -ge 10 ] && return
+        sleep 2
+    done
+    echo "::warning::Android did not settle"
+}
+
 wait_for_boot() {
     adb wait-for-device
     until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done
+    wait_until_stable
     # BOOT_COMPLETED reaches apps a little later than the property is set.
-    sleep 40
+    sleep 20
 }
 
 python3 "$here/server.py" &
 server=$!
 trap 'kill $server' EXIT
 
+wait_until_stable
 adb logcat -G 8M
 adb install -r -g "$apks/emulator-debug.apk"
 adb install -r "$apks/emulator-debug-androidTest.apk"

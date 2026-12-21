@@ -136,7 +136,12 @@ class Snitch {
             device.findObject(selector)?.let { return it }
             val list = device.findObject(By.pkg(PACKAGE).scrollable(true)) ?: return null
             list.setGestureMargin(device.displayHeight / 10)
-            if (!list.scroll(Direction.DOWN, 0.6f)) return device.findObject(selector)
+            val before = visibleTexts()
+            // The returned value is unreliable on slow emulators, so compare what is visible.
+            if (!list.scroll(Direction.DOWN, 0.6f)) {
+                SystemClock.sleep(500)
+                if (visibleTexts() == before) return device.findObject(selector)
+            }
         }
         return null
     }

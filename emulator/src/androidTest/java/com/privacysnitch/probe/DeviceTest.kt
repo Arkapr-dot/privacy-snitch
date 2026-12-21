@@ -29,7 +29,13 @@ class DeviceTest {
 
     @get:Rule
     val evidence = object : TestWatcher() {
-        override fun failed(e: Throwable, description: Description) = snitch.screenshot("failed-${description.methodName}")
+        override fun failed(e: Throwable, description: Description) {
+            snitch.screenshot("failed-${description.methodName}")
+            if ("UseIsRecorded" !in description.methodName) return
+            // What the monitor had to work with when it decided which app was on screen.
+            snitch.shell("dumpsys usagestats").lines()
+                .filter { "MOVE_TO_" in it || "ACTIVITY_" in it }.takeLast(80).forEach { snitch.note(it.trim()) }
+        }
     }
 
     @Before
