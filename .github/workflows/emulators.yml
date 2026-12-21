@@ -22,6 +22,8 @@ jobs:
       - name: Build and run unit tests
         run: |
           export JAVA_HOME=$JAVA_HOME_25_X64
+          # The plugin portal sometimes fails for a moment.
+          for attempt in 1 2 3; do ./gradlew --no-daemon help && break; sleep 20; done
           ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest \
             :emulator:assembleDebug :emulator:assembleDebugAndroidTest
           mkdir apks
