@@ -95,7 +95,7 @@ private fun Context.readDataUsage(uid: Int): DataUsageState {
     }
 }
 
-private fun NetworkStats.samples(): List<DataUsageSample> = buildList {
+internal fun NetworkStats.samples(): List<DataUsageSample> = buildList {
     val bucket = NetworkStats.Bucket()
     while (hasNextBucket()) {
         getNextBucket(bucket)

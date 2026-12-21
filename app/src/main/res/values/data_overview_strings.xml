@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="data_overview_title">Kdo odesílá nejvíc dat</string>
+    <string name="data_overview_day">24 hodin</string>
+    <string name="data_overview_week">7 dní</string>
+    <string name="data_overview_month">30 dní</string>
+    <string name="data_overview_summary">Odeslaná data</string>
+    <string name="data_overview_sum_system">Systém a předinstalované aplikace: %1$s</string>
+    <string name="data_overview_sum_installed">Nainstalované aplikace: %1$s</string>
+    <string name="data_overview_sum_unknown">Aplikace bez dostupného názvu: %1$s</string>
+    <string name="data_overview_sum_removed">Odebrané aplikace: %1$s</string>
+    <string name="data_overview_sum_tethering">Sdílení připojení: %1$s</string>
+    <string name="data_overview_limits">Objem neříká, jaké údaje byly odeslány ani komu. Velký objem může být běžný, například při zálohování fotek nebo videohovoru. Jiné profily v telefonu, například pracovní, přehled nezahrnuje.</string>
+    <string name="data_overview_all">Vše</string>
+    <string name="data_overview_system">Systém a předinstalované</string>
+    <string name="data_overview_installed">Nainstalované</string>
+    <string name="data_overview_empty">Android za toto období neeviduje žádná přenesená data.</string>
+    <string name="data_overview_and_others">%1$s a další</string>
+    <plurals name="data_overview_shared">
+        <item quantity="one">Klepnutím zobrazíš %1$d aplikaci, která sem patří.</item>
+        <item quantity="few">Android eviduje %1$d aplikace společně. Klepnutím je zobrazíš.</item>
+        <item quantity="many">Android eviduje %1$d aplikace společně. Klepnutím je zobrazíš.</item>
+        <item quantity="other">Android eviduje %1$d aplikací společně. Klepnutím je zobrazíš.</item>
+    </plurals>
+    <string name="data_overview_removed">Odebrané aplikace</string>
+    <string name="data_overview_tethering">Sdílení připojení</string>
+    <string name="data_overview_unnamed">Aplikace bez dostupného názvu</string>
+    <string name="data_overview_unnamed_note">Android její název Privacy Snitch nezpřístupnil. Číslo v evidenci: %1$d</string>
+    <string name="data_overview_system_part">Část systému Android</string>
+    <string name="data_overview_system_part_note">Součást systému. Číslo v evidenci: %1$d</string>
+    <string name="data_overview_uid_root">Jádro a základní procesy Androidu</string>
+    <string name="data_overview_uid_system">Systém Android</string>
+    <string name="data_overview_uid_phone">Telefonní služby</string>
+    <string name="data_overview_uid_bluetooth">Bluetooth</string>
+    <string name="data_overview_uid_media">Přehrávání médií</string>
+    <string name="data_overview_uid_gps">Určování polohy (GPS)</string>
+    <string name="data_overview_uid_dns">Překlad názvů serverů (DNS)</string>
+    <string name="data_overview_uid_network">Správa sítí</string>
+</resources>
