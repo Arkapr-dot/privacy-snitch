@@ -6,6 +6,7 @@
 - U oprávnění je vidět čas, kdy je Android nahlásil.
 - Kategorie podkladů mají neutrální názvy. Dřívější nadpis „Sbírá historii prohlížení“ zahrnoval i volitelnou synchronizaci.
 - Katalog vydavatelů nově obsahuje YouTube, Google, Mapy Google, Spotify, Netflix, Firefox, Telegram a WhatsApp.
+- Nový přehled **Kdo odesílá nejvíc dat** řadí aplikace, systém Android a předinstalované služby podle odeslaného objemu za 24 hodin, 7 nebo 30 dní. Ukazuje jen objemy, ne obsah ani příjemce.
 - Odstraněn nepoužívaný a duplicitní kód.
 
 ## v0.3.1 – Osobní údaje a přenesená data

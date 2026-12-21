@@ -11,6 +11,7 @@ Poslední označené vydání v Gitu je [v0.3.0 – Telefon a systém](https://g
 - **Kruhový graf** rozděluje analyzované aplikace do tří skupin podle sledovaných citlivých oprávnění. Každou aplikaci započítá jednou. Klepnutí na segment nebo legendu otevře odpovídající výsledky. Potvrzené udělení má přednost, u ostatních graf rozlišuje známý stav bez udělení a neúplné údaje.
 - **Výsledky kontroly** umožňují filtrovat aplikace s nálezem nebo hledat podle názvu ve všech výsledcích. Detail dělí informace do čtyř vrstev důkazů, používá rozbalovací skupiny a rozlišuje uživatelská, technická a systémová oprávnění podle metadat Androidu. Stav udělení, popis a technický identifikátor jsou k dispozici v detailu oprávnění. Po návratu ze systémového nastavení obnoví stav dané aplikace i ve výsledcích.
 - **Přenesená data** v detailu aplikace ukazují objem odeslaných a přijatých dat za 7 dní. Funkce je volitelná a vyžaduje přístup k údajům o používání. Před Androidem 10 zahrnuje jen Wi-Fi.
+- **Kdo odesílá nejvíc dat** řadí podle odeslaného objemu aplikace i systém Android, předinstalované služby výrobce a sdílení připojení. Vyžaduje stejný přístup k údajům o používání. Služby, jejichž název Android nezpřístupní, uvádí jen pod číslem.
 - **Podklady vydavatelů** pokrývají personalizaci reklam, sdílení s reklamními partnery, historii prohlížení a aktivitu v aplikaci. Detail uvádí dostupné podmínky, pasáž, odkaz a datum ověření.
 
 ## Jak číst výsledky
