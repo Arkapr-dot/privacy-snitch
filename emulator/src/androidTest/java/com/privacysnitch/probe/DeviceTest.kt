@@ -206,6 +206,7 @@ class DeviceTest {
         // Some Android versions show a silent notification collapsed, without its action.
         if (snitch.device.findObject(stop) == null) title.fling(Direction.UP)
         val button = snitch.device.wait(Until.findObject(stop), 3000)
+        snitch.note("Stop action in the notification: ${if (button != null) "visible" else "not found"}")
         if (button != null) {
             button.click()
             SystemClock.sleep(2000)
