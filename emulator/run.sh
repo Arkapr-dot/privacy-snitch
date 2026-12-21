@@ -10,6 +10,15 @@ failed=0
 app=com.privacysnitch.app
 probe=com.privacysnitch.probe
 
+# Crashes of either app and notes from the tests, taken from the log since the last call.
+show_log() {
+    adb logcat -d > "$out/logcat-$1.txt"
+    adb logcat -c
+    echo "::group::Log of $1"
+    grep -E ' ProbeNote *: | AndroidRuntime: |ANR in com.privacysnitch' "$out/logcat-$1.txt" | cut -c1-1500
+    echo "::endgroup::"
+}
+
 # am instrument exits with 0 even when tests fail, so the result is read from its output.
 run() {
     local name=$1; shift
@@ -17,6 +26,7 @@ run() {
     timeout 900 adb shell am instrument -w -r "$@" | tr -d '\r' > "$out/$name.txt"
     grep -E '^INSTRUMENTATION_STATUS: (class|test|stack)=|^INSTRUMENTATION_STATUS_CODE|^OK|^Tests run|^INSTRUMENTATION_(CODE|RESULT|FAILED)|^\s+at com.privacysnitch|^Visible|Error' "$out/$name.txt"
     echo "::endgroup::"
+    show_log "$name"
     python3 "$here/report.py" "$name" "$out/$name.txt"
     if ! grep -q '^OK (' "$out/$name.txt"; then
         failed=1
@@ -45,7 +55,6 @@ adb install -r "$apks/app-debug-androidTest.apk"
 run device -e class $probe.DeviceTest $probe.test/androidx.test.runner.AndroidJUnitRunner
 run access -e class $probe.AccessTest $probe.test/androidx.test.runner.AndroidJUnitRunner
 run network -e class $probe.NetworkTest $probe.test/androidx.test.runner.AndroidJUnitRunner
-adb logcat -d > "$out/logcat-device.txt"
 run app $app.test/androidx.test.runner.AndroidJUnitRunner
 
 run before-restart -e class $probe.RestartTest#turnMonitoringOn $probe.test/androidx.test.runner.AndroidJUnitRunner
@@ -57,7 +66,6 @@ adb install -r "$apks/app-debug.apk"
 sleep 15
 run after-update -e class $probe.RestartTest#monitoringIsStillOn $probe.test/androidx.test.runner.AndroidJUnitRunner
 
-adb logcat -d > "$out/logcat-restart.txt"
 if grep -h -A 25 'FATAL EXCEPTION' "$out"/logcat-*.txt | grep -A 25 "Process: $app"; then
     echo "::error title=Crash::Privacy Snitch crashed, see logcat"
     failed=1

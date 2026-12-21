@@ -43,7 +43,7 @@ class DeviceTest {
     fun everyScreenOpens() {
         snitch.open()
         snitch.screenshot("home")
-        for (page in listOf("publisher_phone_permissions", "phone_system_title", "timeline_title", "network_title", "home_show_all", "scan_how")) {
+        for (page in listOf("publisher_phone_permissions", "phone_system_title", "timeline_title", "network_title", "sharing_title", "home_show_all", "scan_how")) {
             snitch.open()
             snitch.scrollTo(By.text(snitch.text(page))).click()
             snitch.device.waitForIdle()
@@ -66,6 +66,47 @@ class DeviceTest {
         snitch.device.setOrientationNatural()
         snitch.waitFor(By.text(LABEL))
         snitch.assertAlive()
+    }
+
+    @Test
+    fun librariesAreReadFromInstalledApps() {
+        // The probe is tiny, the others are large and preinstalled.
+        for (label in listOf(LABEL, "Chrome", "Settings", "Photos")) {
+            if (!isInstalled(label)) continue
+            snitch.openDetail(label)
+            snitch.scrollTo(By.text(snitch.text("sdk_title"))).click()
+            val started = SystemClock.elapsedRealtime()
+            val done = Pattern.compile(
+                listOf("sdk_none", "sdk_count", "sdk_failed").joinToString("|") { snitch.pattern(it).pattern() }
+            )
+            val result = snitch.waitFor(By.text(done), 60_000).text
+            snitch.note("Libraries in $label after ${SystemClock.elapsedRealtime() - started} ms: $result")
+            snitch.screenshot("libraries-$label")
+            snitch.assertAlive()
+            assertFalse("$label could not be read", result == snitch.text("sdk_failed"))
+        }
+    }
+
+    @Test
+    fun sharingLinksOpen() {
+        for (button in listOf("sharing_ad_id_open", "request_access_button", "request_objection_button")) {
+            snitch.open()
+            snitch.scrollTo(By.text(snitch.text("sharing_title"))).click()
+            snitch.scrollTo(By.text(snitch.text(button))).click()
+            assertTrue(
+                "$button opened nothing. Visible: ${snitch.visibleTexts()}",
+                snitch.device.wait({ it.currentPackageName != Snitch.PACKAGE }, Snitch.TIMEOUT)
+            )
+            snitch.note("$button opened ${snitch.device.currentPackageName}")
+            snitch.screenshot(button)
+            snitch.device.pressBack()
+        }
+    }
+
+    private fun isInstalled(label: String): Boolean {
+        val manager = InstrumentationRegistry.getInstrumentation().targetContext.packageManager
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        return manager.queryIntentActivities(launcher, 0).any { it.loadLabel(manager).toString() == label }
     }
 
     @Test

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
+import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -157,7 +158,11 @@ class Snitch {
         assertTrue("Privacy Snitch is not running", shell("pidof $PACKAGE").isNotBlank())
     }
 
+    /** Notes end up in the workflow log, next to the test results. */
+    fun note(text: String) = text.lines().forEach { Log.i("ProbeNote", it) }
+
     fun screenshot(name: String) {
+        note("$name: ${visibleTexts()}")
         val folder = File(context.getExternalFilesDir(null), "screenshots").apply { mkdirs() }
         device.takeScreenshot(File(folder, "%s-%d.png".format(name, SystemClock.uptimeMillis() / 1000)), 0.5f, 90)
     }
