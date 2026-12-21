@@ -9,9 +9,9 @@ Privacy Snitch zpracovává údaje v tvém telefonu a vývojáři je neposílá.
 ## Co aplikace čte
 
 - Seznam aplikací, které jí Android zpřístupní: název, ikonu, název balíčku, čas poslední aktualizace, stav oprávnění a to, zda má zapnutou službu usnadnění nebo přístup k oznámením. Slouží k přehledu oprávnění.
-- Soubory nainstalované aplikace, když otevřeš její detail. Hledá v nich názvy známých reklamních a analytických knihoven a jejich výchozí nastavení.
+- Soubory nainstalované aplikace, když v jejím detailu otevřeš část Reklamní a analytické knihovny. Hledá v nich názvy známých reklamních a analytických knihoven a jejich výchozí nastavení.
 - Informace o telefonu: výrobce, model, verzi Androidu, úroveň API a datum bezpečnostní záplaty. Slouží k zobrazení na obrazovce Telefon a systém.
-- Objem dat přenesených aplikacemi za posledních 7 dní. Čte ho, jen když jí v nastavení Androidu povolíš přístup k údajům o používání.
+- Objem dat přenesených aplikacemi a systémem za posledních 24 hodin, 7 nebo 30 dní. Čte ho, jen když jí v nastavení Androidu povolíš přístup k údajům o používání.
 
 ## Sledování kamery a mikrofonu
 
