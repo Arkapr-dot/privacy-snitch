@@ -6,12 +6,14 @@ Co v aplikaci najdeš
 • Detail aplikace se čtyřmi otázkami: co vydavatel deklaruje, co je povoleno, co lze pozorovat a kolik dat aplikace přenesla.
 • Podklady vydavatelů s odkazem na zdroj a datem ověření. Jsou k dispozici jen pro vybrané aplikace.
 • Objem odeslaných a přijatých dat za 7 dní. Tato funkce je volitelná a zapíná se v nastavení Androidu.
+• Volitelná časová osa použití kamery a mikrofonu. Ukáže i aplikaci, která byla v tu chvíli na obrazovce.
 • Informace o telefonu a přehled systémových aplikací.
 
 Soukromí na prvním místě
 
 • Sken probíhá přímo v telefonu.
-• Výsledky se nikam neposílají a po ukončení aplikace zmizí.
+• Výsledky se nikam neposílají.
+• Historii časové osy drží aplikace v telefonu 7 dní a můžeš ji kdykoli smazat.
 • Žádný účet, žádné reklamy, žádná analytika.
 
 Co Privacy Snitch neumí
@@ -23,4 +25,6 @@ Co Privacy Snitch neumí
 
 Oprávnění
 
-Přístup k údajům o používání slouží jen k zobrazení objemu přenesených dat. Bez něj funguje zbytek aplikace beze změny.
+Přístup k údajům o používání je volitelný. Slouží k zobrazení objemu přenesených dat a k určení aplikace, která byla na obrazovce při použití kamery nebo mikrofonu.
+
+Sledování kamery a mikrofonu je na začátku vypnuté. Po zapnutí běží na pozadí s trvalým oznámením. Nic nefotí ani nenahrává a můžeš ho kdykoli vypnout. Je určené jen pro tvůj vlastní telefon.
