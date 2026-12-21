@@ -1,0 +1,30 @@
+Privacy Snitch ti pomůže porozumět soukromí v telefonu. Ukazuje, jaká oprávnění mají tvoje aplikace a co jejich vydavatelé veřejně uvádějí o práci s údaji. Nedává známky ani verdikty. U každé informace uvádí, odkud pochází, a co neví, to přizná.
+
+Co v aplikaci najdeš
+
+• Přehled citlivých oprávnění: poloha, kamera, mikrofon, kontakty, SMS, historie hovorů, kalendář a další.
+• Detail aplikace se čtyřmi otázkami: co vydavatel deklaruje, co je povoleno, co lze pozorovat a kolik dat aplikace přenesla.
+• Podklady vydavatelů s odkazem na zdroj a datem ověření. Jsou k dispozici jen pro vybrané aplikace.
+• Objem odeslaných a přijatých dat za 7 dní. Tato funkce je volitelná a zapíná se v nastavení Androidu.
+• Volitelná časová osa použití kamery a mikrofonu. Ukáže i aplikaci, která byla v tu chvíli na obrazovce.
+• Informace o telefonu a přehled systémových aplikací.
+
+Soukromí na prvním místě
+
+• Sken probíhá přímo v telefonu.
+• Výsledky se nikam neposílají.
+• Historii časové osy drží aplikace v telefonu 7 dní a můžeš ji kdykoli smazat.
+• Žádný účet, žádné reklamy, žádná analytika.
+
+Co Privacy Snitch neumí
+
+• Udělené oprávnění znamená možnost přístupu. Neříká, že ho aplikace skutečně použila.
+• Nečte obsah síťového provozu ani zpráv a nezjišťuje, komu aplikace data poslala.
+• Android může seznam aplikací omezit, proto nemusí být úplný.
+• Není to antivirus a aplikace nehodnotí jako bezpečné nebo nebezpečné.
+
+Oprávnění
+
+Přístup k údajům o používání je volitelný. Slouží k zobrazení objemu přenesených dat a k určení aplikace, která byla na obrazovce při použití kamery nebo mikrofonu.
+
+Sledování kamery a mikrofonu je na začátku vypnuté. Po zapnutí běží na pozadí s trvalým oznámením. Nic nefotí ani nenahrává a můžeš ho kdykoli vypnout. Je určené jen pro tvůj vlastní telefon.
