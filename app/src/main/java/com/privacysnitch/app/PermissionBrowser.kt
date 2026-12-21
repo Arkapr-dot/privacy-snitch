@@ -59,7 +59,8 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, timelineReq
                 onBack = goBack,
                 modifier = modifier,
                 publisherFindings = publisherCatalog[selection].orEmpty(),
-                accessEvidence = publisherAccessCatalog[selection].orEmpty()
+                accessEvidence = publisherAccessCatalog[selection].orEmpty(),
+                dataDeclarations = publisherDataCatalog[selection].orEmpty()
             )
         }
     } else {

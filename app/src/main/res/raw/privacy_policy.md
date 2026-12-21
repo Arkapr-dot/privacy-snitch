@@ -33,7 +33,7 @@ Tato funkce je volitelná, na začátku je vypnutá a vyžaduje Android 10 nebo 
 - aplikaci, které Android dotaz přiřadí,
 - den a počet dotazů.
 
-Z názvů serverů se dá poznat, jaké aplikace a weby používáš. Privacy Snitch předá každý dotaz systému Android, který ho vyřídí podle nastavení tvé sítě a soukromého DNS. Dostane ho poskytovatel DNS, kterého telefon používá, například tvůj operátor. Zda je šifrovaný, záleží na nastavení telefonu. Vývojář ho nedostane. Aplikace také zjistí, zda je v telefonu nastavený poskytovatel soukromého DNS, aby tě upozornila na chybějící záznamy. Tuto informaci neukládá.
+Z názvů serverů se dá poznat, jaké aplikace a weby používáš. Privacy Snitch předá každý dotaz systému Android, který ho vyřídí podle nastavení tvé sítě a soukromého DNS. Dostane ho poskytovatel DNS, kterého telefon používá, například tvůj operátor. Zda je šifrovaný, záleží na nastavení telefonu. Vývojář ho nedostane. Aplikace také zjistí, zda je v telefonu nastavený poskytovatel soukromého DNS, protože sledování s ním nejde použít. Tuto informaci neukládá.
 
 Ostatní provoz touto VPN neprochází, proto neskrývá tvou polohu ani připojení. Sledování vypneš v aplikaci nebo v oznámení. Po restartu telefonu zůstane vypnuté.
 

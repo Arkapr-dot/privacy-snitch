@@ -107,7 +107,7 @@ class PermissionGroupsTest {
             review = AppReview(app, emptyList())
         )
         compose.setContent {
-            PermissionReport(Result.success(report), {}, Modifier, emptyList(), emptyList())
+            PermissionReport(Result.success(report), {}, Modifier, emptyList(), emptyList(), emptyList())
         }
 
         val title = context.getString(R.string.permission_title_internet)

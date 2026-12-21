@@ -1,5 +1,6 @@
 package com.privacysnitch.app
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -58,8 +59,8 @@ internal fun coverageLabel(coverage: CategoryCoverage?): String = when {
 
 @Composable
 internal fun PublisherReason(finding: PublisherFinding) {
-    val reason = stringResource(finding.shortReason)
-    val sourceLabel = stringResource(R.string.publisher_open_source, stringResource(finding.source.title))
+    val reason = statementText(finding.shortReason, finding)
+    val sourceLabel = stringResource(R.string.publisher_open_source, sourceTitle(finding.source))
     val linkStyle = SpanStyle(
         color = MaterialTheme.colorScheme.primary,
         textDecoration = TextDecoration.Underline
@@ -87,11 +88,51 @@ internal fun PublisherFindingRow(finding: PublisherFinding) {
             stringResource(R.string.publisher_absence_heading, stringResource(finding.category.reason))
         } else stringResource(finding.category.title)
         Text(title, style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(finding.explanation))
+        Text(statementText(finding.explanation, finding))
+        if (finding.namedRecipients != null) {
+            Text(stringResource(R.string.policy_named_recipients, finding.namedRecipients))
+        }
         PublisherSourceDetails(finding.source)
         HorizontalDivider()
     }
 }
+
+@Composable
+internal fun DataDeclarationRow(declaration: DataDeclaration) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(stringResource(declaration.data.title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.data_purposes, joinedTitles(declaration.purposes.map { it.title })))
+        Text(stringResource(R.string.data_recipients, joinedTitles(declaration.recipients.map { it.title })))
+        if (declaration.namedRecipients != null) {
+            Text(stringResource(R.string.policy_named_recipients, declaration.namedRecipients))
+        }
+        declaration.condition.note?.let { Text(stringResource(it)) }
+        PublisherSourceDetails(declaration.source)
+        HorizontalDivider()
+    }
+}
+
+@Composable
+private fun joinedTitles(titles: List<Int>): String =
+    if (titles.isEmpty()) stringResource(R.string.data_not_stated)
+    else titles.map { stringResource(it) }.joinToString()
+
+@Composable
+private fun sourceTitle(source: PublisherSource): String = shared(source.title, source.publisher)
+
+@Composable
+private fun statementText(@StringRes text: Int, finding: PublisherFinding): String {
+    val statement = shared(text, finding.source.publisher)
+    val condition = finding.condition.note?.let { stringResource(it) }
+    return if (condition == null) statement else "$statement $condition"
+}
+
+@Composable
+private fun shared(@StringRes text: Int, publisher: String?): String =
+    if (publisher == null) stringResource(text) else stringResource(text, publisher)
 
 @Composable
 internal fun PublisherSourceDetails(source: PublisherSource) {
@@ -122,7 +163,7 @@ internal fun PublisherSourceDetails(source: PublisherSource) {
         },
         contentPadding = PaddingValues(0.dp)
     ) {
-        Text(stringResource(R.string.publisher_open_source, stringResource(source.title)))
+        Text(stringResource(R.string.publisher_open_source, sourceTitle(source)))
     }
     if (cannotOpen) Text(stringResource(R.string.publisher_source_error))
 }

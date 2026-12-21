@@ -230,7 +230,8 @@ class PermissionReviewTest {
     @Test
     fun everyCatalogEntryKeepsItsSource() {
         val sources = publisherCatalog.values.flatten().map { it.source } +
-            publisherAccessCatalog.values.flatten().map { it.source }
+            publisherAccessCatalog.values.flatten().map { it.source } +
+            publisherDataCatalog.values.flatten().map { it.source }
         for (source in sources) {
             assertTrue(source.url.startsWith("https://"))
             assertTrue(source.passage.isNotBlank())

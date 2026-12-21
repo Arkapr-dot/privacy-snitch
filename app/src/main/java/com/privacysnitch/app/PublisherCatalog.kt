@@ -18,7 +18,9 @@ internal data class PublisherSource(
     val url: String,
     val passage: String,
     val verifiedOn: LocalDate,
-    val documentDate: LocalDate? = null
+    val documentDate: LocalDate? = null,
+    /** Fills in [title] and the statement when they are shared by several publishers. */
+    val publisher: String? = null
 )
 
 internal data class PublisherFinding(
@@ -26,7 +28,9 @@ internal data class PublisherFinding(
     @get:StringRes val explanation: Int,
     val source: PublisherSource,
     val outcome: EvidenceOutcome = EvidenceOutcome.REPORTED,
-    @get:StringRes val shortReason: Int = explanation
+    @get:StringRes val shortReason: Int = explanation,
+    val condition: DeclaredCondition = DeclaredCondition.NONE,
+    val namedRecipients: String? = null
 )
 
 internal data class AccessEvidence(
@@ -78,7 +82,7 @@ private val googlePersonalizedAds = PublisherFinding(
     shortReason = R.string.finding_google_ads_short
 )
 
-internal val publisherCatalog = mapOf(
+private val individualFindings = mapOf(
     // The Android listing for com.rovio.baba links directly to Rovio's notice.
     "com.rovio.baba" to listOf(
         PublisherFinding(
@@ -199,6 +203,9 @@ internal val publisherCatalog = mapOf(
         )
     )
 )
+
+internal val publisherCatalog: Map<String, List<PublisherFinding>> =
+    individualFindings + publisherPolicies.filter { it.findings.isNotEmpty() }.associate { it.packageName to it.findings }
 
 internal val publisherAccessCatalog = mapOf(
     "com.rovio.baba" to listOf(

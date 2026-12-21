@@ -25,10 +25,7 @@ internal data class ScanSnapshot(
     val completedAt: Instant,
 ) {
     val publisherOverview = PrivacyOverview(reviews.map { it.app })
-    val withPublisherSources = reviews.count { (app, _) ->
-        publisherCatalog[app.packageName].orEmpty().isNotEmpty() ||
-            publisherAccessCatalog[app.packageName].orEmpty().isNotEmpty()
-    }
+    val withPublisherSources = reviews.count { hasPublisherSources(it.app.packageName) }
     val unknownPermissions = reviews.count { it.hasUnknownPermissions }
     fun withPackage(packageName: String, replacement: AppReview?): ScanSnapshot {
         val existing = reviews.find { it.app.packageName == packageName } ?: return this

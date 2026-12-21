@@ -2,6 +2,7 @@ package com.privacysnitch.app
 
 import android.app.usage.UsageEvents
 import android.content.pm.ApplicationInfo
+import android.os.Build
 import androidx.annotation.StringRes
 
 internal enum class ObservedSensor(@get:StringRes val title: Int, val permission: String) {
@@ -47,15 +48,27 @@ internal data class ScreenEvent(val type: Int, val packageName: String, val clas
 
 /** Replays activity events in time order and returns what was left on screen. */
 @Suppress("DEPRECATION") // The older names have the same values and exist since Android 5.
-internal fun screenAppAfter(events: List<ScreenEvent>): ScreenApp {
+internal fun screenAppAfter(events: List<ScreenEvent>, severalAtOnce: Boolean = Build.VERSION.SDK_INT >= 29): ScreenApp {
     val resumed = linkedSetOf<Pair<String, String?>>()
+    val awaitingStop = mutableMapOf<Pair<String, String?>, Int>()
     for (event in events) {
         val activity = event.packageName to event.className
         when (event.type) {
-            UsageEvents.Event.MOVE_TO_FOREGROUND -> resumed += activity
-            // Stops are ignored: each follows a pause, and a late one may belong to an older copy of
-            // the activity that is on screen now.
-            UsageEvents.Event.MOVE_TO_BACKGROUND -> resumed -= activity
+            UsageEvents.Event.MOVE_TO_FOREGROUND -> {
+                // Before Android 10 only one activity could be active, even in split screen.
+                if (!severalAtOnce) resumed.clear()
+                resumed += activity
+            }
+            UsageEvents.Event.MOVE_TO_BACKGROUND -> {
+                resumed -= activity
+                awaitingStop[activity] = (awaitingStop[activity] ?: 0) + 1
+            }
+            // The stop of a paused activity may arrive late, when a newer copy of it is on screen.
+            // A stop without a pause means that the pause was never written.
+            ACTIVITY_STOPPED -> {
+                val waiting = awaitingStop[activity] ?: 0
+                if (waiting > 0) awaitingStop[activity] = waiting - 1 else resumed -= activity
+            }
             DEVICE_SHUTDOWN, DEVICE_STARTUP -> resumed.clear()
         }
     }
@@ -67,6 +80,7 @@ internal fun screenAppAfter(events: List<ScreenEvent>): ScreenApp {
     }
 }
 
+private const val ACTIVITY_STOPPED = 23 // UsageEvents.Event.ACTIVITY_STOPPED, Android 10+
 private const val DEVICE_SHUTDOWN = 26 // UsageEvents.Event.DEVICE_SHUTDOWN, Android 10+
 private const val DEVICE_STARTUP = 27 // UsageEvents.Event.DEVICE_STARTUP, Android 10+
 

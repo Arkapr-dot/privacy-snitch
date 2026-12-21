@@ -87,8 +87,8 @@ private fun Context.readNetwork(store: DomainStore) = NetworkState(
     owners = store.recent(System.currentTimeMillis())?.let { lookups -> domainOwners(lookups) { ownerLabel(it) } }
 )
 
-/** With a chosen provider, questions may go straight to it and never reach the tunnel. */
-private fun Context.usesPrivateDnsProvider(): Boolean {
+/** With a chosen provider, monitoring would cut the phone off the internet. */
+internal fun Context.usesPrivateDnsProvider(): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
     val manager = getSystemService(ConnectivityManager::class.java)
     return manager.getLinkProperties(manager.activeNetwork)?.privateDnsServerName != null
@@ -218,10 +218,11 @@ internal fun NetworkContent(
 @Composable
 private fun DomainSwitch(state: NetworkState, onEnabled: (Boolean) -> Unit) {
     val on = state.runningSince != null
+    val available = on || state.supported && !state.privateDns
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
             Modifier.fillMaxWidth()
-                .toggleable(value = on, enabled = state.supported, role = Role.Switch, onValueChange = onEnabled)
+                .toggleable(value = on, enabled = available, role = Role.Switch, onValueChange = onEnabled)
                 .padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -241,10 +242,11 @@ private fun DomainSwitch(state: NetworkState, onEnabled: (Boolean) -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Switch(checked = on, onCheckedChange = null, enabled = state.supported)
+            Switch(checked = on, onCheckedChange = null, enabled = available)
         }
         NetworkNote(R.string.domains_explanation)
         if (state.privateDns) NetworkNote(R.string.domains_private_dns)
+        if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) NetworkNote(R.string.domains_android_10)
     }
 }
 
