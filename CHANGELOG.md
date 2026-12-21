@@ -8,7 +8,10 @@
 - U známých domén je uvedeno, komu patří a zda slouží reklamě, analytice nebo hlášení chyb. Dotazy na reklamní služby se porovnají s tvrzením vydavatele, bez verdiktu.
 - Obě sledování jsou vypnutá, dokud je po vysvětlení nezapneš. Záznamy zůstávají v telefonu a jdou smazat.
 - Aplikace nově potřebuje oprávnění k internetu, aby mohla předat dotazy sledované přes místní VPN.
+- Nový přehled **Kdo odesílá nejvíc dat** řadí aplikace, systém Android a předinstalované služby podle odeslaného objemu za 24 hodin, 7 nebo 30 dní. Ukazuje jen objemy, ne obsah ani příjemce.
 - Mezi vysvětlená oprávnění patří reklamní identifikátor a zdroj instalace.
+- Detail aplikace ukazuje známé reklamní a analytické knihovny, které aplikace obsahuje, a u některých i výchozí nastavení sběru dat. U služeb, které podle dokumentace umějí předávat události reklamním partnerům ze serveru, je to uvedeno s odkazem. Knihovna nedokazuje odeslání údajů.
+- Nová stránka Sdílení mezi servery vysvětluje, co telefon nemůže vidět, kde si sdílení ověřit u Mety a TikToku a jak ztížit spojení údajů. Připraví také text žádosti o přístup k údajům nebo námitky proti reklamě, který odesíláš ty.
 
 ## v0.4.0 – Čtyři vrstvy důkazů
 
@@ -17,6 +20,14 @@
 - Kategorie podkladů mají neutrální názvy. Dřívější nadpis „Sbírá historii prohlížení“ zahrnoval i volitelnou synchronizaci.
 - Katalog vydavatelů nově obsahuje YouTube, Google, Mapy Google, Spotify, Netflix, Firefox, Telegram a WhatsApp.
 - Odstraněn nepoužívaný a duplicitní kód.
+- Zapnutá služba usnadnění přístupu a čtení oznámení se nově počítají mezi citlivé přístupy a jsou vidět v detailu.
+- Mezi sledované přístupy patří i zdravotní údaje z Health Connect, účty, zvukové soubory, všechny soubory, údaje o používání a zařízení v okolí.
+- Stav zvláštních přístupů čteme od Androidu 11 přímo ze systému. Na starších verzích zůstává nedostupný.
+- Aplikace pro Android 5.1 a starší už se neoznačují jako povolené, pokud jim uživatel přístup vypnul.
+- Poloha na pozadí je součástí souhrnu polohy.
+- Souhrn odeslaných dat uvádí, když zahrnuje jen Wi-Fi nebo více aplikací. Selhání statistik se už nezobrazí jako nulový přenos.
+- Ikona, kterou nelze vykreslit, už neshodí seznam ani detail. Jedna nečitelná aplikace neukončí celý sken.
+- Obsah nezakrývá klávesnice ani výřez displeje. Seznam systémových aplikací se po návratu z detailu zobrazí hned.
 
 ## v0.3.1 – Osobní údaje a přenesená data
 

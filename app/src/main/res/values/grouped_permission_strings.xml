@@ -58,7 +58,7 @@
     <string name="perm_extra_modify_audio_settings_title">Změna nastavení zvuku</string>
     <string name="perm_extra_modify_audio_settings_description">Umožňuje měnit některá systémová nastavení zvuku.</string>
     <string name="perm_extra_access_notification_policy_title">Přístup k režimu Nerušit</string>
-    <string name="perm_extra_access_notification_policy_description">Umožňuje žádat o přístup k pravidlům režimu Nerušit.</string>
+    <string name="perm_extra_access_notification_policy_description">Umožňuje požádat o přístup k pravidlům režimu Nerušit. Samotný přístup zapínáš v nastavení Androidu, jeho stav tady nezjišťujeme.</string>
     <string name="perm_extra_change_network_state_title">Změna nastavení připojení</string>
     <string name="perm_extra_change_network_state_description">Umožňuje měnit stav síťového připojení v mezích Androidu.</string>
     <string name="perm_extra_change_wifi_state_title">Změna nastavení Wi‑Fi</string>

@@ -46,33 +46,35 @@ internal class ObservationStore private constructor(context: Context) :
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
 
-    fun begin(sensor: ObservedSensor, startedAt: Long, packageName: String?, note: ObservationNote): Long {
+    /** Null when the record could not be stored. */
+    fun begin(sensor: ObservedSensor, startedAt: Long, packageName: String?, note: ObservationNote): Long? {
         deleteExpired(startedAt)
-        val id = writableDatabase.insertOrThrow("observation", null, ContentValues().apply {
+        val values = ContentValues().apply {
             put("sensor", sensor.name)
             put("started", startedAt)
             put("package", packageName)
             put("note", note.name)
             put("open", 1)
-        })
+        }
+        val id = ignoringDatabaseErrors { writableDatabase.insertOrThrow("observation", null, values) }
         revisions.update { it + 1 }
         return id
     }
 
     fun end(id: Long, endedAt: Long) {
-        writableDatabase.update(
-            "observation", ContentValues().apply { put("ended", endedAt); put("open", 0) }, "id = ?", arrayOf(id.toString())
-        )
+        val values = ContentValues().apply { put("ended", endedAt); put("open", 0) }
+        ignoringDatabaseErrors { writableDatabase.update("observation", values, "id = ?", arrayOf(id.toString())) }
         revisions.update { it + 1 }
     }
 
     /** After an interruption the end of an open observation is unknown and stays that way. */
     fun closeInterrupted() {
-        writableDatabase.update("observation", ContentValues().apply { put("open", 0) }, "open = 1", null)
+        val values = ContentValues().apply { put("open", 0) }
+        ignoringDatabaseErrors { writableDatabase.update("observation", values, "open = 1", null) }
         revisions.update { it + 1 }
     }
 
-    fun deleteExpired(now: Long) {
+    fun deleteExpired(now: Long) = ignoringDatabaseErrors {
         writableDatabase.delete("observation", "started < ?", arrayOf((now - OBSERVATION_RETENTION.toMillis()).toString()))
     }
 

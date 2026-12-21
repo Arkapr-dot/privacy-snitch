@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 internal fun ReportedPermission.detailGroup(): PermissionCategory = when (val category = explanation?.category) {
     PermissionCategory.MICROPHONE -> PermissionCategory.CAMERA
     PermissionCategory.BLUETOOTH -> PermissionCategory.NETWORK
-    null -> PermissionCategory.OTHER
+    null -> if (isHealthPermission(name)) PermissionCategory.HEALTH else PermissionCategory.OTHER
     else -> category
 }
 
@@ -85,7 +85,15 @@ private fun PermissionRow(permission: ReportedPermission, review: AppReview, evi
         if (expanded) {
             Column(Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(permission.name, style = MaterialTheme.typography.bodySmall)
-                Text(stringResource(if (permission.implicit) R.string.permission_implicit else R.string.permission_requested))
+                Text(
+                    stringResource(
+                        when (permission.implicit) {
+                            true -> R.string.permission_implicit
+                            false -> R.string.permission_requested
+                            null -> R.string.permission_requested_or_added
+                        }
+                    )
+                )
                 permission.definedBy?.let {
                     Text(stringResource(R.string.permission_defined_by, it), style = MaterialTheme.typography.bodySmall)
                 }
@@ -93,8 +101,13 @@ private fun PermissionRow(permission: ReportedPermission, review: AppReview, evi
                     explanation?.let { stringResource(it.description) } ?: permission.systemDescription
                         ?: stringResource(R.string.permission_description_unavailable)
                 )
-                if (permission.specialAccess) {
-                    Text(stringResource(R.string.permission_special_access_unknown))
+                when {
+                    permission.granted == null && permission.specialAccess ->
+                        Text(stringResource(R.string.permission_special_access_unknown))
+                    permission.granted == null && isHealthPermission(permission.name) ->
+                        Text(stringResource(R.string.permission_health_unknown))
+                    permission.granted == false && permission.definedBy == null ->
+                        Text(stringResource(R.string.permission_undefined))
                 }
                 val source = when {
                     explanation != null -> R.string.permission_catalog_source
@@ -102,7 +115,7 @@ private fun PermissionRow(permission: ReportedPermission, review: AppReview, evi
                     else -> null
                 }
                 source?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
-                if (permission.granted == true && explanation != null) {
+                if (permission.granted == true && explanation != null && shapesSensitiveAccess(permission.name)) {
                     val scope = review.access?.firstOrNull { it.category == explanation.category }?.grantedLabel
                     if (scope != null) {
                         if (explanation.category == PermissionCategory.LOCATION) {

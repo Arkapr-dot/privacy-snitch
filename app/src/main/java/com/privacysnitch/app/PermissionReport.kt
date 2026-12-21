@@ -45,8 +45,10 @@ internal fun PermissionReport(
     val report = result?.getOrNull()
     var showOther by rememberSaveable { mutableStateOf(false) }
     var openLayer by rememberSaveable { mutableStateOf<EvidenceLayer?>(EvidenceLayer.ALLOWED) }
-    val measured = rememberDataUsage(report?.uid)
+    val measured = rememberDataUsage(report?.uid, report?.sharedUid == true)
     val observed = rememberAppObservations(report?.app?.packageName)
+    var showSharing by rememberSaveable { mutableStateOf(false) }
+    val sdks = rememberEmbeddedSdks(report?.app, showSharing)
     val usage = if (report != null && report.uid == null) DataUsageState.Failed else measured
     val groups = remember(report, showOther) {
         report?.permissions.orEmpty()
@@ -97,9 +99,13 @@ internal fun PermissionReport(
                                 }
                                 EvidenceLayer.SENT -> item {
                                     DataUsageContent(usage)
-                                    AppDomains(report.app.packageName, publisherFindings)
+                                    AppDomains(report.app.packageName, report.uid, publisherFindings)
                                 }
                             }
+                        }
+                        item(key = "sharing") {
+                            ServerSharingHeader(sdks, showSharing, onClick = { showSharing = !showSharing })
+                            if (showSharing) ServerSharingContent(report, sdks)
                         }
                         item(key = "app_settings") {
                             Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
@@ -134,6 +140,7 @@ private fun LazyListScope.allowedLayer(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+    items(report.review.enabledServices(), key = { "service:${it.category.name}" }) { EnabledServiceRow(it) }
     if (groups.isEmpty()) {
         item { Text(stringResource(R.string.phone_access_none), Modifier.padding(20.dp)) }
     }
@@ -167,10 +174,14 @@ private fun AppHeader(report: AppPermissionReport) {
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val icon = remember(report.icon) { report.icon.asImageBitmap() }
-        Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(56.dp))
+        val icon = remember(report.icon) { report.icon?.asImageBitmap() }
+        if (icon != null) Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(56.dp))
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(report.app.label, style = MaterialTheme.typography.headlineSmall)
+            Text(
+                report.app.label,
+                modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.headlineSmall
+            )
             Text(
                 report.app.packageName,
                 style = MaterialTheme.typography.bodySmall,

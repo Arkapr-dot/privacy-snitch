@@ -6,7 +6,7 @@ import java.nio.ByteBuffer
 
 private const val IPV4_HEADER = 20
 private const val UDP_HEADER = 8
-private const val DNS_HEADER = 12
+internal const val DNS_HEADER = 12
 private const val PROTOCOL_UDP = 17
 private const val DNS_PORT = 53
 

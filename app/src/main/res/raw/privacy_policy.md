@@ -8,7 +8,8 @@ Privacy Snitch zpracovává údaje v tvém telefonu a vývojáři je neposílá.
 
 ## Co aplikace čte
 
-- Seznam aplikací, které jí Android zpřístupní: název, ikonu, název balíčku, čas poslední aktualizace a stav oprávnění. Slouží k přehledu oprávnění.
+- Seznam aplikací, které jí Android zpřístupní: název, ikonu, název balíčku, čas poslední aktualizace, stav oprávnění a to, zda má zapnutou službu usnadnění nebo přístup k oznámením. Slouží k přehledu oprávnění.
+- Soubory nainstalované aplikace, když otevřeš její detail. Hledá v nich názvy známých reklamních a analytických knihoven a jejich výchozí nastavení.
 - Informace o telefonu: výrobce, model, verzi Androidu, úroveň API a datum bezpečnostní záplaty. Slouží k zobrazení na obrazovce Telefon a systém.
 - Objem dat přenesených aplikacemi za posledních 7 dní. Čte ho, jen když jí v nastavení Androidu povolíš přístup k údajům o používání.
 
@@ -30,9 +31,9 @@ Tato funkce je volitelná, na začátku je vypnutá a vyžaduje Android 10 nebo 
 
 - název serveru, například example.com,
 - aplikaci, které Android dotaz přiřadí,
-- den, počet dotazů a čas posledního z nich.
+- den a počet dotazů.
 
-Z názvů serverů se dá poznat, jaké aplikace a weby používáš. Privacy Snitch předá každý dotaz systému Android, který ho vyřídí podle nastavení tvé sítě a soukromého DNS. Dostane ho poskytovatel DNS, kterého telefon používá, například tvůj operátor. Zda je šifrovaný, záleží na nastavení telefonu. Vývojář ho nedostane.
+Z názvů serverů se dá poznat, jaké aplikace a weby používáš. Privacy Snitch předá každý dotaz systému Android, který ho vyřídí podle nastavení tvé sítě a soukromého DNS. Dostane ho poskytovatel DNS, kterého telefon používá, například tvůj operátor. Zda je šifrovaný, záleží na nastavení telefonu. Vývojář ho nedostane. Aplikace také zjistí, zda je v telefonu nastavený poskytovatel soukromého DNS, aby tě upozornila na chybějící záznamy. Tuto informaci neukládá.
 
 Ostatní provoz touto VPN neprochází, proto neskrývá tvou polohu ani připojení. Sledování vypneš v aplikaci nebo v oznámení. Po restartu telefonu zůstane vypnuté.
 

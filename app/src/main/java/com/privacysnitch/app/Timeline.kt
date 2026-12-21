@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -143,7 +142,10 @@ internal fun TimelineContent(
 ) {
     var onlyWorthALook by rememberSaveable { mutableStateOf(false) }
     var confirmClear by rememberSaveable { mutableStateOf(false) }
-    if (confirmClear) ClearDialog(onDismiss = { confirmClear = false }, onClear = { confirmClear = false; onClear() })
+    if (confirmClear) ClearDialog(
+        R.string.timeline_clear, R.string.timeline_clear_text,
+        onClear = { confirmClear = false; onClear() }, onDismiss = { confirmClear = false }
+    )
 
     val days = remember(state, onlyWorthALook) {
         state?.entries.orEmpty().filter { !onlyWorthALook || it.worthALook }
@@ -306,17 +308,6 @@ private fun observationTime(observation: Observation, monitoring: Boolean): Stri
         monitoring && observation.open -> stringResource(R.string.timeline_ongoing, start)
         else -> stringResource(R.string.timeline_end_unknown, start)
     }
-}
-
-@Composable
-private fun ClearDialog(onDismiss: () -> Unit, onClear: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.timeline_clear)) },
-        text = { Text(stringResource(R.string.timeline_clear_text)) },
-        confirmButton = { TextButton(onClick = onClear) { Text(stringResource(R.string.timeline_clear_confirm)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.timeline_cancel)) } }
-    )
 }
 
 @Composable

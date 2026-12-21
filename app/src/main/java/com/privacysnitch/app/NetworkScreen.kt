@@ -1,7 +1,11 @@
 package com.privacysnitch.app
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.ConnectivityManager
 import android.net.VpnService
 import android.os.Build
 import android.os.Process
@@ -42,6 +46,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -64,20 +69,29 @@ internal data class DomainOwner(
 internal data class NetworkState(
     val runningSince: Long?,
     val supported: Boolean,
+    val privateDns: Boolean,
     val owners: List<DomainOwner>
 )
 
-/** Groups questions by owner, the most recently active first. */
+/** Groups questions by owner, the most active first. */
 internal fun domainOwners(lookups: List<DomainLookups>, label: (String?) -> String): List<DomainOwner> =
     lookups.groupBy { it.owner }.map { (key, domains) ->
         DomainOwner(key, label(key), key?.takeUnless { it.startsWith("uid:") }, domains)
-    }.sortedByDescending { owner -> owner.domains.maxOf { it.lastAt } }
+    }.sortedByDescending { owner -> owner.domains.sumOf { it.count } }
 
 private fun Context.readNetwork(store: DomainStore) = NetworkState(
     runningSince = store.runningSince,
     supported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q,
+    privateDns = usesPrivateDnsProvider(),
     owners = domainOwners(store.recent(System.currentTimeMillis())) { ownerLabel(it) }
 )
+
+/** With a chosen provider, questions may go straight to it and never reach the tunnel. */
+private fun Context.usesPrivateDnsProvider(): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+    val manager = getSystemService(ConnectivityManager::class.java)
+    return manager.getLinkProperties(manager.activeNetwork)?.privateDnsServerName != null
+}
 
 private fun Context.ownerLabel(key: String?): String {
     if (key == null) return getString(R.string.owner_unknown)
@@ -87,8 +101,11 @@ private fun Context.ownerLabel(key: String?): String {
         Process.SYSTEM_UID -> getString(R.string.owner_system)
         else -> {
             val packages = packageManager.getPackagesForUid(uid).orEmpty()
-            if (packages.isEmpty()) getString(R.string.owner_other, uid)
-            else getString(R.string.owner_shared, packageManager.appLabel(packages.min()), packages.size)
+            when {
+                packages.isNotEmpty() -> getString(R.string.owner_shared, packageManager.appLabel(packages.min()))
+                appId(uid) >= Process.FIRST_APPLICATION_UID -> getString(R.string.owner_hidden)
+                else -> getString(R.string.owner_other, uid)
+            }
         }
     }
 }
@@ -106,8 +123,14 @@ internal fun NetworkScreen(modifier: Modifier, onBack: () -> Unit, onApp: (Strin
         }
     }
     var consent by rememberSaveable { mutableStateOf(false) }
+    // Monitoring works without the permission; only its notification stays hidden.
+    val askForNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    val turnOn = {
+        if (Build.VERSION.SDK_INT >= 29) DomainMonitorService.start(context)
+        if (Build.VERSION.SDK_INT >= 33) askForNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
     val androidConsent = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK && Build.VERSION.SDK_INT >= 29) DomainMonitorService.start(context)
+        if (result.resultCode == Activity.RESULT_OK) turnOn()
     }
     if (consent) ConsentDialog(
         R.string.domains_switch,
@@ -115,8 +138,7 @@ internal fun NetworkScreen(modifier: Modifier, onBack: () -> Unit, onApp: (Strin
         onAgree = {
             consent = false
             val request = VpnService.prepare(context)
-            if (request != null) androidConsent.launch(request)
-            else if (Build.VERSION.SDK_INT >= 29) DomainMonitorService.start(context)
+            if (request != null) androidConsent.launch(request) else turnOn()
         },
         onDismiss = { consent = false }
     )
@@ -139,6 +161,11 @@ internal fun NetworkContent(
     onClear: () -> Unit
 ) {
     var opened by rememberSaveable { mutableStateOf<String?>(null) }
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
+    if (confirmClear) ClearDialog(
+        R.string.domains_clear, R.string.domains_clear_text,
+        onClear = { confirmClear = false; onClear() }, onDismiss = { confirmClear = false }
+    )
     Surface(modifier.fillMaxSize(), color = Color.White) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -169,7 +196,7 @@ internal fun NetworkContent(
                     OwnerRow(owner, opened == id, { opened = if (opened == id) null else id }, onApp)
                 }
                 if (state.owners.any { it.domains.isNotEmpty() }) item(key = "clear") {
-                    TextButton(onClick = onClear, contentPadding = PaddingValues(0.dp)) {
+                    TextButton(onClick = { confirmClear = true }, contentPadding = PaddingValues(0.dp)) {
                         Text(stringResource(R.string.domains_clear))
                     }
                 }
@@ -210,6 +237,7 @@ private fun DomainSwitch(state: NetworkState, onEnabled: (Boolean) -> Unit) {
             Switch(checked = on, onCheckedChange = null, enabled = state.supported)
         }
         NetworkNote(R.string.domains_explanation)
+        if (state.privateDns) NetworkNote(R.string.domains_private_dns)
     }
 }
 
@@ -262,18 +290,42 @@ private fun DomainList(domains: List<DomainLookups>) {
 
 /** Domains of one app inside its Sent layer. */
 @Composable
-internal fun AppDomains(packageName: String, findings: List<PublisherFinding>) {
+internal fun AppDomains(packageName: String, uid: Int?, findings: List<PublisherFinding>) {
     val context = LocalContext.current
     val store = remember { DomainStore.get(context) }
     val revision by store.revision.collectAsState()
-    val lookups by produceState<List<DomainLookups>?>(null, packageName, revision) {
-        value = withContext(Dispatchers.IO) { store.recent(System.currentTimeMillis()).filter { it.owner == packageName } }
+    val state by produceState<AppDomainsState?>(null, packageName, uid, findings, revision) {
+        value = withContext(Dispatchers.IO) {
+            val owner = uid?.let(context.packageManager::ownerKey) ?: packageName
+            val lookups = store.recent(System.currentTimeMillis()).filter { it.owner == owner }
+            val shared = owner != packageName
+            AppDomainsState(
+                lookups, monitoring = store.runningSince != null, shared,
+                // Questions of a shared account may come from another app.
+                comparison = if (shared) null else compareAds(lookups, findings, context.opensAnyWeb(packageName))
+            )
+        }
     }
-    lookups?.let { AppDomainsContent(it, store.runningSince != null, findings) }
+    state?.let { AppDomainsContent(it) }
+}
+
+internal data class AppDomainsState(
+    val lookups: List<DomainLookups>,
+    val monitoring: Boolean,
+    val shared: Boolean,
+    val comparison: AdComparison?
+)
+
+/** True for browsers and other apps that offer to open a link to any site. */
+private fun Context.opensAnyWeb(packageName: String): Boolean {
+    val link = Intent(Intent.ACTION_VIEW, "https://example.com".toUri())
+        .addCategory(Intent.CATEGORY_BROWSABLE)
+        .setPackage(packageName)
+    return packageManager.queryIntentActivities(link, PackageManager.MATCH_ALL).isNotEmpty()
 }
 
 @Composable
-internal fun AppDomainsContent(lookups: List<DomainLookups>, monitoring: Boolean, findings: List<PublisherFinding>) {
+internal fun AppDomainsContent(state: AppDomainsState) {
     Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             stringResource(R.string.domains_title),
@@ -281,11 +333,12 @@ internal fun AppDomainsContent(lookups: List<DomainLookups>, monitoring: Boolean
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.primary
         )
-        if (lookups.isEmpty()) {
-            NetworkNote(if (monitoring) R.string.domains_none_running else R.string.domains_none)
+        if (state.lookups.isEmpty()) {
+            NetworkNote(if (state.monitoring) R.string.domains_none_running else R.string.domains_none)
         } else {
-            DomainList(lookups)
-            compareAds(lookups, findings)?.let {
+            DomainList(state.lookups)
+            if (state.shared) NetworkNote(R.string.domains_shared)
+            state.comparison?.let {
                 Text(stringResource(R.string.compare_title), style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(it.text), style = MaterialTheme.typography.bodyMedium)
             }
