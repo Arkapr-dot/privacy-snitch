@@ -1,6 +1,6 @@
 # Historie změn
 
-## v0.4.0 – Osobní údaje a přenesená data
+## v0.3.1 – Osobní údaje a přenesená data
 
 - Mezi citlivá oprávnění nově patří SMS, historie hovorů, telefon, kalendář a tělesné senzory. Aplikace s těmito přístupy se dříve zobrazovaly jako bez uděleného citlivého oprávnění.
 - Zvláštní přístupy s vlastním přepínačem v nastavení, například zobrazení přes ostatní aplikace, už se neoznačují jako neudělené. Jejich stav je uveden jako nedostupný.

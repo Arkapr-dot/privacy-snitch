@@ -4,7 +4,7 @@ Privacy Snitch je nástroj pro Android, který pomáhá porozumět soukromí v t
 
 Poslední označené vydání v Gitu je [v0.3.0 – Telefon a systém](https://github.com/Arkapr-dot/privacy-snitch/tree/v0.3.0). Historii změn najdeš v [CHANGELOG.md](CHANGELOG.md).
 
-## Co umí v0.4.0
+## Co umí v0.3.1
 
 - **Telefon a systém** lokálně zobrazuje výrobce, model, verzi Androidu, úroveň API a dostupné datum bezpečnostní záplaty. Nabízí také seznam systémových aplikací viditelných pro Privacy Snitch, jejich typ, počet udělených oprávnění a detail. Android může seznam omezit.
 - **Přehled soukromí** v Material 3 nabízí sken, čas poslední kontroly, stručný seznam aplikací a odkaz na všechny výsledky.
@@ -17,7 +17,7 @@ Poslední označené vydání v Gitu je [v0.3.0 – Telefon a systém](https://g
 
 **Deklarováno → Povoleno → Pozorováno → Odesláno** jsou čtyři samostatné otázky. Každá vyžaduje vlastní podklad.
 
-| Úroveň | Co znamená | Stav ve v0.4.0 |
+| Úroveň | Co znamená | Stav ve v0.3.1 |
 | --- | --- | --- |
 | Deklarováno | Co vydavatel veřejně uvádí o zpracování údajů a za jakých podmínek. | Lokální katalog. |
 | Povoleno | Jaká oprávnění Android aplikaci aktuálně hlásí jako udělená. | Lokální sken. |
@@ -30,7 +30,8 @@ Katalog obsahuje podklady pro **Chrome** a **Angry Birds 2**, pokud jsou tyto ap
 
 ## Plán vývoje
 
-- **v0.5–v0.9** — prověřit další možnosti pozorování síťové komunikace v mezích Androidu a rozšířit katalog vydavatelů.
+- **v0.4** — zobrazit čtyři vrstvy důkazů v detailu aplikace a rozšířit katalog vydavatelů.
+- **v0.5–v0.9** — prověřit další možnosti pozorování síťové komunikace v mezích Androidu.
 - **v1.0** — stabilizovat dostupné funkce a zdokumentovat jejich pokrytí a omezení.
 
 ## Spuštění
@@ -47,4 +48,4 @@ Příkazy z kořene projektu v PowerShellu. Instrumentované testy vyžadují za
 .\gradlew.bat :app:connectedDebugAndroidTest
 ```
 
-Gradle používá `versionName = "0.4.0"` a `versionCode = 5`.
+Gradle používá `versionName = "0.3.1"` a `versionCode = 5`.
