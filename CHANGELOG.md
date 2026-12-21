@@ -8,6 +8,7 @@
 - U známých domén je uvedeno, komu patří a zda slouží reklamě, analytice nebo hlášení chyb. Dotazy na reklamní služby se porovnají s tvrzením vydavatele, bez verdiktu.
 - Obě sledování jsou vypnutá, dokud je po vysvětlení nezapneš. Záznamy zůstávají v telefonu a jdou smazat.
 - Aplikace nově potřebuje oprávnění k internetu, aby mohla předat dotazy sledované přes místní VPN.
+- Nový přehled **Kdo odesílá nejvíc dat** řadí aplikace, systém Android a předinstalované služby podle odeslaného objemu za 24 hodin, 7 nebo 30 dní. Ukazuje jen objemy, ne obsah ani příjemce.
 - Mezi vysvětlená oprávnění patří reklamní identifikátor a zdroj instalace.
 
 ## v0.4.0 – Čtyři vrstvy důkazů

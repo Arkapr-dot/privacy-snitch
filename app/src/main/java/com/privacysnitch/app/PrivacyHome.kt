@@ -45,6 +45,7 @@ internal fun PrivacyHome(
     onAccessGroup: (HomeAccessGroup) -> Unit,
     onPermissions: () -> Unit,
     onPhoneSystem: () -> Unit,
+    onDataOverview: () -> Unit,
     onTimeline: () -> Unit,
     onNetwork: () -> Unit,
     onApp: (String) -> Unit
@@ -74,6 +75,9 @@ internal fun PrivacyHome(
                     }
                     TextButton(onClick = onPhoneSystem) {
                         Text(stringResource(R.string.phone_system_title))
+                    }
+                    TextButton(onClick = onDataOverview) {
+                        Text(stringResource(R.string.data_overview_title))
                     }
                     TextButton(onClick = onTimeline) {
                         Text(stringResource(R.string.timeline_title))
