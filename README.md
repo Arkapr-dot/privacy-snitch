@@ -33,7 +33,7 @@ Sken zahrnuje aplikace se spouštěcí aktivitou, které Android zpřístupní, 
 
 Oprávnění k internetu slouží jen k předání sledovaných DNS dotazů systému Android. Privacy Snitch nic neposílá na vlastní server.
 
-Katalog obsahuje podklady pro **Chrome**, **YouTube**, **Google**, **Mapy Google**, **Spotify**, **Netflix**, **Firefox**, **Telegram**, **WhatsApp** a **Angry Birds 2**, pokud jsou tyto aplikace dostupné k analýze. Chybějící podklad znamená neověřený stav. Zásady soukromí ani EULA se automaticky nestahují. Aplikace nečte obsah síťového provozu a nezjišťuje osobní souhlas uživatele.
+Katalog obsahuje podklady pro 106 aplikací, včetně českých bank, operátorů, obchodů a médií. Kromě čtyř kategorií uvádí, jaké údaje a identifikátory vydavatel jmenuje, k jakému účelu a komu je podle zásad předává. Každý údaj má krátkou pasáž, odkaz a datum ověření; co pasáž neříká, označujeme jako neuvedené. Příjemce uvádíme jménem jen tehdy, když ho jmenuje vydavatel. Chybějící podklad znamená neověřený stav. Zásady soukromí ani EULA se automaticky nestahují. Aplikace nečte obsah síťového provozu a nezjišťuje osobní souhlas uživatele.
 
 ## Plán vývoje
 

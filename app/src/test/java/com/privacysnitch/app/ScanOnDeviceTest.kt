@@ -151,6 +151,7 @@ class ScanScreensTest {
             @Suppress("DEPRECATION")
             shadowOf(context().packageManager).setApplicationIcon("test.reader", BitmapDrawable())
             enableAccessibility("test.reader")
+            install("cz.tmobile.oneapp", "Můj T-Mobile", 34)
         }
     }).around(compose)
 
@@ -164,5 +165,25 @@ class ScanScreensTest {
         }
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(title))
         compose.onNodeWithText(title).assertIsDisplayed()
+    }
+
+    @Test
+    fun declaredLayerShowsDataPurposeRecipientAndSource() {
+        compose.waitUntil(20_000) { compose.onAllNodesWithText("Můj T-Mobile").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Můj T-Mobile").performClick()
+        val declared = context().getString(R.string.layer_declared)
+        compose.waitUntil(20_000) { compose.onAllNodesWithText(declared).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(declared).performClick()
+        val purchases = publisherDataCatalog.getValue("cz.tmobile.oneapp")
+            .single { it.data == DeclaredData.PURCHASE_HISTORY }
+        for (text in listOf(
+            context().getString(R.string.policy_named_recipients, "Facebook"),
+            context().getString(DeclaredData.PURCHASE_HISTORY.title),
+            context().getString(R.string.data_recipients, context().getString(R.string.recipient_ad_partners)),
+            context().getString(R.string.publisher_passage, purchases.source.passage)
+        )) {
+            compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
+            compose.onNodeWithText(text).assertIsDisplayed()
+        }
     }
 }

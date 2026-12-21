@@ -40,7 +40,8 @@ internal fun PermissionReport(
     onBack: () -> Unit,
     modifier: Modifier,
     publisherFindings: List<PublisherFinding>,
-    accessEvidence: List<AccessEvidence>
+    accessEvidence: List<AccessEvidence>,
+    dataDeclarations: List<DataDeclaration>
 ) {
     val report = result?.getOrNull()
     var showOther by rememberSaveable { mutableStateOf(false) }
@@ -79,17 +80,18 @@ internal fun PermissionReport(
                             val expanded = openLayer == layer
                             item(key = "layer:${layer.name}") {
                                 EvidenceLayerHeader(
-                                    layer, layerSummary(layer, report, publisherFindings.size + accessEvidence.size, usage, observed),
+                                    layer, layerSummary(layer, report, publisherFindings.size + accessEvidence.size + dataDeclarations.size, usage, observed),
                                     expanded, onClick = { openLayer = if (expanded) null else layer }
                                 )
                             }
                             if (expanded) when (layer) {
                                 EvidenceLayer.DECLARED -> {
-                                    if (publisherFindings.isEmpty() && accessEvidence.isEmpty()) item {
+                                    if (publisherFindings.isEmpty() && accessEvidence.isEmpty() && dataDeclarations.isEmpty()) item {
                                         Text(stringResource(R.string.scan_no_publisher), Modifier.padding(20.dp))
                                     }
                                     items(publisherFindings) { PublisherFindingRow(it) }
                                     items(accessEvidence) { AccessEvidenceRow(it) }
+                                    items(dataDeclarations) { DataDeclarationRow(it) }
                                 }
                                 EvidenceLayer.ALLOWED -> allowedLayer(
                                     report, groups, accessEvidence, showOther, onShowOther = { showOther = !showOther }
