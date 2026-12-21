@@ -156,24 +156,36 @@ class NetworkTest {
         assertTrue("The VPN did not survive the change", vpnActive())
     }
 
+    /** With a chosen Private DNS provider the monitor would cut the connection, so it must stay off. */
     @Test
-    fun strictPrivateDnsKeepsWorking() {
+    fun monitorCannotStartWithPrivateDnsProvider() {
         assumeTrue(supported)
+        usePrivateDnsProvider()
+        assumeTrue("Private DNS does not work here even without the monitor", online())
+        snitch.openNetwork()
+        snitch.waitFor(By.text(snitch.text("domains_private_dns")))
+        assertFalse(snitch.waitFor(By.checkable(true).hasDescendant(By.text(snitch.text("domains_switch")))).isEnabled)
+        snitch.screenshot("network-strict")
+        assertTrue(online())
+    }
+
+    @Test
+    fun monitorStopsWhenPrivateDnsProviderAppears() {
+        assumeTrue(supported)
+        snitch.domainMonitoring(on = true)
+        assertTrue("No internet with the monitor on", online())
+        usePrivateDnsProvider()
+        val changed = SystemClock.elapsedRealtime()
+        waitForVpn(active = false)
+        snitch.note("The monitor stopped ${SystemClock.elapsedRealtime() - changed} ms after the provider was set")
+        assertTrue("No internet after the provider was set", online())
+        snitch.note("Internet worked again ${SystemClock.elapsedRealtime() - changed} ms after the provider was set")
+        snitch.assertAlive()
+    }
+
+    private fun usePrivateDnsProvider() {
         snitch.shell("settings put global private_dns_specifier dns.google")
         snitch.shell("settings put global private_dns_mode hostname")
-        SystemClock.sleep(3000)
-        assumeTrue("Private DNS does not work here even without the monitor", online())
-        snitch.domainMonitoring(on = true)
-        assertTrue("No internet with strict Private DNS", online())
-        val domain = "strict${SystemClock.elapsedRealtime()}.example.com"
-        ask(domain)
-        SystemClock.sleep(8000)
-        snitch.openNetwork()
-        snitch.screenshot("network-strict")
-        snitch.waitFor(By.text(snitch.text("domains_private_dns")))
-        // Not a requirement, only a fact worth knowing for each Android version.
-        val listed = snitch.find(By.text(LABEL))?.run { click(); snitch.find(By.text(domain)) } != null
-        snitch.note("Strict Private DNS: the question ${if (listed) "reached" else "did not reach"} the tunnel under the probe")
     }
 
     /** Asks for a new name every time, because known answers are cached. */
