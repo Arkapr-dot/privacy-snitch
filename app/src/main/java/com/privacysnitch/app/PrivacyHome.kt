@@ -45,6 +45,7 @@ internal fun PrivacyHome(
     onAccessGroup: (HomeAccessGroup) -> Unit,
     onPermissions: () -> Unit,
     onPhoneSystem: () -> Unit,
+    onPolicy: () -> Unit,
     onApp: (String) -> Unit
 ) {
     var showHow by rememberSaveable { mutableStateOf(false) }
@@ -124,8 +125,13 @@ internal fun PrivacyHome(
                 }
             }
             item(key = "home_explanation") {
-                TextButton(onClick = { showHow = true }) {
-                    Text(stringResource(R.string.scan_how))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { showHow = true }) {
+                        Text(stringResource(R.string.scan_how))
+                    }
+                    TextButton(onClick = onPolicy) {
+                        Text(stringResource(R.string.privacy_policy_open))
+                    }
                 }
             }
         }
