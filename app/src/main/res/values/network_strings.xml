@@ -28,7 +28,8 @@
     <string name="domains_less">Zobrazit méně</string>
     <string name="domains_clear">Smazat záznamy serverů</string>
     <string name="domains_clear_text">Smažou se všechny zaznamenané dotazy na servery. Nejde to vrátit.</string>
-    <string name="domains_private_dns">V telefonu je nastavený poskytovatel soukromého DNS. Dotazy mohou jít přímo k němu a tady pak budou chybět.</string>
+    <string name="domains_private_dns">V telefonu je nastavený poskytovatel soukromého DNS. Sledování s ním nejde použít, protože by telefon ztratil připojení k internetu. Pokud ho nastavíš během sledování, sledování se vypne.</string>
+    <string name="domains_android_10">Android 10 většinou neuvede, která aplikace se ptala.</string>
     <string name="domains_none">Nezjišťováno. Sledování dotazů na servery zapneš na obrazovce Dotazy na servery.</string>
     <string name="domains_none_running">U této aplikace jsme zatím žádný dotaz nezachytili.</string>
     <string name="domains_limits">Dotaz na server nedokazuje, že se aplikace připojila ani co poslala. Obsah šifrovaného přenosu nejde přečíst. Některé dotazy nevidíme, například když aplikace používá vlastní šifrované vyhledávání nebo je adresa už uložená v telefonu. Záznamy držíme jen v telefonu. Po 7 dnech se smažou, při vypnutém sledování až při dalším otevření aplikace.</string>

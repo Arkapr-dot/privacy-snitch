@@ -10,7 +10,7 @@
     <!-- Used only by the optional domain monitoring, to pass DNS questions on. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Tells whether Private DNS is set, because monitored questions may then bypass the tunnel. -->
+    <!-- Tells whether a Private DNS provider is set, because domain monitoring cannot run with one. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Used only by the optional monitoring. -->

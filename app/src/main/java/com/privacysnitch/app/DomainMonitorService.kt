@@ -9,8 +9,12 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.net.ConnectivityManager
 import android.net.DnsResolver
+import android.net.LinkProperties
+import android.net.Network
 import android.net.VpnService
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.os.SystemClock
@@ -42,7 +46,10 @@ private const val DNS_UID = 1051 // Android's own resolver; the asking app is no
 
 /**
  * A local "VPN" that carries nothing but DNS questions. Every question goes on to Android's own
- * resolver, which keeps Private DNS working. Only the domain, its owner and a count are stored.
+ * resolver, so automatic Private DNS keeps working. Only the domain, its owner and a count are stored.
+ *
+ * With a chosen Private DNS provider, Android looks for that provider inside the tunnel and the phone
+ * loses internet access. The service therefore does not run then.
  *
  * It deliberately does not restart with the phone, so a restart always restores normal networking.
  */
@@ -56,6 +63,15 @@ class DomainMonitorService : VpnService() {
     @Volatile
     private var tunnel: Tunnel? = null
 
+    private var watching = false
+
+    /** Privacy Snitch stays outside its own tunnel, so this follows the real network, not the VPN. */
+    private val privateDnsWatch = object : ConnectivityManager.NetworkCallback() {
+        override fun onLinkPropertiesChanged(network: Network, properties: LinkProperties) {
+            if (properties.privateDnsServerName != null) shutDown()
+        }
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // A foreground service must show its notification even when it stops right away.
         ServiceCompat.startForeground(
@@ -65,10 +81,13 @@ class DomainMonitorService : VpnService() {
         if (intent?.action == ACTION_STOP) {
             shutDown()
         } else if (tunnel == null) {
-            val established = openTunnel()
+            val established = if (usesPrivateDnsProvider()) null else openTunnel()
             if (established == null) shutDown() else {
                 tunnel = established
                 store.runningSince = System.currentTimeMillis()
+                getSystemService(ConnectivityManager::class.java)
+                    .registerDefaultNetworkCallback(privateDnsWatch, Handler(Looper.getMainLooper()))
+                watching = true
                 thread(name = "dns-monitor") { run(established) }
             }
         }
@@ -206,6 +225,8 @@ class DomainMonitorService : VpnService() {
     }
 
     private fun shutDown() {
+        if (watching) getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(privateDnsWatch)
+        watching = false
         tunnel?.stop()
         tunnel = null
         store.runningSince = null
