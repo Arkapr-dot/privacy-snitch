@@ -87,11 +87,13 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, timelineReq
                     onPhoneSystem = { page = PrivacyPage.SYSTEM },
                     onDataOverview = { page = PrivacyPage.DATA },
                     onTimeline = { page = PrivacyPage.TIMELINE },
+                    onNetwork = { page = PrivacyPage.NETWORK },
                     onApp = openApp
                 )
                 PrivacyPage.SYSTEM -> PhoneSystem(modifier, onBack = goBack, onApp = openApp)
                 PrivacyPage.DATA -> DataOverviewScreen(modifier, onBack = goBack, onApp = openApp)
                 PrivacyPage.TIMELINE -> Timeline(modifier, onBack = goBack, onApp = openApp)
+                PrivacyPage.NETWORK -> NetworkScreen(modifier, onBack = goBack, onApp = openApp)
                 PrivacyPage.FILTER -> PublisherAppList(
                     overview = overview,
                     category = filter,
@@ -113,4 +115,4 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, timelineReq
     }
 }
 
-private enum class PrivacyPage { HOME, ALL, FILTER, PHONE, SYSTEM, DATA, CHART, TIMELINE }
+private enum class PrivacyPage { NETWORK, HOME, ALL, FILTER, PHONE, SYSTEM, DATA, CHART, TIMELINE }

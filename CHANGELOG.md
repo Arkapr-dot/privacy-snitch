@@ -1,12 +1,22 @@
 # Historie změn
 
+## v0.5.0 – Časová osa a dotazy na servery
+
+- Volitelné sledování kamery a mikrofonu zapisuje, kdy se používaly a která aplikace byla přitom na obrazovce. Android neprozrazuje, kdo je skutečně použil, a aplikace to u každého záznamu uvádí.
+- Časová osa záznamů za 7 dní. Upozornění přijde nejvýš jednou denně pro stejnou aplikaci a senzor, a jen když použití neodpovídá druhu aplikace. Očekávané použití jde označit.
+- Volitelné sledování dotazů na servery přes místní VPN (Android 10 a novější). VPN prochází jen vyhledávání adres serverů, ostatní provoz ne. Ukládá se název serveru, aplikace, den a počet.
+- U známých domén je uvedeno, komu patří a zda slouží reklamě, analytice nebo hlášení chyb. Dotazy na reklamní služby se porovnají s tvrzením vydavatele, bez verdiktu.
+- Obě sledování jsou vypnutá, dokud je po vysvětlení nezapneš. Záznamy zůstávají v telefonu a jdou smazat.
+- Aplikace nově potřebuje oprávnění k internetu, aby mohla předat dotazy sledované přes místní VPN.
+- Nový přehled **Kdo odesílá nejvíc dat** řadí aplikace, systém Android a předinstalované služby podle odeslaného objemu za 24 hodin, 7 nebo 30 dní. Ukazuje jen objemy, ne obsah ani příjemce.
+- Mezi vysvětlená oprávnění patří reklamní identifikátor a zdroj instalace.
+
 ## v0.4.0 – Čtyři vrstvy důkazů
 
 - Detail aplikace rozděluje informace na Deklarováno, Povoleno, Pozorováno a Odesláno. Každá vrstva uvádí, co je doložené a co Privacy Snitch nezjišťuje nebo zjistit nemůže.
 - U oprávnění je vidět čas, kdy je Android nahlásil.
 - Kategorie podkladů mají neutrální názvy. Dřívější nadpis „Sbírá historii prohlížení“ zahrnoval i volitelnou synchronizaci.
 - Katalog vydavatelů nově obsahuje YouTube, Google, Mapy Google, Spotify, Netflix, Firefox, Telegram a WhatsApp.
-- Nový přehled **Kdo odesílá nejvíc dat** řadí aplikace, systém Android a předinstalované služby podle odeslaného objemu za 24 hodin, 7 nebo 30 dní. Ukazuje jen objemy, ne obsah ani příjemce.
 - Odstraněn nepoužívaný a duplicitní kód.
 
 ## v0.3.1 – Osobní údaje a přenesená data

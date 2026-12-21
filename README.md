@@ -4,7 +4,7 @@ Privacy Snitch je nástroj pro Android, který pomáhá porozumět soukromí v t
 
 Poslední označené vydání v Gitu je [v0.3.0 – Telefon a systém](https://github.com/Arkapr-dot/privacy-snitch/tree/v0.3.0). Historii změn najdeš v [CHANGELOG.md](CHANGELOG.md).
 
-## Co umí v0.4.0
+## Co umí v0.5.0
 
 - **Telefon a systém** lokálně zobrazuje výrobce, model, verzi Androidu, úroveň API a dostupné datum bezpečnostní záplaty. Nabízí také seznam systémových aplikací viditelných pro Privacy Snitch, jejich typ, počet udělených oprávnění a detail. Android může seznam omezit.
 - **Přehled soukromí** v Material 3 nabízí sken, čas poslední kontroly, stručný seznam aplikací a odkaz na všechny výsledky.
@@ -12,26 +12,30 @@ Poslední označené vydání v Gitu je [v0.3.0 – Telefon a systém](https://g
 - **Výsledky kontroly** umožňují filtrovat aplikace s nálezem nebo hledat podle názvu ve všech výsledcích. Detail dělí informace do čtyř vrstev důkazů, používá rozbalovací skupiny a rozlišuje uživatelská, technická a systémová oprávnění podle metadat Androidu. Stav udělení, popis a technický identifikátor jsou k dispozici v detailu oprávnění. Po návratu ze systémového nastavení obnoví stav dané aplikace i ve výsledcích.
 - **Přenesená data** v detailu aplikace ukazují objem odeslaných a přijatých dat za 7 dní. Funkce je volitelná a vyžaduje přístup k údajům o používání. Před Androidem 10 zahrnuje jen Wi-Fi.
 - **Kdo odesílá nejvíc dat** řadí podle odeslaného objemu aplikace i systém Android, předinstalované služby výrobce a sdílení připojení. Vyžaduje stejný přístup k údajům o používání. Služby, jejichž název Android nezpřístupní, uvádí jen pod číslem.
+- **Časová osa** ukazuje použití kamery a mikrofonu za 7 dní a aplikaci, která byla přitom na obrazovce. Sledování je volitelné a běží na pozadí s trvalým oznámením. Neobvyklá souvislost vyvolá nejvýš jedno upozornění denně pro stejnou aplikaci a senzor.
+- **Dotazy na servery** ukazují, které servery si aplikace vyhledávají. Sledování je volitelné, vyžaduje Android 10 a používá místní VPN, kterou prochází jen DNS dotazy. Současně s jinou VPN fungovat nemůže a po restartu telefonu zůstane vypnuté.
 - **Podklady vydavatelů** pokrývají personalizaci reklam, sdílení s reklamními partnery, historii prohlížení a aktivitu v aplikaci. Detail uvádí dostupné podmínky, pasáž, odkaz a datum ověření.
 
 ## Jak číst výsledky
 
 **Deklarováno, Povoleno, Pozorováno a Odesláno** jsou čtyři samostatné otázky. Každá vyžaduje vlastní podklad.
 
-| Úroveň | Co znamená | Stav ve v0.4.0 |
+| Úroveň | Co znamená | Stav ve v0.5.0 |
 | --- | --- | --- |
 | Deklarováno | Co vydavatel veřejně uvádí o zpracování údajů a za jakých podmínek. | Lokální katalog. |
 | Povoleno | Jaká oprávnění Android aplikaci aktuálně hlásí jako udělená. | Lokální sken. |
-| Pozorováno | K jakým přístupům na zařízení skutečně došlo. | Odkaz na záznam Androidu. Ostatním aplikacím ho systém nezpřístupňuje. |
-| Odesláno | Jaké údaje zařízení skutečně odeslalo a kam. | Jen objem dat. Obsah ani příjemce aplikace nezjišťuje. |
+| Pozorováno | K jakým přístupům na zařízení skutečně došlo. | Volitelně použití kamery a mikrofonu s aplikací na obrazovce, což není důkaz, kdo je použil. Jinak odkaz na záznam Androidu. |
+| Odesláno | Jaké údaje zařízení skutečně odeslalo a kam. | Objem dat a volitelně názvy serverů, na které se aplikace ptá. Obsah nezjišťuje a dotaz nedokazuje odeslání údajů. |
 
-Sken zahrnuje aplikace se spouštěcí aktivitou, které Android zpřístupní, s výjimkou samotného Privacy Snitch. Výsledky skenu zůstávají v paměti aplikace a nezálohují se.
+Sken zahrnuje aplikace se spouštěcí aktivitou, které Android zpřístupní, s výjimkou samotného Privacy Snitch. Výsledky skenu zůstávají v paměti aplikace a nezálohují se. Záznamy sledování jsou v databázi v telefonu, také se nezálohují a po 7 dnech se mažou, při vypnutém sledování až při dalším otevření aplikace.
 
-Katalog obsahuje podklady pro **Chrome**, **YouTube**, **Google**, **Mapy Google**, **Spotify**, **Netflix**, **Firefox**, **Telegram**, **WhatsApp** a **Angry Birds 2**, pokud jsou tyto aplikace dostupné k analýze. Chybějící podklad znamená neověřený stav. Zásady soukromí ani EULA se automaticky nestahují. Aplikace neměří skutečné přístupy, nečte obsah síťového provozu a nezjišťuje osobní souhlas uživatele.
+Oprávnění k internetu slouží jen k předání sledovaných DNS dotazů systému Android. Privacy Snitch nic neposílá na vlastní server.
+
+Katalog obsahuje podklady pro **Chrome**, **YouTube**, **Google**, **Mapy Google**, **Spotify**, **Netflix**, **Firefox**, **Telegram**, **WhatsApp** a **Angry Birds 2**, pokud jsou tyto aplikace dostupné k analýze. Chybějící podklad znamená neověřený stav. Zásady soukromí ani EULA se automaticky nestahují. Aplikace nečte obsah síťového provozu a nezjišťuje osobní souhlas uživatele.
 
 ## Plán vývoje
 
-- **v0.5–v0.9** — prověřit další možnosti pozorování síťové komunikace v mezích Androidu.
+- **Před v1.0** — ověřit sledování na skutečných telefonech, hlavně přiřazení DNS dotazů k aplikacím.
 - **v1.0** — stabilizovat dostupné funkce a zdokumentovat jejich pokrytí a omezení.
 
 ## Spuštění
@@ -48,4 +52,4 @@ Příkazy z kořene projektu v PowerShellu. Instrumentované testy vyžadují za
 .\gradlew.bat :app:connectedDebugAndroidTest
 ```
 
-Gradle používá `versionName = "0.4.0"` a `versionCode = 6`.
+Gradle používá `versionName = "0.5.0"` a `versionCode = 7`.

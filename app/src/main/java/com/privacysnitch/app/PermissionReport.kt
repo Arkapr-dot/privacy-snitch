@@ -95,7 +95,10 @@ internal fun PermissionReport(
                                 EvidenceLayer.OBSERVED -> item {
                                     ObservedAccess(Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
                                 }
-                                EvidenceLayer.SENT -> item { DataUsageContent(usage) }
+                                EvidenceLayer.SENT -> item {
+                                    DataUsageContent(usage)
+                                    AppDomains(report.app.packageName, publisherFindings)
+                                }
                             }
                         }
                         item(key = "app_settings") {
