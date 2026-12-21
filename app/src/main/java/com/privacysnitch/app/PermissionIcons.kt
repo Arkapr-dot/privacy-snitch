@@ -15,6 +15,11 @@ internal fun AccessIcon(category: PermissionCategory, description: String?, modi
         PermissionCategory.BLUETOOTH -> R.drawable.access_bluetooth
         PermissionCategory.CONTACTS -> R.drawable.access_contacts
         PermissionCategory.MEDIA -> R.drawable.access_media
+        PermissionCategory.SMS -> R.drawable.access_sms
+        PermissionCategory.PHONE -> R.drawable.access_phone
+        PermissionCategory.CALL_LOG -> R.drawable.access_call_log
+        PermissionCategory.CALENDAR -> R.drawable.access_calendar
+        PermissionCategory.BODY -> R.drawable.access_body
         else -> R.drawable.access_other
     }
     Icon(

@@ -1,5 +1,12 @@
 # Historie změn
 
+## v0.4.0 – Osobní údaje a přenesená data
+
+- Mezi citlivá oprávnění nově patří SMS, historie hovorů, telefon, kalendář a tělesné senzory. Aplikace s těmito přístupy se dříve zobrazovaly jako bez uděleného citlivého oprávnění.
+- Zvláštní přístupy s vlastním přepínačem v nastavení, například zobrazení přes ostatní aplikace, už se neoznačují jako neudělené. Jejich stav je uveden jako nedostupný.
+- Detail aplikace umí po povolení přístupu k údajům o používání ukázat objem odeslaných a přijatých dat za 7 dní, včetně podílu na pozadí.
+- Telefon a systém odkazuje na nastavení soukromí Androidu se záznamem skutečných přístupů (Android 12 a novější).
+
 ## [v0.3.0](https://github.com/Arkapr-dot/privacy-snitch/tree/v0.3.0) – Telefon a systém
 
 - Přehled zařízení a dostupných systémových aplikací s odkazy do detailu oprávnění.

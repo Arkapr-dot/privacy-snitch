@@ -132,6 +132,7 @@ internal fun PermissionReport(
                                     }
                                 }
                             }
+                            report.uid?.let { uid -> item(key = "data_usage") { DataUsageSection(uid) } }
                             item(key = "app_settings") { OpenAppSettings(report.app.packageName) }
                         }
                     }

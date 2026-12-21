@@ -93,6 +93,9 @@ private fun PermissionRow(permission: ReportedPermission, review: AppReview, evi
                     explanation?.let { stringResource(it.description) } ?: permission.systemDescription
                         ?: stringResource(R.string.permission_description_unavailable)
                 )
+                if (permission.specialAccess) {
+                    Text(stringResource(R.string.permission_special_access_unknown))
+                }
                 val source = when {
                     explanation != null -> R.string.permission_catalog_source
                     permission.systemDescription != null -> R.string.permission_system_description_source

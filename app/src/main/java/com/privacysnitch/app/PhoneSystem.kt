@@ -3,6 +3,7 @@ package com.privacysnitch.app
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -99,6 +100,7 @@ internal fun PhoneSystem(modifier: Modifier, onBack: () -> Unit, onApp: (String)
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
                 ) {
                     item(key = "device") { DeviceInformation() }
+                    if (Build.VERSION.SDK_INT >= 31) item(key = "observed") { ObservedAccess() }
                     item(key = "system_apps") {
                         Column(
                             Modifier.padding(top = 20.dp, bottom = 8.dp),
@@ -149,6 +151,15 @@ private fun DeviceInformation() {
         DeviceFact(R.string.phone_system_os_version, Build.VERSION.RELEASE)
         DeviceFact(R.string.phone_system_api_level, Build.VERSION.SDK_INT.toString())
         DeviceFact(R.string.phone_system_patch, Build.VERSION.SECURITY_PATCH)
+    }
+}
+
+@Composable
+private fun ObservedAccess() {
+    Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        SystemHeading(R.string.observed_title)
+        SystemNote(R.string.observed_text)
+        SettingsLink(R.string.observed_open, Settings.ACTION_PRIVACY_SETTINGS)
     }
 }
 

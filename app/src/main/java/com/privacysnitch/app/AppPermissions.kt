@@ -18,14 +18,16 @@ internal data class ReportedPermission(
     val granted: Boolean?,
     val implicit: Boolean,
     val grantMethod: PermissionGrantMethod,
-    val definedBy: String?
+    val definedBy: String?,
+    val specialAccess: Boolean = false
 )
 
 internal data class AppPermissionReport(
     val app: AnalyzableApp,
     val icon: Bitmap,
     val permissions: List<ReportedPermission>,
-    val review: AppReview
+    val review: AppReview,
+    val uid: Int? = null
 )
 
 @Suppress("DEPRECATION") // The int flag overload also supports Android 8–12.
@@ -47,20 +49,24 @@ internal fun PackageManager.readAppPermissionReport(packageName: String): AppPer
     val permissions = grants.distinctBy { it.name }.map { (name, granted, implicit) ->
         val explanation = explainPermission(name)
         val permissionInfo = findPermissionInfo(name)
+        val specialAccess = permissionInfo.isSpecialAccess()
         ReportedPermission(
             name = name,
             explanation = explanation,
             systemLabel = permissionInfo?.takeIf { explanation == null }?.loadLabel(this)?.toString()?.takeIf { it.isNotBlank() && it != name },
             systemDescription = permissionInfo?.takeIf { explanation == null }?.loadDescription(this)?.toString()?.takeIf { it.isNotBlank() },
-            granted = granted,
+            granted = reportedGrant(granted, specialAccess),
             implicit = implicit,
             grantMethod = permissionInfo.grantMethod(),
-            definedBy = permissionInfo?.packageName
+            definedBy = permissionInfo?.packageName,
+            specialAccess = specialAccess
         )
     }.sortedBy { it.name }
     val app = AnalyzableApp(packageName, label, info.lastUpdateTime)
     return AppPermissionReport(
-        app, icon, permissions, buildAppReview(app, grants, Build.VERSION.SDK_INT, info.applicationInfo?.targetSdkVersion)
+        app, icon, permissions,
+        buildAppReview(app, grants, Build.VERSION.SDK_INT, info.applicationInfo?.targetSdkVersion),
+        info.applicationInfo?.uid
     )
 }
 
@@ -85,6 +91,18 @@ private fun PackageManager.findPermissionInfo(name: String) =
     } catch (_: SecurityException) {
         null
     }
+
+// Settings switches such as "display over other apps" live in app ops. The package grant flag
+// can stay off while the switch is on, so a missing grant is not evidence of denied access.
+internal fun reportedGrant(granted: Boolean?, specialAccess: Boolean): Boolean? =
+    if (specialAccess && granted == false) null else granted
+
+@Suppress("DEPRECATION") // Android 8.0 and 8.1 expose the combined value.
+private fun PermissionInfo?.isSpecialAccess(): Boolean {
+    if (this == null) return false
+    val flags = if (Build.VERSION.SDK_INT >= 28) protectionFlags else protectionLevel
+    return flags and PermissionInfo.PROTECTION_FLAG_APPOP != 0
+}
 
 internal enum class PermissionGrantMethod(val title: Int) {
     USER(R.string.grant_user),

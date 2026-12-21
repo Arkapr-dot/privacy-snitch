@@ -107,4 +107,40 @@ class PermissionReviewTest {
         assertEquals(1, catalog.coverage(PublisherCategory.BROWSING).evaluatedCount)
         assertTrue(catalog.coverage(PublisherCategory.BROWSING).matches.isEmpty())
     }
+
+    @Test
+    fun personalDataPermissionsCountAsSensitive() {
+        val expected = mapOf(
+            permission.READ_SMS to R.string.review_sms,
+            permission.READ_CALL_LOG to R.string.review_call_log,
+            permission.READ_PHONE_STATE to R.string.review_phone,
+            permission.READ_CALENDAR to R.string.review_calendar,
+            permission.BODY_SENSORS to R.string.review_body
+        )
+        for ((name, label) in expected) {
+            assertEquals(label, summarizeSensitiveAccess(listOf(grant(name, true)), 34, 34).single().grantedLabel)
+            assertEquals(null, summarizeSensitiveAccess(listOf(grant(name, false)), 34, 34).single().grantedLabel)
+        }
+        val heartRate = listOf(grant(PermissionNames.HEALTH_HEART_RATE, true))
+        assertTrue(summarizeSensitiveAccess(heartRate, 35, 35).isEmpty())
+        assertEquals(R.string.review_body, summarizeSensitiveAccess(heartRate, 36, 36).single().grantedLabel)
+    }
+
+    @Test
+    fun specialAccessWithoutAPackageGrantStaysUnknown() {
+        assertEquals(null, reportedGrant(granted = false, specialAccess = true))
+        assertEquals(true, reportedGrant(granted = true, specialAccess = true))
+        assertEquals(false, reportedGrant(granted = false, specialAccess = false))
+    }
+
+    @Test
+    fun dataUsageAddsUpOnlyTheChosenAppAndSeparatesBackground() {
+        val samples = listOf(
+            DataUsageSample(uid = 10, sent = 5, received = 50, foreground = true),
+            DataUsageSample(uid = 10, sent = 7, received = 70, foreground = false),
+            DataUsageSample(uid = 11, sent = 900, received = 900, foreground = false)
+        )
+        assertEquals(DataUsage(sent = 12, received = 120, sentInBackground = 7), summarizeDataUsage(10, samples))
+        assertEquals(DataUsage(0, 0, 0), summarizeDataUsage(12, samples))
+    }
 }

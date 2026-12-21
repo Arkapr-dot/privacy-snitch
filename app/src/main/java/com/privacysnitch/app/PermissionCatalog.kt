@@ -8,6 +8,11 @@ internal enum class PermissionCategory(@get:StringRes val title: Int) {
     MICROPHONE(R.string.permission_group_microphone),
     LOCATION(R.string.permission_group_location),
     CONTACTS(R.string.permission_group_contacts),
+    SMS(R.string.permission_group_sms),
+    CALL_LOG(R.string.permission_group_call_log),
+    PHONE(R.string.permission_group_phone),
+    CALENDAR(R.string.permission_group_calendar),
+    BODY(R.string.permission_group_body),
     NETWORK(R.string.permission_group_network),
     NOTIFICATIONS(R.string.permission_group_notifications),
     MEDIA(R.string.permission_group_media),
@@ -241,6 +246,81 @@ private val permissionExplanations = mapOf(
     ),
     "android.permission.SYSTEM_ALERT_WINDOW" to PermissionExplanation(
         PermissionCategory.OPERATIONS, R.string.perm_extra_system_alert_window_title, R.string.perm_extra_system_alert_window_description
+    ),
+    "android.permission.READ_SMS" to PermissionExplanation(
+        PermissionCategory.SMS, R.string.perm_personal_read_sms_title, R.string.perm_personal_read_sms_description
+    ),
+    "android.permission.RECEIVE_SMS" to PermissionExplanation(
+        PermissionCategory.SMS, R.string.perm_personal_receive_sms_title, R.string.perm_personal_receive_sms_description
+    ),
+    "android.permission.RECEIVE_MMS" to PermissionExplanation(
+        PermissionCategory.SMS, R.string.perm_personal_receive_mms_title, R.string.perm_personal_receive_mms_description
+    ),
+    "android.permission.RECEIVE_WAP_PUSH" to PermissionExplanation(
+        PermissionCategory.SMS, R.string.perm_personal_receive_wap_push_title, R.string.perm_personal_receive_wap_push_description
+    ),
+    "android.permission.SEND_SMS" to PermissionExplanation(
+        PermissionCategory.SMS, R.string.perm_personal_send_sms_title, R.string.perm_personal_send_sms_description
+    ),
+    "android.permission.READ_CALL_LOG" to PermissionExplanation(
+        PermissionCategory.CALL_LOG, R.string.perm_personal_read_call_log_title, R.string.perm_personal_read_call_log_description
+    ),
+    "android.permission.WRITE_CALL_LOG" to PermissionExplanation(
+        PermissionCategory.CALL_LOG, R.string.perm_personal_write_call_log_title, R.string.perm_personal_write_call_log_description
+    ),
+    "android.permission.PROCESS_OUTGOING_CALLS" to PermissionExplanation(
+        PermissionCategory.CALL_LOG, R.string.perm_personal_process_outgoing_calls_title, R.string.perm_personal_process_outgoing_calls_description
+    ),
+    "android.permission.READ_PHONE_STATE" to PermissionExplanation(
+        PermissionCategory.PHONE, R.string.perm_personal_read_phone_state_title, R.string.perm_personal_read_phone_state_description
+    ),
+    "android.permission.READ_PHONE_NUMBERS" to PermissionExplanation(
+        PermissionCategory.PHONE, R.string.perm_personal_read_phone_numbers_title, R.string.perm_personal_read_phone_numbers_description
+    ),
+    "android.permission.CALL_PHONE" to PermissionExplanation(
+        PermissionCategory.PHONE, R.string.perm_personal_call_phone_title, R.string.perm_personal_call_phone_description
+    ),
+    "android.permission.ANSWER_PHONE_CALLS" to PermissionExplanation(
+        PermissionCategory.PHONE, R.string.perm_personal_answer_phone_calls_title, R.string.perm_personal_answer_phone_calls_description
+    ),
+    "android.permission.READ_CALENDAR" to PermissionExplanation(
+        PermissionCategory.CALENDAR, R.string.perm_personal_read_calendar_title, R.string.perm_personal_read_calendar_description
+    ),
+    "android.permission.WRITE_CALENDAR" to PermissionExplanation(
+        PermissionCategory.CALENDAR, R.string.perm_personal_write_calendar_title, R.string.perm_personal_write_calendar_description
+    ),
+    "android.permission.BODY_SENSORS" to PermissionExplanation(
+        PermissionCategory.BODY, R.string.perm_personal_body_sensors_title, R.string.perm_personal_body_sensors_description
+    ),
+    "android.permission.BODY_SENSORS_BACKGROUND" to PermissionExplanation(
+        PermissionCategory.BODY, R.string.perm_personal_body_sensors_background_title, R.string.perm_personal_body_sensors_background_description
+    ),
+    "android.permission.ACTIVITY_RECOGNITION" to PermissionExplanation(
+        PermissionCategory.BODY, R.string.perm_personal_activity_recognition_title, R.string.perm_personal_activity_recognition_description
+    ),
+    "android.permission.health.READ_HEART_RATE" to PermissionExplanation(
+        PermissionCategory.BODY, R.string.perm_personal_health_read_heart_rate_title, R.string.perm_personal_health_read_heart_rate_description
+    ),
+    "android.permission.health.READ_OXYGEN_SATURATION" to PermissionExplanation(
+        PermissionCategory.BODY, R.string.perm_personal_health_read_oxygen_saturation_title, R.string.perm_personal_health_read_oxygen_saturation_description
+    ),
+    "android.permission.health.READ_SKIN_TEMPERATURE" to PermissionExplanation(
+        PermissionCategory.BODY, R.string.perm_personal_health_read_skin_temperature_title, R.string.perm_personal_health_read_skin_temperature_description
+    ),
+    "android.permission.MANAGE_EXTERNAL_STORAGE" to PermissionExplanation(
+        PermissionCategory.MEDIA, R.string.perm_personal_manage_external_storage_title, R.string.perm_personal_manage_external_storage_description
+    ),
+    "android.permission.PACKAGE_USAGE_STATS" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_personal_package_usage_stats_title, R.string.perm_personal_package_usage_stats_description
+    ),
+    "android.permission.QUERY_ALL_PACKAGES" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_personal_query_all_packages_title, R.string.perm_personal_query_all_packages_description
+    ),
+    "android.permission.REQUEST_INSTALL_PACKAGES" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_personal_request_install_packages_title, R.string.perm_personal_request_install_packages_description
+    ),
+    "android.permission.WRITE_SETTINGS" to PermissionExplanation(
+        PermissionCategory.OPERATIONS, R.string.perm_personal_write_settings_title, R.string.perm_personal_write_settings_description
     ),
 )
 

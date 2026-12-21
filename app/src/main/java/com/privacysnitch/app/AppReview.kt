@@ -33,6 +33,24 @@ private enum class SensitiveGroup(
         permission.ACCESS_FINE_LOCATION, PermissionNames.ACCESS_BACKGROUND_LOCATION
     ),
     CONTACTS(PermissionCategory.CONTACTS, R.string.review_contacts, permission.READ_CONTACTS, permission.WRITE_CONTACTS),
+    SMS(
+        PermissionCategory.SMS, R.string.review_sms, permission.READ_SMS, permission.RECEIVE_SMS,
+        permission.RECEIVE_MMS, permission.RECEIVE_WAP_PUSH, permission.SEND_SMS
+    ),
+    CALL_LOG(
+        PermissionCategory.CALL_LOG, R.string.review_call_log, permission.READ_CALL_LOG,
+        permission.WRITE_CALL_LOG, permission.PROCESS_OUTGOING_CALLS
+    ),
+    PHONE(
+        PermissionCategory.PHONE, R.string.review_phone, permission.READ_PHONE_STATE,
+        permission.READ_PHONE_NUMBERS, permission.CALL_PHONE, permission.ANSWER_PHONE_CALLS
+    ),
+    CALENDAR(PermissionCategory.CALENDAR, R.string.review_calendar, permission.READ_CALENDAR, permission.WRITE_CALENDAR),
+    BODY(
+        PermissionCategory.BODY, R.string.review_body, permission.BODY_SENSORS,
+        PermissionNames.BODY_SENSORS_BACKGROUND, PermissionNames.ACTIVITY_RECOGNITION,
+        PermissionNames.HEALTH_HEART_RATE, PermissionNames.HEALTH_OXYGEN_SATURATION, PermissionNames.HEALTH_SKIN_TEMPERATURE
+    ),
     BLUETOOTH(
         PermissionCategory.BLUETOOTH, R.string.review_bluetooth,
         PermissionNames.BLUETOOTH_SCAN, PermissionNames.BLUETOOTH_CONNECT, PermissionNames.BLUETOOTH_ADVERTISE
@@ -93,7 +111,10 @@ internal fun summarizeSensitiveAccess(
         val requested = group.permissions.mapNotNull { name ->
             // Android 13+ uses media-specific permissions for apps targeting API 33+.
             val supported = when (name) {
-                PermissionNames.ACCESS_BACKGROUND_LOCATION -> sdk >= 29
+                PermissionNames.ACCESS_BACKGROUND_LOCATION, PermissionNames.ACTIVITY_RECOGNITION -> sdk >= 29
+                PermissionNames.BODY_SENSORS_BACKGROUND -> sdk >= 33
+                PermissionNames.HEALTH_HEART_RATE, PermissionNames.HEALTH_OXYGEN_SATURATION,
+                PermissionNames.HEALTH_SKIN_TEMPERATURE -> sdk >= 36
                 PermissionNames.READ_MEDIA_IMAGES, PermissionNames.READ_MEDIA_VIDEO -> sdk >= 33
                 PermissionNames.READ_MEDIA_VISUAL_USER_SELECTED -> sdk >= 34
                 permission.READ_EXTERNAL_STORAGE -> sdk < 33 || targetSdk == null || targetSdk < 33

@@ -19,5 +19,5 @@
     <string name="phone_system_loading">Načítám systémové aplikace…</string>
     <string name="phone_system_apps_empty">Android nezpřístupnil žádné systémové aplikace.</string>
     <string name="phone_system_apps_failed">Seznam systémových aplikací se nepodařilo načíst.</string>
-    <string name="phone_system_limits">Udělené oprávnění znamená možnost přístupu. Tato verze nepodporuje sledování skutečných přístupů ani síťové komunikace.</string>
+    <string name="phone_system_limits">Udělené oprávnění znamená možnost přístupu. Privacy Snitch sám nesleduje skutečné přístupy ani obsah síťové komunikace.</string>
 </resources>
