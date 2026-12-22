@@ -8,6 +8,8 @@ Privacy Snitch zpracovává údaje v tvém telefonu a vývojáři je neposílá.
 
 ## Co aplikace čte
 
+První kontrola aplikací začne, až s ní v úvodu souhlasíš. Bez souhlasu Privacy Snitch seznam aplikací nečte ani neukládá.
+
 - Seznam aplikací, které jí Android zpřístupní: název, ikonu, název balíčku, čas poslední aktualizace, typ podle Androidu, například hra, stav oprávnění a to, zda má zapnutou službu usnadnění nebo přístup k oznámením. Zjistí také, která aplikace je výchozí pro SMS a hovory a které umějí otevřít libovolný web nebo pořídit fotku. Slouží k přehledu oprávnění a k posouzení, který přístup se u daného typu dá čekat.
 - Instalační soubor jiné aplikace, když v jejím detailu otevřeš část Reklamní a analytické knihovny. Hledá v něm názvy známých knihoven a jejich výchozí nastavení. Výsledek neukládá.
 - Informace o telefonu: výrobce, model, verzi Androidu a datum bezpečnostní záplaty. Slouží k zobrazení na obrazovce Telefon a systém.
@@ -28,15 +30,15 @@ Privacy Snitch při tom nic nefotí ani nenahrává. Android mu neřekne, kdo ka
 
 ## Změny mezi kontrolami
 
-Aby aplikace poznala, co se změnilo, uloží si po každém skenu seznam nalezených aplikací, jejich názvy a citlivé přístupy, které mají povolené. Při dalším skenu ho porovná a zapíše nové a odebrané aplikace a přístupy.
+Aby aplikace poznala, co se změnilo, uloží si po každé kontrole seznam nalezených aplikací, jejich názvy a citlivé přístupy, které mají povolené. Při další kontrole ho porovná a zapíše nové a odebrané aplikace a přístupy.
 
-Denní kontrola je volitelná a na začátku je vypnutá. Když ji zapneš, sken přibližně jednou denně proběhne na pozadí. Oznámení přijde, jen když některá aplikace získala citlivý přístup. Kontrolu vypneš na stránce Co se změnilo.
+Denní kontrola je volitelná a na začátku je vypnutá. Když ji zapneš, proběhne přibližně jednou denně na pozadí. Oznámení přijde, jen když některá aplikace získala citlivý přístup. Kontrolu vypneš na stránce Co se změnilo.
 
 ## Uložení a smazání
 
-Úplné výsledky skenu a objemy dat drží aplikace jen v paměti. Po jejím ukončení zmizí.
+Úplné výsledky kontroly a objemy dat drží aplikace jen v paměti. Po jejím ukončení zmizí.
 
-Seznam z posledního skenu a zjištěné změny jsou v databázi v telefonu, ke které ostatní aplikace nemají přístup. Každý další sken seznam nahradí. Změny se po 30 dnech smažou, nejpozději při dalším otevření aplikace nebo další kontrole. Dřív je smažeš tlačítkem Smazat změny. Seznam z posledního skenu přitom zůstane, aby bylo s čím porovnat, a smažeš ho odinstalováním nebo vymazáním dat aplikace v nastavení Androidu.
+Seznam z poslední kontroly a zjištěné změny jsou v databázi v telefonu, ke které ostatní aplikace nemají přístup. Každá další kontrola seznam nahradí. Změny se po 30 dnech smažou, nejpozději při dalším otevření aplikace nebo další kontrole. Dřív je smažeš tlačítkem Smazat změny. Seznam z poslední kontroly přitom zůstane, aby bylo s čím porovnat, a smažeš ho odinstalováním nebo vymazáním dat aplikace v nastavení Androidu.
 
 Záznamy sledování ukládá také do databáze v telefonu, která není ostatním aplikacím přístupná. Po 7 dnech je smaže, zpravidla do hodiny. Pokud telefon spí, stane se to po jeho probuzení, a při vypnutém sledování až při dalším otevření aplikace. Dřív je smažeš na časové ose tlačítkem Smazat historii. Označení aplikací jako v pořádku zůstane, dokud ho nezrušíš nebo nesmažeš historii. Všechno zmizí také po odinstalování. Nic z toho se neukládá do zálohy Androidu.
 
