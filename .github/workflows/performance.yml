@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The version to compare with: before any performance work.
-  BASE: 9a7d674
+  # The version to compare with.
+  BASE: 61c1941
 
 jobs:
   build:
