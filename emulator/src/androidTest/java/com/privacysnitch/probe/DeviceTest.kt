@@ -6,7 +6,6 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.Until
 import java.net.HttpURLConnection
 import java.net.URL
@@ -204,8 +203,17 @@ class DeviceTest {
         val title = snitch.waitFor(By.text(snitch.text("monitor_notification_title")))
         snitch.screenshot("notification")
         val stop = By.text(Pattern.compile(Pattern.quote(snitch.text("monitor_stop")), Pattern.CASE_INSENSITIVE))
-        // Some Android versions show a silent notification collapsed, without its action.
-        if (snitch.device.findObject(stop) == null) title.fling(Direction.UP)
+        // A silent notification is collapsed, without its action, until it is pulled down.
+        if (snitch.device.findObject(stop) == null) {
+            title.setGestureMargin(0)
+            val center = title.visibleCenter
+            snitch.device.swipe(center.x, center.y, center.x, center.y + snitch.device.displayHeight / 4, 40)
+            SystemClock.sleep(1000)
+        }
+        if (snitch.device.findObject(stop) == null) {
+            snitch.device.findObject(By.res("android", "expand_button"))?.click()
+        }
+        snitch.screenshot("notification-expanded")
         val button = snitch.device.wait(Until.findObject(stop), 3000)
         snitch.note("Stop action in the notification: ${if (button != null) "visible" else "not found"}")
         if (button != null) {

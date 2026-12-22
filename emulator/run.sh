@@ -63,8 +63,18 @@ server=$!
 trap 'kill $server' EXIT
 
 wait_until_stable
+# A frozen launcher on a slow emulator would cover everything. Crashes of the app are read from the log.
+adb shell settings put global hide_error_dialogs 1
 adb logcat -G 8M
-adb install -r -g "$apks/emulator-debug.apk"
+if ! adb install -r -g "$apks/emulator-debug.apk"; then
+    echo "::group::Why the installation failed"
+    adb wait-for-device
+    adb logcat -d -b all | grep -E ' [EF] (AndroidRuntime|DEBUG|libc|Watchdog|init|Zygote|SurfaceFlinger)|Fatal signal|WATCHDOG|exited due to|system_server.*died|lowmemorykiller' | tail -120 | cut -c1-260
+    adb shell 'df -h /data; free -m; getprop ro.build.fingerprint'
+    echo "::endgroup::"
+    wait_until_stable
+    adb install -r -g "$apks/emulator-debug.apk"
+fi
 adb install -r "$apks/emulator-debug-androidTest.apk"
 adb install -r "$apks/app-debug.apk"
 adb install -r "$apks/app-debug-androidTest.apk"
@@ -83,6 +93,10 @@ adb install -r "$apks/app-debug.apk"
 sleep 15
 run after-update -e class $probe.RestartTest#monitoringIsStillOn $probe.test/androidx.test.runner.AndroidJUnitRunner
 
+if grep -h "ANR in $app" "$out"/logcat-*.txt; then
+    echo "::error title=Frozen::Privacy Snitch stopped responding, see logcat"
+    failed=1
+fi
 if grep -h -A 25 'FATAL EXCEPTION' "$out"/logcat-*.txt | grep -A 25 "Process: $app"; then
     echo "::error title=Crash::Privacy Snitch crashed, see logcat"
     failed=1
