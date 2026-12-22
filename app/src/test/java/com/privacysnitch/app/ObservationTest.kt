@@ -1,7 +1,6 @@
 package com.privacysnitch.app
 
 import android.app.usage.UsageEvents.Event
-import android.content.pm.ApplicationInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -34,29 +33,24 @@ class ObservationTest {
         assertEquals(ScreenApp.None, screenAppAfter(listOf(shown("game"), ScreenEvent(Event.DEVICE_STARTUP, "android", null))))
     }
 
-    private fun note(sensor: ObservedSensor, category: Int, permission: Boolean? = true, captures: Boolean = false) =
-        observationNote(sensor, ScreenAppFacts(permission, category, captures))
+    private fun note(sensor: ObservedSensor, type: AppType, permission: Boolean? = true) =
+        observationNote(sensor, ScreenAppFacts(permission, type))
 
     @Test
     fun frontCameraInAGameIsWorthALookButBackCameraIsNot() {
-        val game = ApplicationInfo.CATEGORY_GAME
-        assertEquals(ObservationNote.WORTH_A_LOOK, note(ObservedSensor.FRONT_CAMERA, game))
-        assertEquals(ObservationNote.NO_CONTEXT, note(ObservedSensor.BACK_CAMERA, game))
-        assertEquals(ObservationNote.NO_CONTEXT, note(ObservedSensor.CAMERA, game))
-        assertEquals(ObservationNote.EXPECTED, note(ObservedSensor.FRONT_CAMERA, ApplicationInfo.CATEGORY_SOCIAL))
+        assertEquals(ObservationNote.WORTH_A_LOOK, note(ObservedSensor.FRONT_CAMERA, AppType.GAME))
+        assertEquals(ObservationNote.POSSIBLE, note(ObservedSensor.BACK_CAMERA, AppType.GAME))
+        assertEquals(ObservationNote.POSSIBLE, note(ObservedSensor.CAMERA, AppType.GAME))
+        assertEquals(ObservationNote.EXPECTED, note(ObservedSensor.FRONT_CAMERA, AppType.SOCIAL))
+        assertEquals(ObservationNote.EXPECTED, note(ObservedSensor.FRONT_CAMERA, AppType.CAMERA))
     }
 
     @Test
-    fun appWithoutThePermissionOrACategoryIsNeverSuspected() {
+    fun appWithoutThePermissionOrATypeIsNeverSuspected() {
         for (sensor in ObservedSensor.entries) {
-            assertEquals(
-                ObservationNote.APP_WITHOUT_PERMISSION, note(sensor, ApplicationInfo.CATEGORY_GAME, permission = false)
-            )
-            assertEquals(ObservationNote.NO_CONTEXT, note(sensor, ApplicationInfo.CATEGORY_UNDEFINED, permission = null))
+            assertEquals(ObservationNote.APP_WITHOUT_PERMISSION, note(sensor, AppType.GAME, permission = false))
+            assertEquals(ObservationNote.NO_CONTEXT, note(sensor, AppType.UNKNOWN, permission = null))
         }
-        assertEquals(
-            ObservationNote.EXPECTED, note(ObservedSensor.FRONT_CAMERA, ApplicationInfo.CATEGORY_GAME, captures = true)
-        )
     }
 
     @Test

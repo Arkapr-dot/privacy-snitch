@@ -10,7 +10,6 @@ import android.app.usage.UsageStatsManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.hardware.camera2.CameraAccessException
@@ -22,7 +21,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import android.provider.MediaStore
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
@@ -177,18 +175,17 @@ class ObservationService : Service() {
     }
 
     private fun facts(packageName: String, sensor: ObservedSensor): ScreenAppFacts {
-        val category = try {
-            packageManager.getApplicationInfo(packageName, 0).category
-        } catch (_: PackageManager.NameNotFoundException) {
-            // Android may hide the app from Privacy Snitch, so nothing can be said about it.
-            return ScreenAppFacts(null, ApplicationInfo.CATEGORY_UNDEFINED, capturesImages = false)
-        }
-        return ScreenAppFacts(
-            hasPermission = packageManager.checkPermission(sensor.permission, packageName) == PackageManager.PERMISSION_GRANTED,
-            category = category,
-            capturesImages = packageManager.queryIntentActivities(Intent(MediaStore.ACTION_IMAGE_CAPTURE), 0)
-                .any { it.activityInfo.packageName == packageName }
-        )
+        val type = AppTypeReader(this).typeOf(packageName)
+        val permission = packageManager.checkPermission(sensor.permission, packageName) == PackageManager.PERMISSION_GRANTED
+        // A denial is certain only for an app that Android shows to Privacy Snitch.
+        return ScreenAppFacts(permission.takeIf { it || isVisible(packageName) }, type)
+    }
+
+    private fun isVisible(packageName: String): Boolean = try {
+        packageManager.getApplicationInfo(packageName, 0)
+        true
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
     }
 
     private fun lens(cameraId: String): Lens = try {
@@ -223,11 +220,12 @@ class ObservationService : Service() {
         val manager = NotificationManagerCompat.from(this)
         if (!manager.areNotificationsEnabled()) return
         val text = getString(R.string.alert_text, getString(sensor.title), packageManager.appLabel(packageName))
+        val why = sensorContext(AppTypeReader(this).typeOf(packageName), sensor)?.let { getString(it.reason) }
         val notification = NotificationCompat.Builder(this, CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.alert_title))
             .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text + " " + getString(R.string.alert_limits)))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(listOfNotNull(text, why, getString(R.string.alert_limits)).joinToString(" ")))
             .setContentIntent(openTimeline())
             .setAutoCancel(true)
             .build()

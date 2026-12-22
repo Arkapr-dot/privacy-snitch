@@ -8,6 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.database.sqlite.transaction
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +26,9 @@ internal val DOMAIN_RETENTION: Duration = Duration.ofDays(7)
 
 /** Questions for one domain by one owner. A null owner means Android did not name the app. */
 internal data class DomainLookups(val owner: String?, val domain: String, val count: Int)
+
+/** Server questions of one day. [apps] leaves out questions whose app Android did not name. */
+internal data class DomainDay(val apps: Int, val domains: Int, val adDomains: Int)
 
 private val SANDBOX_APP_IDS = 20_000..29_999
 
@@ -118,6 +122,23 @@ internal class DomainStore private constructor(context: Context) : SQLiteOpenHel
                 while (rows.moveToNext()) add(DomainLookups(rows.getString(0).ifEmpty { null }, rows.getString(1), rows.getInt(2)))
             }
         }
+    }
+
+    /** Totals for each day of the retention period. Null when they could not be read. */
+    fun days(now: Long): Map<LocalDate, DomainDay>? = ignoringDatabaseErrors {
+        readableDatabase.rawQuery(
+            "SELECT day, owner, domain FROM lookup WHERE day > ?", arrayOf(oldestDay(now).toString())
+        ).use { rows ->
+            buildList {
+                while (rows.moveToNext()) add(Triple(rows.getLong(0), rows.getString(1), rows.getString(2)))
+            }
+        }.groupBy { it.first }.map { (day, lookups) ->
+            LocalDate.ofEpochDay(day) to DomainDay(
+                apps = lookups.map { it.second }.filter { it.isNotEmpty() }.distinct().size,
+                domains = lookups.map { it.third }.distinct().size,
+                adDomains = lookups.map { it.third }.distinct().count { knownService(it)?.kind == ServiceKind.ADS }
+            )
+        }.toMap()
     }
 
     /** False when the stored records are still there. */

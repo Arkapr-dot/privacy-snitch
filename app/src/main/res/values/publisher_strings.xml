@@ -62,8 +62,8 @@
     <string name="finding_rovio_activity_short">Rovio může shromažďovat údaje o postupu ve hře a dalších herních aktivitách.</string>
     <string name="scan_stale">Aktualizace selhala · zobrazen je poslední úspěšný sken.</string>
     <string name="home_title">Přehled soukromí</string>
-    <string name="home_apps">Aplikace</string>
-    <string name="home_show_all">Zobrazit všechny</string>
+    <string name="home_apps">Stojí za pozornost</string>
+    <string name="home_show_all">Zobrazit všechny aplikace</string>
     <plurals name="home_category_matches">
         <item quantity="one">%1$d aplikace</item>
         <item quantity="few">%1$d aplikace</item>

@@ -6,6 +6,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,6 +47,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -53,7 +55,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-internal data class TimelineEntry(val observation: Observation, val appLabel: String?, val accepted: Boolean) {
+internal data class TimelineEntry(
+    val observation: Observation, val appLabel: String?, val accepted: Boolean, val type: AppType = AppType.UNKNOWN
+) {
     val worthALook = observation.note == ObservationNote.WORTH_A_LOOK && !accepted
 }
 
@@ -62,12 +66,15 @@ internal data class TimelineState(
     val runningSince: Long?,
     val usageAccess: Boolean,
     /** Null when the records could not be read. */
-    val entries: List<TimelineEntry>?
+    val entries: List<TimelineEntry>?,
+    val communication: Map<LocalDate, DomainDay> = emptyMap()
 )
 
 private fun Context.readTimeline(store: ObservationStore): TimelineState {
     val accepted = store.accepted()
     val labels = mutableMapOf<String, String>()
+    val reader = AppTypeReader(this)
+    val types = mutableMapOf<String, AppType>()
     return TimelineState(
         enabled = store.enabled,
         runningSince = store.runningSince,
@@ -77,21 +84,24 @@ private fun Context.readTimeline(store: ObservationStore): TimelineState {
             TimelineEntry(
                 observation,
                 appLabel = name?.let { labels.getOrPut(it) { packageManager.appLabel(it) } },
-                accepted = name != null && (name to observation.sensor) in accepted.orEmpty()
+                accepted = name != null && (name to observation.sensor) in accepted.orEmpty(),
+                type = name?.let { types.getOrPut(it) { reader.typeOf(it) } } ?: AppType.UNKNOWN
             )
-        }
+        },
+        communication = DomainStore.get(this).days(System.currentTimeMillis()).orEmpty()
     )
 }
 
 @Composable
-internal fun Timeline(modifier: Modifier, onBack: () -> Unit, onApp: (String) -> Unit) {
+internal fun Timeline(modifier: Modifier, onBack: () -> Unit, onApp: (String) -> Unit, onNetwork: () -> Unit) {
     val context = LocalContext.current
     val store = remember { ObservationStore.get(context) }
     val revision by store.revision.collectAsState()
+    val domainRevision by remember { DomainStore.get(context) }.revision.collectAsState()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
     var switched by remember { mutableStateOf(0) }
-    val state by produceState<TimelineState?>(null, revision, switched, lifecycle) {
+    val state by produceState<TimelineState?>(null, revision, domainRevision, switched, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             value = withContext(Dispatchers.IO) { context.readTimeline(store) }
         }
@@ -116,6 +126,7 @@ internal fun Timeline(modifier: Modifier, onBack: () -> Unit, onApp: (String) ->
         modifier = modifier,
         onBack = onBack,
         onApp = onApp,
+        onNetwork = onNetwork,
         onEnabled = { enabled ->
             if (enabled) consent = true else {
                 store.enabled = false
@@ -144,6 +155,7 @@ internal fun TimelineContent(
     modifier: Modifier,
     onBack: () -> Unit,
     onApp: (String) -> Unit,
+    onNetwork: () -> Unit,
     onEnabled: (Boolean) -> Unit,
     onAccept: (TimelineEntry) -> Unit,
     onClear: () -> Unit
@@ -156,8 +168,10 @@ internal fun TimelineContent(
     )
 
     val days = remember(state, onlyWorthALook) {
-        state?.entries.orEmpty().filter { !onlyWorthALook || it.worthALook }
+        val entries = state?.entries.orEmpty().filter { !onlyWorthALook || it.worthALook }
             .groupBy { Instant.ofEpochMilli(it.observation.startedAt).atZone(ZoneId.systemDefault()).toLocalDate() }
+        val communication = if (onlyWorthALook) emptyMap() else state?.communication.orEmpty()
+        (entries.keys + communication.keys).sortedDescending().associateWith { entries[it].orEmpty() }
     }
     Surface(modifier.fillMaxSize(), color = Color.White) {
         Column {
@@ -206,6 +220,10 @@ internal fun TimelineContent(
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.primary
                         )
+                    }
+                    val communication = state.communication[day]
+                    if (communication != null && !onlyWorthALook) item(key = "network:$day") {
+                        CommunicationRow(communication, onNetwork)
                     }
                     items(entries, key = { it.observation.id }) { TimelineRow(it, state.runningSince != null, onApp, onAccept) }
                 }
@@ -286,7 +304,7 @@ private fun TimelineRow(
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
-            TimelineNote(if (entry.accepted) R.string.note_accepted else observation.note.text)
+            if (entry.accepted) TimelineNote(R.string.note_accepted) else NoteWithReason(entry)
             val name = observation.packageName
             if (name != null) Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 TextButton(onClick = { onApp(name) }, contentPadding = PaddingValues(0.dp)) {
@@ -298,6 +316,41 @@ private fun TimelineRow(
                     }
                 }
             }
+        }
+    }
+    HorizontalDivider()
+}
+
+/** The expectation depends on the type of the app, so the type is always named with it. */
+@Composable
+private fun NoteWithReason(entry: TimelineEntry) {
+    val note = entry.observation.note
+    val type = entry.type.title
+    val reason = sensorContext(entry.type, entry.observation.sensor)?.reason
+    val explained = note == ObservationNote.EXPECTED || note == ObservationNote.POSSIBLE || note == ObservationNote.WORTH_A_LOOK
+    Text(
+        if (explained && type != null && reason != null) stringResource(R.string.context_type, stringResource(type)) + " " + stringResource(reason)
+        else stringResource(note.text),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+@Composable
+private fun CommunicationRow(day: DomainDay, onNetwork: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onNetwork).padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AccessIcon(PermissionCategory.NETWORK, null, Modifier.size(22.dp))
+        Column {
+            Text(stringResource(R.string.network_title), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(R.string.timeline_communication, day.apps, day.domains, day.adDomains),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
     HorizontalDivider()
@@ -337,7 +390,11 @@ internal fun rememberAppObservations(packageName: String?): AppObservations? {
     val observations by produceState<AppObservations?>(null, packageName, revision) {
         value = packageName?.let {
             withContext(Dispatchers.IO) {
-                AppObservations(store.runningSince != null, store.recent(System.currentTimeMillis(), it)?.size)
+                val recent = store.recent(System.currentTimeMillis(), it)
+                AppObservations(
+                    store.runningSince != null, recent?.size,
+                    recent.orEmpty().groupingBy { observation -> observation.sensor.category }.eachCount()
+                )
             }
         }
     }
@@ -345,7 +402,9 @@ internal fun rememberAppObservations(packageName: String?): AppObservations? {
 }
 
 /** A null count means that the records could not be read. */
-internal data class AppObservations(val monitoring: Boolean, val count: Int?)
+internal data class AppObservations(
+    val monitoring: Boolean, val count: Int?, val byAccess: Map<PermissionCategory, Int> = emptyMap()
+)
 
 private val czech = Locale.forLanguageTag("cs")
 private val dayFormatter = DateTimeFormatter.ofPattern("EEEE d. M.", czech)
