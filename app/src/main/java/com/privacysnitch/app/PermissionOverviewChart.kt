@@ -131,7 +131,7 @@ private fun PermissionRing(
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(total.toString(), style = MaterialTheme.typography.headlineMedium)
-            Text(stringResource(R.string.home_apps), style = MaterialTheme.typography.labelSmall)
+            Text(stringResource(R.string.home_chart_total), style = MaterialTheme.typography.labelSmall)
         }
     }
 }

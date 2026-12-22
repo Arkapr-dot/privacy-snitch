@@ -117,20 +117,30 @@ internal fun AccessEvidenceRow(evidence: AccessEvidence) {
 }
 
 @Composable
-internal fun ObservedAccess(modifier: Modifier = Modifier) {
+internal fun ObservedAccess(observed: AppObservations?, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            stringResource(R.string.timeline_limits),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            stringResource(R.string.observed_text),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        if (Build.VERSION.SDK_INT >= 31) {
-            SettingsLink(R.string.observed_open, Settings.ACTION_PRIVACY_SETTINGS)
+        if (observed != null) for (observation in observed.recent.take(RECORDS_SHOWN)) {
+            ObservedRecord(observation, observed.monitoring)
         }
+        LayerNote(R.string.timeline_limits)
+        AndroidOwnRecord()
     }
 }
+
+/** Android keeps its own record of access, which only its settings can show. */
+@Composable
+internal fun AndroidOwnRecord() {
+    LayerNote(R.string.observed_text)
+    if (Build.VERSION.SDK_INT >= 31) SettingsLink(R.string.observed_open, Settings.ACTION_PRIVACY_SETTINGS)
+}
+
+@Composable
+private fun LayerNote(@StringRes text: Int) {
+    Text(
+        stringResource(text),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+private const val RECORDS_SHOWN = 5

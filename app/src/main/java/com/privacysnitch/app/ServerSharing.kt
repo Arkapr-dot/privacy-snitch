@@ -132,14 +132,7 @@ private fun SdkRow(sdk: KnownSdk, settings: List<SdkSetting>) {
 internal fun ServerSharing(modifier: Modifier, onBack: () -> Unit) {
     Surface(modifier.fillMaxSize(), color = Color.White) {
         Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ScreenBackButton(onBack)
-                Text(
-                    stringResource(R.string.sharing_title),
-                    modifier = Modifier.padding(end = 20.dp).semantics { heading() },
-                    style = MaterialTheme.typography.headlineSmall
-                )
-            }
+            ScreenHeader(stringResource(R.string.sharing_title), onBack)
             Column(
                 Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)

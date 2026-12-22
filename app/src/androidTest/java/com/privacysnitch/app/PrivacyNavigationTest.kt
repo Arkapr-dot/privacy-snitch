@@ -56,9 +56,9 @@ class PrivacyNavigationTest {
         val explanation = activity.getString(R.string.finding_chrome_history)
         val coverage = activity.getString(R.string.publisher_coverage_one, 1)
 
-        val apps = activity.getString(R.string.home_apps)
+        val scanned = activity.getString(R.string.scan_time, "")
         compose.waitUntil(timeoutMillis = 10_000) {
-            compose.onAllNodesWithText(apps).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText(scanned, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNode(hasScrollAction()).performScrollToNode(hasText(history))
         compose.onNodeWithText(history).performClick()

@@ -17,15 +17,12 @@
     <string name="domains_consent_what">Privacy Snitch bude zaznamenávat názvy serverů, které si aplikace v tomto telefonu vyhledávají, spolu s aplikací, dnem a počtem dotazů. Z názvů serverů se dá poznat, jaké aplikace a weby používáš.</string>
     <string name="domains_consent_vpn">Použije k tomu místní VPN v telefonu. Projdou jí jen tyto dotazy a Privacy Snitch je předá systému Android k běžnému vyřízení. Ostatní provoz VPN neprochází, takže tvou polohu ani připojení neskrývá. Jinou VPN nejde používat současně.</string>
     <string name="domains_consent_keep">Záznamy zůstanou jen v telefonu. Po 7 dnech se smažou, při vypnutém sledování až při dalším otevření aplikace. Sledování můžeš kdykoli vypnout v oznámení nebo tady a záznamy smazat.</string>
-    <string name="consent_agree">Souhlasím a zapnout</string>
-    <string name="consent_refuse">Nezapínat</string>
     <string name="domains_notification_title">Sledování dotazů na servery běží</string>
     <string name="channel_domains">Sledování dotazů na servery</string>
     <string name="domains_count">servery: %1$d</string>
     <string name="domains_times">Dotazy: %1$d</string>
     <string name="domains_service">%1$s, %2$s</string>
     <string name="domains_more">Zobrazit všechny servery (%1$d)</string>
-    <string name="domains_less">Zobrazit méně</string>
     <string name="domains_clear">Smazat záznamy serverů</string>
     <string name="domains_clear_text">Smažou se všechny zaznamenané dotazy na servery. Nejde to vrátit.</string>
     <string name="domains_private_dns">V telefonu je nastavený poskytovatel soukromého DNS. Sledování s ním nejde použít, protože by telefon ztratil připojení k internetu.</string>
@@ -33,14 +30,12 @@
     <string name="domains_none">Nezjišťováno. Sledování dotazů na servery zapneš na obrazovce Dotazy na servery.</string>
     <string name="domains_none_running">U této aplikace jsme zatím žádný dotaz nezachytili.</string>
     <string name="domains_limits">Dotaz na server nedokazuje, že se aplikace připojila ani co poslala. Obsah šifrovaného přenosu nejde přečíst. Některé dotazy nevidíme, například když aplikace používá vlastní šifrované vyhledávání nebo je adresa už uložená v telefonu. Záznamy držíme jen v telefonu. Po 7 dnech se smažou, při vypnutém sledování až při dalším otevření aplikace.</string>
-    <string name="service_ads">reklama</string>
-    <string name="service_analytics">analytika</string>
-    <string name="service_diagnostics">hlášení chyb</string>
     <string name="compare_title">Porovnání s vydavatelem</string>
     <string name="compare_matches">Mezi servery jsou reklamní služby. Vydavatel práci s údaji pro reklamu uvádí.</string>
     <string name="compare_no_statement">Mezi servery jsou reklamní služby. Tvrzení vydavatele o reklamě v katalogu nemáme, takže to nejde porovnat.</string>
     <string name="compare_differs">Mezi servery jsou reklamní služby, vydavatel přitom uvádí, že údaje pro reklamu nepoužívá. Může to mít vysvětlení. Samotný dotaz nedokazuje odeslání údajů.</string>
-    <string name="monitor_consent_what">Privacy Snitch bude v tomto telefonu zaznamenávat, kdy se používá kamera nebo mikrofon a která aplikace je přitom na obrazovce. Nic nefotí ani nenahrává.</string>
-    <string name="monitor_consent_background">Běží na pozadí, i když je Privacy Snitch zavřený, a po restartu telefonu se znovu zapne. Celou dobu ukazuje oznámení, ve kterém ho můžeš vypnout.</string>
-    <string name="monitor_consent_keep">Záznamy zůstanou jen v telefonu. Po 7 dnech se smažou, při vypnutém sledování až při dalším otevření aplikace. Smazat je můžeš dole na časové ose.</string>
+    <string name="timeline_communication">aplikace: %1$d · servery: %2$d · z toho reklamní: %3$d</string>
+    <string name="home_network_text">Které servery si aplikace vyhledávají</string>
+    <!-- Replaces the shared text, which does not mention this feature. -->
+    <string name="scan_how_limits">Sken zjišťuje oprávnění a tvrzení vydavatelů. Detail aplikace může navíc ukázat objem přenesených dat, pokud to povolíš. Kameru, mikrofon a dotazy na servery sledujeme jen po tvém zapnutí. Obsah přenosu ani tvůj souhlas aplikace nezjišťuje.</string>
 </resources>

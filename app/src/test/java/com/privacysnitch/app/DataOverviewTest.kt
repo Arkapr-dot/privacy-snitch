@@ -54,4 +54,9 @@ class DataOverviewTest {
         assertEquals(7, overview.sentBy(DataSourceKind.UNKNOWN))
         assertEquals(0, overview.sentBy(DataSourceKind.INSTALLED))
     }
+
+    @Test
+    fun adSandboxTrafficBelongsToItsApp() {
+        assertEquals(listOf(10123, 1010123, 1051), listOf(20123, 1020123, 1051).map(::appUid))
+    }
 }

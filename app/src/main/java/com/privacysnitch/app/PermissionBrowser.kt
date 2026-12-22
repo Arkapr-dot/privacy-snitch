@@ -84,7 +84,6 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, timelineReq
                         accessGroup = it
                         page = PrivacyPage.CHART
                     },
-                    onPermissions = { page = PrivacyPage.PHONE },
                     onPhoneSystem = { page = PrivacyPage.SYSTEM },
                     onDataOverview = { page = PrivacyPage.DATA },
                     onTimeline = { page = PrivacyPage.TIMELINE },
@@ -100,7 +99,7 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, timelineReq
                     modifier, onBack = goBack, onApp = openApp, onNetwork = { page = PrivacyPage.NETWORK }
                 )
                 PrivacyPage.SHARING -> ServerSharing(modifier, onBack = goBack)
-                PrivacyPage.NETWORK -> NetworkScreen(modifier, onBack = goBack, onApp = openApp)
+                PrivacyPage.NETWORK -> NetworkFeature.Screen(modifier, onBack = goBack, onApp = openApp)
                 PrivacyPage.FILTER -> PublisherAppList(
                     overview = overview,
                     category = filter,
@@ -109,10 +108,10 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, timelineReq
                     onBack = goBack,
                     onApp = openApp
                 )
-                PrivacyPage.ALL, PrivacyPage.PHONE, PrivacyPage.CHART -> ScanResults(
+                PrivacyPage.ALL, PrivacyPage.CHART -> ScanResults(
                     scanStatus = status,
-                    phoneOnly = page == PrivacyPage.PHONE,
-                    accessGroup = accessGroup.takeIf { page == PrivacyPage.CHART },
+                    accessGroup = if (page == PrivacyPage.CHART) accessGroup else HomeAccessGroup.GRANTED,
+                    startWithAll = page == PrivacyPage.ALL,
                     modifier = modifier,
                     onBack = goBack,
                     onApp = openApp
@@ -122,4 +121,4 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, timelineReq
     }
 }
 
-private enum class PrivacyPage { HOME, ALL, FILTER, PHONE, SYSTEM, DATA, CHART, TIMELINE, NETWORK, SHARING, POLICY }
+private enum class PrivacyPage { HOME, ALL, FILTER, SYSTEM, DATA, CHART, TIMELINE, NETWORK, SHARING, POLICY }

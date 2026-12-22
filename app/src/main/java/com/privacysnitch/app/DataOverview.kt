@@ -49,6 +49,11 @@ private const val UIDS_PER_USER = 100_000
 
 internal fun appId(uid: Int): Int = uid % UIDS_PER_USER
 
+private val SANDBOX_APP_IDS = 20_000..29_999
+
+/** Android 13+ runs ad SDKs in a separate process whose UID is the app's UID plus 10,000. */
+internal fun appUid(uid: Int): Int = if (appId(uid) in SANDBOX_APP_IDS) uid - 10_000 else uid
+
 private fun isSystemPart(uid: Int): Boolean = uid >= 0 && appId(uid) < Process.FIRST_APPLICATION_UID
 
 internal fun rankDataSources(samples: List<DataUsageSample>, owner: (Int) -> UidOwner): List<DataSource> =

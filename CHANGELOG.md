@@ -4,11 +4,16 @@
 
 - Volitelné sledování kamery a mikrofonu zapisuje, kdy se používaly a která aplikace byla přitom na obrazovce. Android neprozrazuje, kdo je skutečně použil, a aplikace to u každého záznamu uvádí.
 - Časová osa záznamů za 7 dní. Upozornění přijde nejvýš jednou denně pro stejnou aplikaci a senzor, a jen když použití neodpovídá druhu aplikace. Očekávané použití jde označit.
+- Upozornění, časová osa a detail aplikace zohledňují typ aplikace podle Androidu a uvádějí důvod. Například u hry je zadní kamera možná, přední neobvyklá.
+- Nový blok Souvislosti v detailu porovnává povolené přístupy s typem aplikace, s účelem podle vydavatele a se zaznamenaným použitím.
+- Úvodní obrazovka začíná aplikacemi, jejichž přístup jejich typ nevysvětluje. Při prvním spuštění krátce řekne, k čemu Privacy Snitch je.
+- Seznam aplikací je kratší. Zdroje podkladů jsou v detailu, takže klepnutí na řádek vždy otevře aplikaci a ne web.
+- Část Pozorováno v detailu ukazuje poslední záznamy použití kamery a mikrofonu.
 - Volitelné sledování dotazů na servery přes místní VPN (Android 10 a novější). VPN prochází jen vyhledávání adres serverů, ostatní provoz ne. Ukládá se název serveru, aplikace, den a počet.
 - U známých domén je uvedeno, komu patří a zda slouží reklamě, analytice nebo hlášení chyb. Dotazy na reklamní služby se porovnají s tvrzením vydavatele, bez verdiktu.
 - S nastaveným poskytovatelem soukromého DNS sledování dotazů nejde zapnout, protože by telefon ztratil připojení k internetu.
 - Obě sledování jsou vypnutá, dokud je po vysvětlení nezapneš. Záznamy zůstávají v telefonu a jdou smazat.
-- Aplikace nově potřebuje oprávnění k internetu, aby mohla předat dotazy sledované přes místní VPN.
+- Aplikace má dvě sestavení. Verze pro Google Play je bez sledování dotazů na servery a bez oprávnění k internetu. Verze `full` ho potřebuje, aby mohla předat dotazy sledované přes místní VPN.
 - Nový přehled **Kdo odesílá nejvíc dat** řadí aplikace, systém Android a předinstalované služby podle odeslaného objemu za 24 hodin, 7 nebo 30 dní. Ukazuje jen objemy, ne obsah ani příjemce.
 - Mezi vysvětlená oprávnění patří reklamní identifikátor a zdroj instalace.
 - Detail aplikace ukazuje známé reklamní a analytické knihovny, které aplikace obsahuje, a u některých i výchozí nastavení sběru dat. U služeb, které podle dokumentace umějí předávat události reklamním partnerům ze serveru, je to uvedeno s odkazem. Knihovna nedokazuje odeslání údajů.

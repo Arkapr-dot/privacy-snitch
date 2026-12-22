@@ -1,5 +1,6 @@
 package com.privacysnitch.app
 
+import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,12 +31,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
 
 @Composable
 internal fun PrivacyHome(
@@ -46,7 +47,6 @@ internal fun PrivacyHome(
     onFilter: (PublisherCategory) -> Unit,
     onAll: () -> Unit,
     onAccessGroup: (HomeAccessGroup) -> Unit,
-    onPermissions: () -> Unit,
     onPhoneSystem: () -> Unit,
     onDataOverview: () -> Unit,
     onTimeline: () -> Unit,
@@ -69,6 +69,7 @@ internal fun PrivacyHome(
                     style = MaterialTheme.typography.headlineSmall
                 )
             }
+            item(key = "home_intro") { Introduction() }
             item(key = "home_scan") { ScanSummary(scanStatus, onScan) }
             item(key = "home_chart") {
                 HomeHeading(R.string.home_chart_title)
@@ -90,17 +91,20 @@ internal fun PrivacyHome(
                 }
             }
             item(key = "home_all_apps") {
-                TextButton(onClick = onAll) { Text(stringResource(R.string.home_show_all)) }
+                TextButton(onClick = onAll, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.home_show_all)) }
             }
             item(key = "home_watching") {
                 HomeHeading(R.string.home_watching)
                 HomeLink(R.string.timeline_title, R.string.home_timeline_text, monitoring.sensors, onTimeline)
-                HomeLink(R.string.network_title, R.string.home_network_text, monitoring.domains, onNetwork)
+                val networkTitle = NetworkFeature.title
+                val networkSummary = NetworkFeature.summary
+                if (networkTitle != null && networkSummary != null) {
+                    HomeLink(networkTitle, networkSummary, monitoring.network, onNetwork)
+                }
                 HomeLink(R.string.data_overview_title, R.string.home_data_text, null, onDataOverview)
             }
             item(key = "home_more") {
                 HomeHeading(R.string.home_more)
-                HomeLink(R.string.publisher_phone_permissions, R.string.home_permissions_text, null, onPermissions)
                 HomeLink(R.string.phone_system_title, R.string.home_system_text, null, onPhoneSystem)
                 HomeLink(R.string.sharing_title, R.string.home_sharing_text, null, onSharing)
             }
@@ -150,16 +154,31 @@ internal fun PrivacyHome(
     }
 }
 
-private data class Monitoring(val sensors: Boolean, val domains: Boolean)
+/** Says once, on the first start, what the app is for. */
+@Composable
+private fun Introduction() {
+    val context = LocalContext.current
+    val settings = remember { context.getSharedPreferences("home", Context.MODE_PRIVATE) }
+    var shown by remember { mutableStateOf(!settings.getBoolean("introduced", false)) }
+    if (!shown) return
+    Column(Modifier.padding(bottom = 12.dp)) {
+        Text(stringResource(R.string.intro_text), style = MaterialTheme.typography.bodyMedium)
+        TextButton(
+            onClick = { settings.edit { putBoolean("introduced", true) }; shown = false },
+            contentPadding = PaddingValues(0.dp)
+        ) { Text(stringResource(R.string.intro_close)) }
+    }
+}
+
+private data class Monitoring(val sensors: Boolean, val network: Boolean)
 
 @Composable
 private fun rememberMonitoring(): Monitoring {
     val context = LocalContext.current
     val observations = remember { ObservationStore.get(context) }
-    val domains = remember { DomainStore.get(context) }
     // Reading the revisions repeats this when either monitoring starts or stops.
-    val changes = listOf(observations.revision.collectAsState().value, domains.revision.collectAsState().value)
-    return remember(changes) { Monitoring(observations.runningSince != null, domains.runningSince != null) }
+    val changes = listOf(observations.revision.collectAsState().value, NetworkFeature.revision())
+    return remember(changes) { Monitoring(observations.runningSince != null, NetworkFeature.isRunning(context)) }
 }
 
 /** A feature with one line about what it answers. [on] is null for features without a switch. */
@@ -205,7 +224,7 @@ private fun HomeHeading(title: Int) {
 private fun homeCoverageLabel(coverage: CategoryCoverage?): String {
     val count = coverage?.matches?.size ?: 0
     return if (count > 0 && count == coverage?.evaluatedCount) {
-        pluralStringResource(R.plurals.home_category_matches, count, count)
+        stringResource(R.string.home_category_matches, count)
     } else {
         coverageLabel(coverage)
     }

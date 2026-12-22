@@ -4,6 +4,7 @@ Co v aplikaci najdeš
 
 • Přehled citlivých přístupů: poloha, kamera, mikrofon, kontakty, SMS, kalendář, zapnutá služba usnadnění, čtení oznámení a další.
 • Detail aplikace se čtyřmi otázkami: co vydavatel deklaruje, co je povoleno, co lze pozorovat a kolik dat aplikace přenesla.
+• Přístupy, které typ aplikace sám nevysvětluje, a co k nim uvádí vydavatel.
 • Podklady vydavatelů s odkazem na zdroj a datem ověření. Jsou k dispozici jen pro vybrané aplikace.
 • Žebříček, kdo odesílá nejvíc dat za 24 hodin, 7 nebo 30 dní, včetně systému a předinstalovaných služeb. Tato funkce je volitelná a zapíná se v nastavení Androidu.
 • Známé reklamní a analytické knihovny, které aplikace obsahuje.
@@ -14,7 +15,7 @@ Co v aplikaci najdeš
 Soukromí na prvním místě
 
 • Sken probíhá přímo v telefonu.
-• Výsledky se nikam neposílají.
+• Aplikace nemá oprávnění k internetu a výsledky nikam neposílá.
 • Historii časové osy drží aplikace v telefonu 7 dní a můžeš ji kdykoli smazat.
 • Žádný účet, žádné reklamy, žádná analytika.
 

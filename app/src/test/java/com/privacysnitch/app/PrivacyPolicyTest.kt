@@ -26,7 +26,11 @@ class PrivacyPolicyTest {
         assertEquals(PolicyBlockKind.TITLE, blocks.first().kind)
         assertEquals(1, blocks.count { it.kind == PolicyBlockKind.TITLE })
         assertTrue(blocks.any { it.text.contains("https://github.com/Arkapr-dot/privacy-snitch/issues") })
-        // Links, emphasis, code and deeper headings would show up as raw characters in the app.
-        assertFalse(blocks.any { Regex("""[*`\[\]]|^#|^\d+\. [^\d]""").containsMatchIn(it.text) })
+        assertPlainPolicy("src/main/res/raw/privacy_policy.md")
     }
 }
+
+/** Links, emphasis, code and deeper headings would show up as raw characters in the app. */
+internal fun assertPlainPolicy(path: String) = assertFalse(
+    parsePolicy(File(path).readText()).any { Regex("""[*`\[\]]|^#|^\d+\. [^\d]""").containsMatchIn(it.text) }
+)

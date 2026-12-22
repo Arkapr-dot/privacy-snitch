@@ -28,6 +28,20 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    flavorDimensions += "distribution"
+    productFlavors {
+        // For Google Play: without the local VPN that shows server lookups, and without internet access.
+        create("play") {
+            dimension = "distribution"
+            isDefault = true
+        }
+        // Everything, for installing outside the store.
+        create("full") {
+            dimension = "distribution"
+            versionNameSuffix = "-full"
+        }
+    }
+
     signingConfigs {
         if (hasUploadSigning) {
             create("upload") {
