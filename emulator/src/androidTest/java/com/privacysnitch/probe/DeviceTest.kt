@@ -19,6 +19,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeFalse
 import org.junit.Assume.assumeNotNull
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -69,6 +70,35 @@ class DeviceTest {
             snitch.device.waitForIdle()
             assertNull("Mentioned on ${page ?: "home"}", snitch.find(mention)?.text)
         }
+    }
+
+    /** The other tests allow notifications in advance. A person is asked only after monitoring has started. */
+    @Test
+    fun monitoringShowsItsNotificationOnceAllowed() {
+        assumeTrue(Build.VERSION.SDK_INT >= 33)
+        val permission = "${Snitch.PACKAGE} ${Manifest.permission.POST_NOTIFICATIONS}"
+        val allow = By.res(Pattern.compile(".*:id/permission_allow_button"))
+        snitch.monitoring(on = false)
+        snitch.device.pressHome()
+        snitch.shell("pm revoke $permission")
+        snitch.shell("pm clear-permission-flags $permission user-set user-fixed")
+        SystemClock.sleep(3000)
+
+        snitch.openTimeline()
+        snitch.act(By.checkable(true).hasDescendant(By.text(snitch.text("monitor_switch")))) { click() }
+        snitch.act(By.text(snitch.text("consent_agree"))) { click() }
+        snitch.waitFor(allow)
+        SystemClock.sleep(3000) // Monitoring starts behind the question.
+        snitch.act(allow) { click() }
+        snitch.waitFor(By.text(snitch.pattern("monitor_running")))
+        SystemClock.sleep(2000)
+        assertNull("The notification counts as hidden", snitch.device.findObject(By.text(snitch.text("monitor_notification_hidden"))))
+
+        snitch.device.openNotification()
+        snitch.waitFor(By.text(snitch.text("monitor_notification_title")))
+        snitch.screenshot("monitoring-notification")
+        snitch.device.pressBack()
+        snitch.monitoring(on = false)
     }
 
     @Test
