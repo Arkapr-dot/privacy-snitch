@@ -112,6 +112,19 @@ def memory(build, metric):
             add(build, f"... of that {part}: {metric}", int(found[1]) / 1024)
 
 
+def largest_files(build):
+    """Which mapped files the process holds alone. Explains jumps in the memory of the code."""
+    sizes, file = {}, ""
+    for line in shell(f"cat /proc/$(pidof {APP})/smaps").splitlines():
+        header = re.match(r"[0-9a-f]+-[0-9a-f]+ \S+ \S+ \S+ \S+\s*(.*)", line)
+        if header:
+            file = header[1]
+        elif line.startswith(("Private_Clean:", "Private_Dirty:")):
+            sizes[file, line[8:13]] = sizes.get((file, line[8:13]), 0) + int(line.split()[1])
+    top = sorted(sizes.items(), key=lambda item: -item[1])[:6]
+    print(f"Largest mappings of {build}: " + ", ".join(f"{file} {kind} {size // 1024} MB" for (file, kind), size in top))
+
+
 def scrolling(build, open_list, all_apps):
     tap(open_list)
     tap(all_apps)
@@ -202,6 +215,7 @@ def main():
                 cold_start(name, "compiled by profile")
             time.sleep(5)
             memory(name, "memory on the home screen (MB)")
+            largest_files(name)
             scrolling(name, open_list, all_apps)
             background(name)
             print(f"Round {turn + 1}: {name} done")
