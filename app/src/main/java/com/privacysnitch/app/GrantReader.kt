@@ -7,6 +7,8 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.PermissionInfo
 import android.os.Build
+import java.util.Optional
+import java.util.concurrent.ConcurrentHashMap
 
 /** What Android's separate switch (app op) says about one permission of one app. */
 internal enum class AccessSwitch { ON, OFF, DEFAULT, UNREADABLE, NONE }
@@ -37,21 +39,21 @@ internal fun resolveGrant(
 internal fun resolveHealthGrant(name: String, granted: Boolean?, sdk: Int): Boolean? =
     if (sdk < 34 && granted == false && isHealthPermission(name)) null else granted
 
-/** Reads permission grants. Keep one instance per scan, it remembers permission definitions. */
+/** Reads permission grants, also from several threads. Keep one instance per scan, it remembers definitions. */
 internal class GrantReader(context: Context) {
     private val packages: PackageManager = context.packageManager
     private val ops: AppOpsManager? = context.getSystemService(AppOpsManager::class.java)
-    private val definitions = HashMap<String, PermissionInfo?>()
+    private val definitions = ConcurrentHashMap<String, Optional<PermissionInfo>>()
 
     fun definition(name: String): PermissionInfo? = definitions.getOrPut(name) {
         try {
-            packages.getPermissionInfo(name, 0)
+            Optional.of(packages.getPermissionInfo(name, 0))
         } catch (_: PackageManager.NameNotFoundException) {
-            null
+            Optional.empty()
         } catch (_: SecurityException) {
-            null
+            Optional.empty()
         }
-    }
+    }.orElse(null)
 
     fun read(info: PackageInfo): List<PermissionGrant> {
         val application = info.applicationInfo

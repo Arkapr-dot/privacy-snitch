@@ -14,7 +14,7 @@ concurrency:
 
 env:
   # The version to compare with: before any performance work.
-  BASE: d35a9a5
+  BASE: a81d938
 
 jobs:
   build:

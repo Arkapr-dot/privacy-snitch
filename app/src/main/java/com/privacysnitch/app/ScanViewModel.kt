@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import java.text.Collator
 import java.time.Instant
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -43,6 +44,7 @@ internal data class ScanStatus(
     val failed: Boolean = false
 )
 
+/** Keeps a repeated scan visible. The first one shows its results as soon as they are ready. */
 private const val MIN_SCAN_VISIBLE_MS = 700L
 
 internal class ScanViewModel(application: Application) : AndroidViewModel(application) {
@@ -81,18 +83,21 @@ internal class ScanViewModel(application: Application) : AndroidViewModel(applic
     fun scan(locale: Locale) {
         if (status.running) return
         val startedAt = SystemClock.elapsedRealtime()
+        val repeated = status.snapshot != null
         status = status.copy(running = true, done = 0, total = null, failed = false)
         val app = getApplication<Application>()
         viewModelScope.launch {
             packageReads.withLock {
                 try {
                     val snapshot = withContext(Dispatchers.IO) {
-                        var lastProgress = 0L
+                        val lastProgress = AtomicLong()
                         val reviews = app.findAppReviews { done, total ->
                             val now = SystemClock.elapsedRealtime()
-                            if (done == 0 || done == total || now - lastProgress >= 100L) {
-                                lastProgress = now
-                                withContext(Dispatchers.Main) { status = status.copy(done = done, total = total) }
+                            if (done == 0 || done == total || now - lastProgress.get() >= 100L) {
+                                lastProgress.set(now)
+                                withContext(Dispatchers.Main) {
+                                    if (done >= status.done) status = status.copy(done = done, total = total)
+                                }
                             }
                         }.sortedWith(
                             compareBy<AppReview, String>(Collator.getInstance(locale)) { it.app.label }
@@ -101,7 +106,7 @@ internal class ScanViewModel(application: Application) : AndroidViewModel(applic
                         ScanSnapshot(reviews, Instant.now())
                     }
                     val remaining = MIN_SCAN_VISIBLE_MS - (SystemClock.elapsedRealtime() - startedAt)
-                    if (remaining > 0) delay(remaining)
+                    if (repeated && remaining > 0) delay(remaining)
                     status = ScanStatus(snapshot = snapshot)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
