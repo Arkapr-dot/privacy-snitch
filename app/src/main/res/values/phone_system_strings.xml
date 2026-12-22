@@ -10,11 +10,11 @@
     <string name="phone_system_apps">Systémové aplikace</string>
     <string name="phone_system_visibility">Přehled zahrnuje systémové aplikace, které Android zpřístupní. Seznam může být neúplný.</string>
     <string name="phone_system_builtin">Systémová aplikace</string>
-    <string name="phone_system_grants">Udělená oprávnění: %1$d</string>
-    <string name="phone_system_partial_grants">Potvrzená udělená oprávnění: %1$d · neúplné údaje</string>
-    <string name="phone_system_grants_unknown">Stav oprávnění neznámý</string>
+    <string name="phone_system_grants">Povolená oprávnění: %1$d</string>
+    <string name="phone_system_partial_grants">Povolená oprávnění: nejméně %1$d</string>
+    <string name="phone_system_grants_unknown">Oprávnění nejde zjistit</string>
     <string name="phone_system_loading">Načítám systémové aplikace…</string>
     <string name="phone_system_apps_empty">Android nezpřístupnil žádné systémové aplikace.</string>
     <string name="phone_system_apps_failed">Seznam systémových aplikací se nepodařilo načíst.</string>
-    <string name="phone_system_limits">Udělené oprávnění znamená možnost přístupu, ne že ho aplikace použila.</string>
+    <string name="phone_system_limits">Povolené oprávnění znamená, že ho aplikace může použít. Neznamená to, že ho použila.</string>
 </resources>

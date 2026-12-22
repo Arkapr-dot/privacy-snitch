@@ -10,7 +10,7 @@
     <string name="data_overview_sum_unknown">Aplikace bez dostupného názvu: %1$s</string>
     <string name="data_overview_sum_removed">Odebrané aplikace: %1$s</string>
     <string name="data_overview_sum_tethering">Sdílení připojení: %1$s</string>
-    <string name="data_overview_limits">Objem neříká, jaké údaje byly odeslány ani komu. Velký objem může být běžný, například při zálohování fotek nebo videohovoru. Jiné profily v telefonu, například pracovní, přehled nezahrnuje.</string>
+    <string name="data_overview_limits">Množství neříká, jaké údaje byly odeslány ani komu. Hodně dat může být běžných, například při zálohování fotek nebo videohovoru. Jiné profily v telefonu, například pracovní, přehled nezahrnuje.</string>
     <string name="data_overview_all">Vše</string>
     <string name="data_overview_system">Systém a předinstalované</string>
     <string name="data_overview_installed">Nainstalované</string>

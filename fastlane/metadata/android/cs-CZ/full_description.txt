@@ -3,11 +3,11 @@ Privacy Snitch ti pomůže porozumět soukromí v telefonu. Ukazuje, jaká oprá
 Co v aplikaci najdeš
 
 • Přehled citlivých přístupů: poloha, kamera, mikrofon, kontakty, SMS, kalendář, zapnutá služba usnadnění, čtení oznámení a další.
-• Detail aplikace se čtyřmi otázkami: co vydavatel deklaruje, co je povoleno, co lze pozorovat a kolik dat aplikace přenesla.
+• Detail aplikace se čtyřmi otázkami: co říká vydavatel, co má aplikace povoleno, co jsme zaznamenali a kolik dat odeslala.
 • Přístupy, které typ aplikace sám nevysvětluje, a co k nim uvádí vydavatel.
 • Co se změnilo od minulé kontroly: nové aplikace a nově povolené nebo odebrané přístupy. Volitelná denní kontrola upozorní, jen když některá aplikace získá citlivý přístup.
 • Nepoužívané aplikace, které mají pořád citlivý přístup.
-• Podklady vydavatelů s odkazem na zdroj a datem ověření. Jsou k dispozici jen pro vybrané aplikace.
+• Co říkají vydavatelé, s odkazem na zdroj a datem ověření. Informace jsou k dispozici jen pro vybrané aplikace.
 • Žebříček, kdo odesílá nejvíc dat za 24 hodin, 7 nebo 30 dní, včetně systému a předinstalovaných služeb. Tato funkce je volitelná a zapíná se v nastavení Androidu.
 • Známé reklamní a analytické knihovny, které aplikace obsahuje.
 • Vysvětlení, jak si firmy předávají údaje mezi servery, a připravený text žádosti nebo námitky pro vydavatele. Odesíláš ho ty.
@@ -16,7 +16,7 @@ Co v aplikaci najdeš
 
 Soukromí na prvním místě
 
-• Sken probíhá přímo v telefonu.
+• Kontrola probíhá přímo v telefonu.
 • Aplikace nemá oprávnění k internetu a výsledky nikam neposílá.
 • Seznam aplikací z poslední kontroly a změny za 30 dní zůstávají jen v telefonu.
 • Historii časové osy drží aplikace v telefonu 7 dní a můžeš ji kdykoli smazat.
@@ -24,7 +24,7 @@ Soukromí na prvním místě
 
 Co Privacy Snitch neumí
 
-• Udělené oprávnění znamená možnost přístupu. Neříká, že ho aplikace skutečně použila.
+• Povolené oprávnění znamená, že ho aplikace může použít. Neříká, že ho skutečně použila.
 • Nečte obsah síťového provozu ani zpráv a nezjišťuje, komu aplikace data poslala.
 • Knihovna v aplikaci nedokazuje, že se používá. Seznam zahrnuje jen známé knihovny.
 • Předávání údajů mezi servery firem z telefonu vidět nejde.

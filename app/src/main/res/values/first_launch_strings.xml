@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_progress">%1$d ze %2$d</string>
+    <string name="intro_skip">Přeskočit</string>
+    <string name="intro_next">Další</string>
+    <string name="intro_done">Zobrazit přehled</string>
+    <string name="intro_again">Zobrazit úvod</string>
+    <string name="intro_purpose_title">Co smějí aplikace ve tvém telefonu</string>
+    <string name="intro_purpose_access">Některé aplikace se dostanou k citlivým věcem, třeba ke kameře, mikrofonu, poloze nebo kontaktům. Privacy Snitch ti ukáže, které to jsou.</string>
+    <string name="intro_purpose_publishers">U známějších aplikací najdeš i to, co o práci s tvými údaji píše jejich vydavatel.</string>
+    <string name="intro_limits_title">Co uvidíš a co ne</string>
+    <string name="intro_sees">Uvidíš</string>
+    <string name="intro_sees_access">Která aplikace má povolený citlivý přístup.</string>
+    <string name="intro_sees_unexpected">Který přístup se k dané aplikaci na první pohled nehodí.</string>
+    <string name="intro_sees_changes">Co se změnilo od minulé kontroly.</string>
+    <string name="intro_misses">Neuvidíš</string>
+    <string name="intro_misses_content">Co přesně aplikace posílají. To Android ostatním aplikacím neukáže.</string>
+    <string name="intro_misses_intent">Jestli některá dělá něco špatného. Povolený přístup znamená jen to, že ho aplikace může použít.</string>
+    <string name="intro_control_title">Všechno zůstává v telefonu</string>
+    <string name="intro_control_local">Privacy Snitch prochází aplikace přímo v telefonu. Výsledky nikam neposílá a nepotřebuješ účet.</string>
+    <string name="intro_control_ready">Přehled aplikací funguje hned. Nemusíš nic povolovat ani nastavovat.</string>
+    <string name="intro_control_extra">Některé části jsou navíc, například kolik dat aplikace odesílají. Až si je otevřeš, vysvětlíme, jaké povolení potřebují a proč. Můžeš ho odmítnout a zbytek bude fungovat dál.</string>
+    <string name="home_access_explained">Citlivý přístup znamená, že se aplikace dostane třeba ke kameře, poloze, kontaktům nebo zprávám.</string>
+    <string name="home_chart_loading">Procházíme aplikace v telefonu. Výsledky se tu za chvíli objeví.</string>
+    <string name="home_needs_access">Potřebuje tvoje povolení</string>
+    <string name="usage_access_title">Potřebuje tvoje povolení</string>
+    <string name="usage_access_for_data">Android počítá, kolik dat která aplikace odeslala a přijala. Privacy Snitch to ukáže, jen když mu to povolíš.</string>
+    <string name="usage_access_scope">V Androidu se to jmenuje přístup k údajům o používání. Privacy Snitch pak může zjistit, kdy používáš které aplikace a kolik dat přenesly. Zpracuje to jen v telefonu, nikam to neposílá a povolení můžeš kdykoli zase vypnout.</string>
+    <string name="usage_access_steps">Tlačítko otevře nastavení. Pokud tam uvidíš seznam aplikací, vyber Privacy Snitch. Zapni přepínač a vrať se zpět.</string>
+    <string name="usage_access_refused">Povolení je zatím vypnuté. Nevadí, ostatní části Privacy Snitch fungují i bez něj.</string>
+    <string name="consent_notifications">Android se tě pak zeptá, jestli může Privacy Snitch posílat oznámení. Když je nepovolíš, funkce poběží, ale na nic tě neupozorní.</string>
+    <string name="monitor_notifications_off">Oznámení jsou v Androidu vypnutá. Sledování běží dál a záznamy najdeš tady, ale upozornění neuvidíš.</string>
+    <string name="daily_check_notifications_off">Oznámení jsou v Androidu vypnutá. Kontrola běží dál a změny najdeš tady, ale neupozorní tě na ně.</string>
+    <string name="notifications_open">Otevřít nastavení oznámení</string>
+    <string name="scan_no_match">Žádná aplikace se tak nejmenuje. Zkus napsat jen část názvu.</string>
+    <string name="detail_failed">Údaje o aplikaci se nepodařilo načíst. Vrať se zpět a zkus ji otevřít znovu.</string>
+</resources>

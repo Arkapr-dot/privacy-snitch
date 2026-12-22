@@ -8,6 +8,7 @@ import android.app.NotificationManager
 import android.app.job.JobParameters
 import android.app.job.JobScheduler
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
@@ -35,6 +36,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.core.content.edit
 import com.privacysnitch.app.ui.theme.DarkColors
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNotNull
@@ -197,6 +199,7 @@ class ScanScreensTest {
     @get:Rule
     val rules: RuleChain = RuleChain.outerRule(object : ExternalResource() {
         override fun before() {
+            context().getSharedPreferences("home", Context.MODE_PRIVATE).edit { putBoolean("introduced", true) }
             install("test.reader", "Čtečka", 34, permission.CAMERA to true)
             @Suppress("DEPRECATION")
             shadowOf(context().packageManager).setApplicationIcon("test.reader", BitmapDrawable())
@@ -276,5 +279,38 @@ class ScanScreensTest {
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(all))
         compose.onNodeWithText(all).performClick()
         compose.onNodeWithText(context().getString(R.string.scan_filter_all)).assertIsSelected()
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [26, 30, 36], qualifiers = "w400dp-h800dp")
+class FirstStartTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    private fun text(id: Int) = context().getString(id)
+
+    @Test
+    fun introductionGivesWayToTheResultsAndDoesNotComeBack() {
+        compose.onNodeWithText(text(R.string.intro_next)).performClick()
+        compose.onNodeWithText(text(R.string.intro_limits_title)).assertIsDisplayed()
+        // Back returns to the previous step instead of closing the app.
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithText(text(R.string.intro_purpose_title)).assertIsDisplayed()
+        repeat(2) { compose.onNodeWithText(text(R.string.intro_next)).performClick() }
+        compose.onNodeWithText(text(R.string.intro_done)).performClick()
+        compose.onNodeWithText(text(R.string.home_title)).assertIsDisplayed()
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithText(text(R.string.home_title)).assertIsDisplayed()
+        assertTrue(context().getSharedPreferences("home", Context.MODE_PRIVATE).getBoolean("introduced", false))
+    }
+
+    @Test
+    fun introductionCanBeSkippedAndOpenedAgain() {
+        compose.onNodeWithText(text(R.string.intro_skip)).performClick()
+        val again = text(R.string.intro_again)
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(again))
+        compose.onNodeWithText(again).performClick()
+        compose.onNodeWithText(text(R.string.intro_purpose_title)).assertIsDisplayed()
     }
 }

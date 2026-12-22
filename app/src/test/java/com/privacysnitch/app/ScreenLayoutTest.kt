@@ -16,6 +16,9 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import com.privacysnitch.app.ui.theme.PrivacySnitchTheme
@@ -188,18 +191,26 @@ class ScreenLayoutTest {
 
     private fun screens(): Map<String, @Composable () -> Unit> = mapOf(
         "home" to {
-            PrivacyHome(Samples.status.snapshot?.publisherOverview, Samples.status, {}, page, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+            PrivacyHome(Samples.status.snapshot?.publisherOverview, Samples.status, {}, page, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
         },
-        "first start" to { PrivacyHome(null, ScanStatus(running = true, done = 3, total = 9), {}, page, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}) },
+        "first start" to { PrivacyHome(null, ScanStatus(running = true, done = 3, total = 9), {}, page, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}) },
+        "failed first scan" to { PrivacyHome(null, ScanStatus(failed = true), {}, page, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}) },
         "all apps" to { ScanResults(Samples.status, HomeAccessGroup.GRANTED, true, page, {}, {}) },
         "apps by access" to { ScanResults(Samples.status, HomeAccessGroup.GRANTED, false, page, {}, {}) },
         "publisher" to { PublisherAppList(Samples.status.snapshot?.publisherOverview, PublisherCategory.AD_TARGETING, Samples.status, page, {}, {}) },
         "data" to { DataOverviewContent(Samples.usage, DataPeriod.WEEK, DataFilter.ALL, page, {}, {}, {}, {}) },
         "data without access" to { DataOverviewContent(DataOverviewState.AccessNeeded, DataPeriod.WEEK, DataFilter.ALL, page, {}, {}, {}, {}) },
         "timeline" to { TimelineContent(Samples.timeline, page, {}, {}, {}, {}, {}, {}) },
+        "timeline without notifications" to {
+            TimelineContent(Samples.timeline.copy(entries = emptyList(), notificationsOff = true), page, {}, {}, {}, {}, {}, {})
+        },
+        "changes without notifications" to {
+            ChangesContent(Samples.changes.copy(changes = emptyList(), notificationsOff = true), page, {}, {}, {}, {})
+        },
         "changes" to { ChangesContent(Samples.changes, page, {}, {}, {}, {}) },
         "unused" to { UnusedAppsContent(Samples.unused, page, {}, {}) },
         "unused without access" to { UnusedAppsContent(UnusedState.AccessNeeded, page, {}, {}) },
+        "unused without a scan" to { UnusedAppsContent(UnusedState.NoScan, page, {}, {}) },
         "sharing" to { ServerSharing(page, {}) },
         "policy" to { PrivacyPolicy(page, {}) },
         "system" to { PhoneSystem(page, {}, {}) },
@@ -232,6 +243,25 @@ class ScreenLayoutTest {
         }
         inspector.assertNoProblems()
     }
+
+    private fun checkIntroduction() {
+        compose.setContent { PrivacySnitchTheme { Introduction(page) {} } }
+        val next = compose.activity.getString(R.string.intro_next)
+        while (true) {
+            inspector.inspect("introduction")
+            if (compose.onAllNodesWithText(next).fetchSemanticsNodes().isEmpty()) break
+            compose.onNodeWithText(next).performClick()
+        }
+        inspector.assertNoProblems()
+    }
+
+    @Test
+    @Config(qualifiers = "cs-w320dp-h533dp-xhdpi", fontScale = 2f)
+    fun introductionOnASmallPhoneWithLargestText() = checkIntroduction()
+
+    @Test
+    @Config(qualifiers = "cs-w640dp-h360dp-land-xhdpi", fontScale = 2f)
+    fun introductionInLandscapeWithLargestText() = checkIntroduction()
 
     @Test
     @Config(qualifiers = "cs-w411dp-h891dp-xhdpi")

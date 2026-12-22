@@ -7,6 +7,7 @@ Poslední označené vydání v Gitu je [v0.3.0 – Telefon a systém](https://g
 ## Co umí v0.5.0
 
 - **Telefon a systém** lokálně zobrazuje výrobce, model, verzi Androidu a dostupné datum bezpečnostní záplaty. Nabízí také seznam systémových aplikací viditelných pro Privacy Snitch, počet udělených oprávnění a detail. Android může seznam omezit.
+- **Úvod** při prvním spuštění ve třech krocích řekne, co aplikace ukáže, co ukázat nemůže a že vše zůstává v telefonu. Jde přeskočit a kontrola mezitím běží. Volitelná povolení se vysvětlují až na stránce, která je potřebuje.
 - **Přehled soukromí** v Material 3 nabízí sken, čas poslední kontroly, aplikace s přístupem, který jejich typ sám nevysvětluje, a odkazy na ostatní přehledy.
 - **Kruhový graf** rozděluje analyzované aplikace do tří skupin podle sledovaných citlivých oprávnění. Každou aplikaci započítá jednou. Zahrnuje i zapnutou službu usnadnění přístupu a čtení oznámení. Klepnutí na segment nebo legendu otevře odpovídající výsledky. Potvrzené udělení má přednost, u ostatních graf rozlišuje známý stav bez udělení a neúplné údaje.
 - **Co se změnilo** porovnává každý sken s předchozím: nové aplikace, nově povolené a odebrané přístupy a aplikace, které zmizely. Volitelná denní kontrola na pozadí upozorní, jen když některá aplikace získá citlivý přístup. První sken a první sken po aktualizaci Androidu nebo Privacy Snitch slouží u přístupů jen jako výchozí stav.
@@ -18,19 +19,19 @@ Poslední označené vydání v Gitu je [v0.3.0 – Telefon a systém](https://g
 - **Časová osa** ukazuje použití kamery a mikrofonu za 7 dní a aplikaci, která byla přitom na obrazovce. Sledování je volitelné a běží na pozadí s trvalým oznámením. V sestavení `full` ukazuje také denní souhrn dotazů na servery. Použití, které typ aplikace nevysvětluje, například přední kamera ve hře, vyvolá nejvýš jedno upozornění denně pro stejnou aplikaci a senzor.
 - **Dotazy na servery** ukazují, které servery si aplikace vyhledávají. Jsou jen v sestavení `full`. Sledování je volitelné, vyžaduje Android 10 a používá místní VPN, kterou prochází jen DNS dotazy. Současně s jinou VPN fungovat nemůže a po restartu telefonu zůstane vypnuté.
 - **Reklamní a analytické knihovny** v detailu aplikace vycházejí z jejího instalačního souboru, který se čte v telefonu. Knihovna nedokazuje, že se používá ani že něco odeslala. Seznam zahrnuje jen známé knihovny a přejmenovanou nemusí poznat.
-- **Sdílení mezi servery**, například přes Meta Conversions API, neprochází telefonem a Privacy Snitch ho nevidí. Stránka ukazuje, kde ho ověřit nebo omezit, a připraví text žádosti či námitky pro vydavatele.
-- **Podklady vydavatelů** pokrývají personalizaci reklam, sdílení s reklamními partnery, historii prohlížení a aktivitu v aplikaci. Detail uvádí dostupné podmínky, pasáž, odkaz a datum ověření.
+- **Sdílení mimo telefon**, například přes Meta Conversions API, neprochází telefonem a Privacy Snitch ho nevidí. Stránka ukazuje, kde ho ověřit nebo omezit, a připraví text žádosti či námitky pro vydavatele.
+- **Co říkají vydavatelé** pokrývají personalizaci reklam, sdílení s reklamními partnery, historii prohlížení a aktivitu v aplikaci. Detail uvádí dostupné podmínky, pasáž, odkaz a datum ověření.
 
 ## Jak číst výsledky
 
-**Deklarováno, Povoleno, Pozorováno a Odesláno** jsou čtyři samostatné otázky. Každá vyžaduje vlastní podklad.
+**Co říká vydavatel, Co má povoleno, Co jsme zaznamenali a Kolik dat odeslala** jsou čtyři samostatné otázky. Každá vyžaduje vlastní podklad.
 
 | Úroveň | Co znamená | Stav ve v0.5.0 |
 | --- | --- | --- |
-| Deklarováno | Co vydavatel veřejně uvádí o zpracování údajů a za jakých podmínek. | Lokální katalog. |
-| Povoleno | Jaká oprávnění Android aplikaci aktuálně hlásí jako udělená. | Lokální sken. |
-| Pozorováno | K jakým přístupům na zařízení skutečně došlo. | Volitelně použití kamery a mikrofonu s aplikací na obrazovce, což není důkaz, kdo je použil. Jinak odkaz na záznam Androidu. |
-| Odesláno | Jaké údaje zařízení skutečně odeslalo a kam. | Objem dat a volitelně názvy serverů, na které se aplikace ptá. Obsah nezjišťuje a dotaz nedokazuje odeslání údajů. |
+| Co říká vydavatel | Co vydavatel veřejně uvádí o zpracování údajů a za jakých podmínek. | Lokální katalog. |
+| Co má povoleno | Jaká oprávnění Android aplikaci aktuálně hlásí jako udělená. | Lokální sken. |
+| Co jsme zaznamenali | K jakým přístupům na zařízení skutečně došlo. | Volitelně použití kamery a mikrofonu s aplikací na obrazovce, což není důkaz, kdo je použil. Jinak odkaz na záznam Androidu. |
+| Kolik dat odeslala | Jaké údaje zařízení skutečně odeslalo a kam. | Objem dat a volitelně názvy serverů, na které se aplikace ptá. Obsah nezjišťuje a dotaz nedokazuje odeslání údajů. |
 
 Sken zahrnuje aplikace se spouštěcí aktivitou, které Android zpřístupní, s výjimkou samotného Privacy Snitch. Úplné výsledky skenu zůstávají v paměti aplikace. Pro porovnání se v databázi v telefonu drží seznam aplikací a citlivých přístupů z posledního skenu a změny za 30 dní. Nic z toho se nezálohuje. Záznamy sledování jsou v databázi v telefonu, také se nezálohují a po 7 dnech se mažou, při vypnutém sledování až při dalším otevření aplikace.
 

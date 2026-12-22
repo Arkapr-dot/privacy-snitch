@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="data_usage_title">Přenesená data za 7 dní</string>
-    <string name="data_usage_access">Android eviduje, kolik dat aplikace přenesla. Pro zobrazení povol Privacy Snitch přístup k údajům o používání. Tento přístup umožňuje číst i údaje o používání aplikací, Privacy Snitch z něj tady čte jen objemy dat. Pokud zapneš sledování kamery a mikrofonu, zjistí z něj i aplikaci na obrazovce. Zpracuje je v telefonu a nikam je neposílá.</string>
-    <string name="data_usage_open_access">Otevřít přístup k údajům o používání</string>
-    <string name="data_usage_failed">Objem dat se nepodařilo načíst.</string>
+    <string name="data_usage_open_access">Povolit v nastavení</string>
+    <string name="data_usage_failed">Android množství dat neposkytl. Zkus to později.</string>
     <string name="data_usage_sent">Odesláno: %1$s</string>
     <string name="data_usage_sent_background">Z toho na pozadí: %1$s</string>
     <string name="data_usage_received">Přijato: %1$s</string>
     <string name="data_usage_scope">Zahrnuje Wi-Fi a mobilní data podle evidence Androidu. Poslední hodiny mohou chybět.</string>
     <string name="data_usage_scope_wifi">Zahrnuje jen Wi-Fi. Mobilní data lze na této verzi Androidu zjistit jen s identifikátorem SIM karty, který Privacy Snitch nečte.</string>
     <string name="data_usage_shared">Android eviduje tuto aplikaci společně s dalšími. Součet zahrnuje celou skupinu.</string>
-    <string name="data_usage_limits">Objem neříká, jaké údaje aplikace odeslala ani komu.</string>
+    <string name="data_usage_limits">Množství neříká, jaké údaje aplikace odeslala ani komu.</string>
     <string name="settings_link_error">Nastavení se nepodařilo otevřít.</string>
     <string name="observed_title">Skutečné přístupy</string>
     <string name="observed_text">Android vede vlastní záznam o tom, kdy aplikace použily polohu, kameru a mikrofon. Ostatním aplikacím ho nezpřístupňuje. Od Androidu 12 ho najdeš v nastavení v Panelu soukromí.</string>

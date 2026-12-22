@@ -73,9 +73,19 @@ class Snitch(
         if (Build.VERSION.SDK_INT >= 33) shell("pm grant $PACKAGE android.permission.POST_NOTIFICATIONS")
     }
 
-    /** Opens the main screen in a new task and waits for the scan. */
+    /** Opens the main screen in a new task and waits for the scan. Skips the introduction of a new installation. */
     fun open() {
-        if (oneVisit && visited) return goBackHome()
+        if (start()) act(By.text(text("intro_skip"))) { click() }
+        waitFor(By.text(text("home_title")))
+        waitFor(By.text(pattern("scan_time")), 60_000)
+    }
+
+    /** Opens the app in a new task. True when it starts with the introduction. */
+    fun start(): Boolean {
+        if (oneVisit && visited) {
+            goBackHome()
+            return false
+        }
         visited = true
         device.wakeUp()
         shell("wm dismiss-keyguard")
@@ -84,8 +94,8 @@ class Snitch(
             checkNotNull(context.packageManager.getLaunchIntentForPackage(PACKAGE))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         )
-        waitFor(By.text(text("home_title")))
-        waitFor(By.text(pattern("scan_time")), 60_000)
+        val first = listOf("home_title", "intro_skip").joinToString("|") { Pattern.quote(text(it)) }
+        return waitFor(By.text(Pattern.compile(first))).text == text("intro_skip")
     }
 
     private fun goBackHome() {

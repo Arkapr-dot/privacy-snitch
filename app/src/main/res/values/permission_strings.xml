@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_list_error">Seznam aplikací se nepodařilo načíst.</string>
+    <string name="app_list_error">Seznam aplikací se nepodařilo načíst. Vrať se na hlavní obrazovku a spusť kontrolu znovu.</string>
     <string name="permission_loading">Načítání…</string>
-    <string name="permission_requested">Požadováno aplikací</string>
-    <string name="permission_implicit">Implicitně přidáno systémem</string>
-    <string name="permission_granted">Uděleno</string>
-    <string name="permission_denied">Neuděleno</string>
-    <string name="permission_status_unavailable">Stav nedostupný</string>
+    <string name="permission_requested">Aplikace si o něj řekla</string>
+    <string name="permission_implicit">Přidal ho automaticky systém</string>
+    <string name="permission_granted">Povoleno</string>
+    <string name="permission_denied">Nepovoleno</string>
+    <string name="permission_status_unavailable">Nejde zjistit</string>
     <string name="permission_description_unavailable">Popis oprávnění není dostupný.</string>
     <string name="permission_camera">Umožňuje přístup ke kameře, například pro pořízení fotografie nebo videa.</string>
     <string name="permission_microphone">Umožňuje zaznamenávat zvuk z mikrofonu.</string>

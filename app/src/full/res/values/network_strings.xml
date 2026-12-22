@@ -37,5 +37,5 @@
     <string name="timeline_communication">aplikace: %1$d · servery: %2$d · z toho reklamní: %3$d</string>
     <string name="home_network_text">Které servery si aplikace vyhledávají</string>
     <!-- Replaces the shared text, which does not mention this feature. -->
-    <string name="scan_how_limits">Sken zjišťuje oprávnění a tvrzení vydavatelů. Detail aplikace může navíc ukázat objem přenesených dat, pokud to povolíš. Kameru, mikrofon a dotazy na servery sledujeme jen po tvém zapnutí. Obsah přenosu ani tvůj souhlas aplikace nezjišťuje.</string>
+    <string name="scan_how_limits">Kontrola zjišťuje povolené přístupy a co o nich píšou vydavatelé. Když to povolíš, uvidíš i to, kolik dat aplikace přenesly. Kameru, mikrofon a dotazy na servery sledujeme, jen když to zapneš. Co přesně aplikace posílají a s čím souhlasíš přímo v nich, nezjistíme.</string>
 </resources>

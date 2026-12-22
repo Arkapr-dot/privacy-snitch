@@ -3,7 +3,6 @@ package com.privacysnitch.app
 import android.Manifest
 import android.content.Context
 import android.os.Build
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -63,7 +62,8 @@ internal data class TimelineState(
     val usageAccess: Boolean,
     /** Null when the records could not be read. */
     val entries: List<TimelineEntry>?,
-    val communication: Map<LocalDate, String> = emptyMap()
+    val communication: Map<LocalDate, String> = emptyMap(),
+    val notificationsOff: Boolean = false
 )
 
 private fun Context.readTimeline(store: ObservationStore): TimelineState {
@@ -84,7 +84,8 @@ private fun Context.readTimeline(store: ObservationStore): TimelineState {
                 type = name?.let { types.getOrPut(it) { reader.typeOf(it) } } ?: AppType.UNKNOWN
             )
         },
-        communication = NetworkFeature.dailySummaries(this)
+        communication = NetworkFeature.dailySummaries(this),
+        notificationsOff = notificationsOff()
     )
 }
 
@@ -113,7 +114,10 @@ internal fun Timeline(modifier: Modifier, onBack: () -> Unit, onApp: (String) ->
     var consent by rememberSaveable { mutableStateOf(false) }
     if (consent) ConsentDialog(
         R.string.monitor_switch,
-        listOf(R.string.monitor_consent_what, R.string.monitor_consent_background, R.string.monitor_consent_keep),
+        listOfNotNull(
+            R.string.monitor_consent_what, R.string.monitor_consent_background, R.string.monitor_consent_keep,
+            R.string.consent_notifications.takeIf { Build.VERSION.SDK_INT >= 33 && context.notificationsOff() }
+        ),
         onAgree = { consent = false; turnOn() },
         onDismiss = { consent = false }
     )
@@ -256,9 +260,10 @@ private fun MonitorSwitch(state: TimelineState, onEnabled: (Boolean) -> Unit) {
             Switch(checked = state.enabled, onCheckedChange = null)
         }
         TimelineNote(R.string.monitor_explanation)
-        if (!state.usageAccess) {
-            TimelineNote(R.string.monitor_usage_access)
-            SettingsLink(R.string.data_usage_open_access, Settings.ACTION_USAGE_ACCESS_SETTINGS)
+        if (state.enabled && state.notificationsOff) NotificationsOff(R.string.monitor_notifications_off)
+        // Asked for only once it is of use.
+        if (state.enabled && !state.usageAccess) {
+            UsageAccessRequest(R.string.monitor_usage_access)
         }
     }
 }

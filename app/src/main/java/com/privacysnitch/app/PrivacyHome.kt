@@ -1,6 +1,5 @@
 package com.privacysnitch.app
 
-import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,7 +31,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.core.content.edit
 
 @Composable
 internal fun PrivacyHome(
@@ -50,6 +48,7 @@ internal fun PrivacyHome(
     onChanges: () -> Unit,
     onUnused: () -> Unit,
     onSharing: () -> Unit,
+    onIntroduction: () -> Unit,
     onPolicy: () -> Unit,
     onApp: (String) -> Unit
 ) {
@@ -60,6 +59,7 @@ internal fun PrivacyHome(
     val changes = rememberChanges()
     val changeStore = ChangeStore.get(LocalContext.current)
     val newChanges = changes?.changes.orEmpty().count { it.at > changeStore.seenAt }
+    val accessNeeded = if (rememberUsageAccess()) null else stringResource(R.string.home_needs_access)
     val snapshot = scanStatus.snapshot
     Page(stringResource(R.string.home_title), modifier) {
         LazyColumn(contentPadding = pagePadding(top = 16.dp, bottom = 16.dp)) {
@@ -70,22 +70,22 @@ internal fun PrivacyHome(
                     style = MaterialTheme.typography.headlineSmall
                 )
             }
-            item(key = "home_intro") { Introduction() }
             item(key = "home_scan") { ScanSummary(scanStatus, onScan) }
             item(key = "home_chart") {
                 HomeHeading(R.string.home_chart_title)
-                PermissionOverviewChart(snapshot?.reviews, onAccessGroup)
+                if (snapshot == null) {
+                    HomeNote(stringResource(if (scanStatus.failed) R.string.home_chart_no_data else R.string.home_chart_loading))
+                } else {
+                    HomeNote(stringResource(R.string.home_access_explained), Modifier.padding(bottom = 8.dp))
+                    PermissionOverviewChart(snapshot.reviews, onAccessGroup)
+                }
             }
             if (snapshot != null) {
                 val unclear = snapshot.reviews.filter { it.unclearAccess.isNotEmpty() }
                     .sortedByDescending { it.unclearAccess.size }
                 item(key = "home_apps") {
                     HomeHeading(R.string.home_apps)
-                    Text(
-                        stringResource(if (unclear.isEmpty()) R.string.home_unclear_none else R.string.home_unclear_text),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    HomeNote(stringResource(if (unclear.isEmpty()) R.string.home_unclear_none else R.string.home_unclear_text))
                 }
                 items(unclear.take(3), key = { it.app.packageName }) { review ->
                     AppListRow(review.app, onClick = { onApp(review.app.packageName) }) { UnclearAccess(review) }
@@ -106,25 +106,20 @@ internal fun PrivacyHome(
                 if (networkTitle != null && networkSummary != null) {
                     HomeLink(networkTitle, networkSummary, monitoring.network, onNetwork)
                 }
-                HomeLink(R.string.data_overview_title, R.string.home_data_text, null, onDataOverview)
+                HomeLink(R.string.data_overview_title, R.string.home_data_text, null, onDataOverview, needs = accessNeeded)
             }
             item(key = "home_more") {
                 HomeHeading(R.string.home_more)
-                HomeLink(R.string.unused_title, R.string.home_unused_text, null, onUnused)
+                HomeLink(R.string.unused_title, R.string.home_unused_text, null, onUnused, needs = accessNeeded)
                 HomeLink(R.string.phone_system_title, R.string.home_system_text, null, onPhoneSystem)
                 HomeLink(R.string.sharing_title, R.string.home_sharing_text, null, onSharing)
             }
-            item(key = "home_publisher") {
+            // Without the apps there is nothing to count yet.
+            if (snapshot != null) item(key = "home_publisher") {
                 HomeHeading(R.string.home_publisher)
-                if (snapshot != null) {
-                    Text(
-                        stringResource(R.string.home_sources, snapshot.withPublisherSources),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                HomeNote(stringResource(R.string.home_sources, snapshot.withPublisherSources))
             }
-            items(PublisherCategory.entries, key = { it.name }) { category ->
+            if (snapshot != null) items(PublisherCategory.entries, key = { it.name }) { category ->
                 Row(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         .clickable(role = Role.Button, onClick = { onFilter(category) })
@@ -148,6 +143,9 @@ internal fun PrivacyHome(
             }
             item(key = "home_explanation") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = onIntroduction) {
+                        Text(stringResource(R.string.intro_again))
+                    }
                     TextButton(onClick = { showHow = true }) {
                         Text(stringResource(R.string.scan_how))
                     }
@@ -157,21 +155,6 @@ internal fun PrivacyHome(
                 }
             }
         }
-    }
-}
-
-/** Says once, on the first start, what the app is for. */
-@Composable
-private fun Introduction() {
-    val context = LocalContext.current
-    val settings = remember { context.getSharedPreferences("home", Context.MODE_PRIVATE) }
-    var shown by remember { mutableStateOf(!settings.getBoolean("introduced", false)) }
-    if (!shown) return
-    Column(Modifier.padding(bottom = 12.dp)) {
-        Text(stringResource(R.string.intro_text), style = MaterialTheme.typography.bodyMedium)
-        LinkButton(
-            onClick = { settings.edit { putBoolean("introduced", true) }; shown = false }
-        ) { Text(stringResource(R.string.intro_close)) }
     }
 }
 
@@ -188,7 +171,7 @@ private fun rememberMonitoring(): Monitoring {
 
 /** A feature with one line about what it answers. [on] is null for features without a switch. */
 @Composable
-private fun HomeLink(title: Int, text: Int, on: Boolean?, onClick: () -> Unit, news: String? = null) {
+private fun HomeLink(title: Int, text: Int, on: Boolean?, onClick: () -> Unit, news: String? = null, needs: String? = null) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             .clickable(role = Role.Button, onClick = onClick)
@@ -207,6 +190,7 @@ private fun HomeLink(title: Int, text: Int, on: Boolean?, onClick: () -> Unit, n
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            if (needs != null) Text(needs, style = MaterialTheme.typography.labelMedium)
             if (news != null) Text(news, style = MaterialTheme.typography.labelLarge)
         }
         if (on != null) Text(
@@ -215,6 +199,11 @@ private fun HomeLink(title: Int, text: Int, on: Boolean?, onClick: () -> Unit, n
             color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+}
+
+@Composable
+private fun HomeNote(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

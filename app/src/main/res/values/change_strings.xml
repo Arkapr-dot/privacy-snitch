@@ -29,7 +29,7 @@
     <string name="unused_none">Nenašli jsme žádnou staženou aplikaci s citlivým přístupem, kterou by 30 dní nikdo neotevřel.</string>
     <string name="unused_too_early">Android zatím nemá záznamy o používání za 30 dní. Zkus to později.</string>
     <string name="unused_failed">Záznamy o používání se nepodařilo načíst.</string>
-    <string name="unused_access_needed">Kdy kdo aplikaci naposledy otevřel, řekne Android jen po povolení přístupu k údajům o používání. Nic z toho neopustí telefon.</string>
+    <string name="unused_access_needed">Kdy byla která aplikace naposledy otevřená, řekne Android jen s tvým povolením.</string>
     <string name="unused_last_opened">Naposledy otevřená %1$s</string>
     <string name="unused_never_opened">Od %1$s, kam záznamy sahají, neotevřená</string>
     <string name="unused_access">Má povoleno: %1$s</string>

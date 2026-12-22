@@ -3,14 +3,12 @@ package com.privacysnitch.app
 import android.app.AppOpsManager
 import android.app.usage.NetworkStats
 import android.app.usage.NetworkStatsManager
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Process
-import android.provider.Settings
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -137,8 +135,7 @@ internal fun DataUsageContent(state: DataUsageState) {
             DataUsageState.Loading -> DataUsageNote(R.string.permission_loading)
             DataUsageState.Failed -> DataUsageNote(R.string.data_usage_failed)
             DataUsageState.AccessNeeded -> {
-                DataUsageNote(R.string.data_usage_access)
-                SettingsLink(R.string.data_usage_open_access, Settings.ACTION_USAGE_ACCESS_SETTINGS)
+                UsageAccessRequest(R.string.usage_access_for_data)
             }
             is DataUsageState.Ready -> {
                 val usage = state.usage
@@ -174,15 +171,8 @@ internal fun SettingsLink(label: Int, action: String, packageName: String? = nul
     var failed by remember(action, packageName) { mutableStateOf(false) }
     LinkButton(
         onClick = {
-            failed = try {
-                val target = packageName?.let { Uri.fromParts("package", it, null) }
-                context.startActivity(Intent(action, target))
-                false
-            } catch (_: ActivityNotFoundException) {
-                true
-            } catch (_: SecurityException) {
-                true
-            }
+            val target = packageName?.let { Uri.fromParts("package", it, null) }
+            failed = !context.openFirst(listOf(Intent(action, target)))
         }
     ) {
         Text(stringResource(label))

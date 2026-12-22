@@ -78,16 +78,17 @@ class DeviceTest {
         snitch.shell("pm clear ${Snitch.PACKAGE}")
         SystemClock.sleep(3000)
         prepare()
-        snitch.open()
-        snitch.waitFor(By.text(snitch.text("intro_text")))
-        snitch.screenshot("introduction")
-        snitch.act(By.text(snitch.text("intro_close"))) { click() }
-        assertTrue(snitch.device.wait(Until.gone(By.text(snitch.text("intro_text"))), Snitch.TIMEOUT))
+        assertTrue("A new installation starts without the introduction", snitch.start())
+        for (title in listOf("intro_purpose_title", "intro_limits_title", "intro_control_title")) {
+            snitch.waitFor(By.text(snitch.text(title)))
+            snitch.screenshot(title)
+            snitch.act(By.text(snitch.text(if (title == "intro_control_title") "intro_done" else "intro_next"))) { click() }
+        }
+        snitch.waitFor(By.text(snitch.text("home_title")))
 
         snitch.device.pressHome()
         snitch.shell("am force-stop ${Snitch.PACKAGE}")
-        snitch.open()
-        assertNull("The introduction came back", snitch.device.findObject(By.text(snitch.text("intro_text"))))
+        assertFalse("The introduction came back", snitch.start())
     }
 
     @Test
@@ -168,6 +169,13 @@ class DeviceTest {
         snitch.tap(By.text(snitch.text("data_usage_open_access")))
         assertTrue(snitch.device.wait({ it.currentPackageName != Snitch.PACKAGE }, Snitch.TIMEOUT))
         snitch.screenshot("usage-access-settings")
+        // Coming back without allowing it says that nothing else is affected.
+        repeat(3) {
+            if (snitch.device.currentPackageName != Snitch.PACKAGE) snitch.device.pressBack()
+            snitch.device.wait({ it.currentPackageName == Snitch.PACKAGE }, 3000)
+        }
+        snitch.scrollTo(By.text(snitch.text("usage_access_refused")))
+        snitch.screenshot("usage-access-refused")
     }
 
     @Test
@@ -340,7 +348,6 @@ class OneVisitTest {
         snitch.usageAccess(true)
         snitch.allowNotifications()
         snitch.open()
-        snitch.act(By.text(snitch.text("intro_close"))) { click() }
         snitch.screenshot("home")
         for (page in listOf(
             "phone_system_title", "timeline_title", "sharing_title", "data_overview_title", "privacy_policy_open", "home_show_all"

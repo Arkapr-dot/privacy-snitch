@@ -74,7 +74,7 @@ internal fun PermissionReport(
                     }
                     report == null -> item {
                         val message = if (result.exceptionOrNull() is PackageManager.NameNotFoundException)
-                            R.string.phone_app_unavailable else R.string.phone_access_unknown
+                            R.string.phone_app_unavailable else R.string.detail_failed
                         Text(stringResource(message), Modifier.padding(20.dp))
                     }
                     else -> {

@@ -33,6 +33,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
@@ -40,15 +43,20 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Null [changes] mean that they could not be read. */
-internal data class ChangesState(val dailyCheck: Boolean, val changes: List<AppChange>?)
+internal data class ChangesState(val dailyCheck: Boolean, val changes: List<AppChange>?, val notificationsOff: Boolean = false)
 
 @Composable
 internal fun rememberChanges(): ChangesState? {
     val context = LocalContext.current
     val store = remember { ChangeStore.get(context) }
     val revision by store.revision.collectAsState()
-    val state by produceState<ChangesState?>(null, revision) {
-        value = withContext(Dispatchers.IO) { ChangesState(store.dailyCheck, store.recent(System.currentTimeMillis())) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val state by produceState<ChangesState?>(null, revision, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            value = withContext(Dispatchers.IO) {
+                ChangesState(store.dailyCheck, store.recent(System.currentTimeMillis()), context.notificationsOff())
+            }
+        }
     }
     return state
 }
@@ -67,7 +75,11 @@ internal fun ChangesScreen(modifier: Modifier, onBack: () -> Unit, onApp: (Strin
     val askForNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     var consent by rememberSaveable { mutableStateOf(false) }
     if (consent) ConsentDialog(
-        R.string.daily_check, listOf(R.string.daily_check_consent_what, R.string.daily_check_consent_keep),
+        R.string.daily_check,
+        listOfNotNull(
+            R.string.daily_check_consent_what, R.string.daily_check_consent_keep,
+            R.string.consent_notifications.takeIf { Build.VERSION.SDK_INT >= 33 && context.notificationsOff() }
+        ),
         onAgree = {
             consent = false
             store.dailyCheck = true
@@ -115,7 +127,10 @@ internal fun ChangesContent(
                 return@Column
             }
             LazyColumn(contentPadding = pagePadding()) {
-                item(key = "daily") { DailyCheckSwitch(state.dailyCheck, onDailyCheck) }
+                item(key = "daily") {
+                    DailyCheckSwitch(state.dailyCheck, onDailyCheck)
+                    if (state.dailyCheck && state.notificationsOff) NotificationsOff(R.string.daily_check_notifications_off)
+                }
                 if (checks.isEmpty()) item(key = "empty") {
                     ChangeNote(
                         if (state.changes == null) R.string.records_unreadable else R.string.changes_empty,
