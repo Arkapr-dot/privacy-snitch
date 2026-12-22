@@ -99,9 +99,13 @@ internal fun UnusedAppsContent(state: UnusedState?, modifier: Modifier, onBack: 
     Surface(modifier.fillMaxSize(), color = Color.White) {
         Column {
             ScreenHeader(stringResource(R.string.unused_title), onBack)
+            if (state == null) {
+                // Outside the list, which would otherwise forget its place when the user returns from an app.
+                UnusedNote(stringResource(R.string.permission_loading), Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+                return@Column
+            }
             LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)) {
                 when (state) {
-                    null -> item { UnusedNote(stringResource(R.string.permission_loading)) }
                     UnusedState.Failed -> item { UnusedNote(stringResource(R.string.unused_failed)) }
                     UnusedState.TooEarly -> item { UnusedNote(stringResource(R.string.unused_too_early)) }
                     UnusedState.AccessNeeded -> item {
