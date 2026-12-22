@@ -1,0 +1,117 @@
+name: Emulators
+
+on:
+  push:
+    branches: [main, claude/project-thread-j4b5yp]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emulators-${{ github.ref }}
+  # A run takes a while, so a new push waits instead of throwing the results away.
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('gradle/**', '**/*.gradle.kts') }}
+          restore-keys: gradle-
+      - name: Build and run unit tests
+        run: |
+          export JAVA_HOME=$JAVA_HOME_25_X64
+          # The plugin portal sometimes fails for a moment.
+          # Gradle remembers a plugin as missing, so every retry asks again.
+          ./gradlew --no-daemon help || for pause in 15 30 60 120; do
+            sleep $pause
+            ./gradlew --no-daemon --refresh-dependencies help && break
+          done
+          ./gradlew --no-daemon :app:testPlayDebugUnitTest :app:testFullDebugUnitTest \
+            :app:assemblePlayDebug :app:assemblePlayDebugAndroidTest :app:assembleFullDebug \
+            :app:assemblePlayPreview :app:assembleFullPreview \
+            :emulator:assembleDebug :emulator:assembleDebugAndroidTest
+          mkdir apks
+          find app/build/outputs/apk emulator/build/outputs/apk -name '*.apk' -exec cp {} apks/ \;
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apks
+          path: apks
+          retention-days: 3
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # Android 8, 9, 10, 11, 12, 13, 14, 15, 16 and 17.
+        api: ['26', '28', '29', '30', '31', '33', '34', '35', '36', '37.0', '37.2']
+        build: [debug, preview]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apks
+          path: apks
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - id: tests
+        continue-on-error: true
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          API: ${{ matrix.api }} ${{ matrix.build }}
+          BUILD: ${{ matrix.build }}
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disk-size: 8G
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: emulator/run.sh apks results
+      # Android 17 sometimes crashes right after booting, before any test starts. Only that is repeated.
+      - id: start
+        if: steps.tests.outcome == 'failure'
+        run: |
+          if [ -e results/started ]; then
+            echo "::error::Tests failed, see the step above"
+            exit 1
+          fi
+      - if: steps.start.outcome == 'success'
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          API: ${{ matrix.api }} ${{ matrix.build }}
+          BUILD: ${{ matrix.build }}
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disk-size: 8G
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: emulator/run.sh apks results
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: results-api-${{ matrix.api }}-${{ matrix.build }}
+          path: results
+          retention-days: 7

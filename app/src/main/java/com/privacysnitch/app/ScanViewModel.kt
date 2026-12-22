@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import java.text.Collator
 import java.time.Instant
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -25,10 +26,7 @@ internal data class ScanSnapshot(
     val completedAt: Instant,
 ) {
     val publisherOverview = PrivacyOverview(reviews.map { it.app })
-    val withPublisherSources = reviews.count { (app, _, _) ->
-        publisherCatalog[app.packageName].orEmpty().isNotEmpty() ||
-            publisherAccessCatalog[app.packageName].orEmpty().isNotEmpty()
-    }
+    val withPublisherSources = reviews.count { hasPublisherSources(it.app.packageName) }
     val unknownPermissions = reviews.count { it.hasUnknownPermissions }
     fun withPackage(packageName: String, replacement: AppReview?): ScanSnapshot {
         val existing = reviews.find { it.app.packageName == packageName } ?: return this
@@ -46,6 +44,7 @@ internal data class ScanStatus(
     val failed: Boolean = false
 )
 
+/** Keeps a repeated scan visible. The first one shows its results as soon as they are ready. */
 private const val MIN_SCAN_VISIBLE_MS = 700L
 
 internal class ScanViewModel(application: Application) : AndroidViewModel(application) {
@@ -56,9 +55,8 @@ internal class ScanViewModel(application: Application) : AndroidViewModel(applic
 
     fun refreshReport(packageName: String) = viewModelScope.async {
         packageReads.withLock {
-            val manager = getApplication<Application>().packageManager
             val result = try {
-                Result.success(withContext(Dispatchers.IO) { manager.readAppPermissionReport(packageName) })
+                Result.success(withContext(Dispatchers.IO) { getApplication<Application>().readAppPermissionReport(packageName) })
             } catch (missing: PackageManager.NameNotFoundException) {
                 Result.failure(missing)
             } catch (cancelled: CancellationException) {
@@ -85,18 +83,22 @@ internal class ScanViewModel(application: Application) : AndroidViewModel(applic
     fun scan(locale: Locale) {
         if (status.running) return
         val startedAt = SystemClock.elapsedRealtime()
-        status = status.copy(running = true, done = 0, total = null)
+        val repeated = status.snapshot != null
+        status = status.copy(running = true, done = 0, total = null, failed = false)
         val app = getApplication<Application>()
         viewModelScope.launch {
             packageReads.withLock {
                 try {
                     val snapshot = withContext(Dispatchers.IO) {
-                        var lastProgress = 0L
-                        val reviews = app.packageManager.findAppReviews(app.packageName) { done, total ->
+                        val lastProgress = AtomicLong()
+                        val reviews = app.findAppReviews { done, total ->
                             val now = SystemClock.elapsedRealtime()
-                            if (done == 0 || done == total || now - lastProgress >= 100L) {
-                                lastProgress = now
-                                withContext(Dispatchers.Main) { status = status.copy(done = done, total = total) }
+                            if (done == 0 || done == total || now - lastProgress.get() >= 100L) {
+                                lastProgress.set(now)
+                                // The scan does not wait for the screen, which is busy while the app opens.
+                                viewModelScope.launch {
+                                    if (status.running && done >= status.done) status = status.copy(done = done, total = total)
+                                }
                             }
                         }.sortedWith(
                             compareBy<AppReview, String>(Collator.getInstance(locale)) { it.app.label }
@@ -105,7 +107,7 @@ internal class ScanViewModel(application: Application) : AndroidViewModel(applic
                         ScanSnapshot(reviews, Instant.now())
                     }
                     val remaining = MIN_SCAN_VISIBLE_MS - (SystemClock.elapsedRealtime() - startedAt)
-                    if (remaining > 0) delay(remaining)
+                    if (repeated && remaining > 0) delay(remaining)
                     status = ScanStatus(snapshot = snapshot)
                 } catch (cancelled: CancellationException) {
                     throw cancelled

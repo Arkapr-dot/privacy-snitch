@@ -1,11 +1,14 @@
 package com.privacysnitch.app
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
@@ -16,6 +19,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -27,6 +31,19 @@ internal fun ScreenBackButton(onBack: () -> Unit) {
         onClick = onBack,
         modifier = Modifier.padding(start = 8.dp).semantics { contentDescription = label }
     ) { BackArrow() }
+}
+
+/** The top of every screen except home: the way back and the title in one line. */
+@Composable
+internal fun ScreenHeader(title: String, onBack: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        ScreenBackButton(onBack)
+        Text(
+            title,
+            modifier = Modifier.padding(end = 20.dp).semantics { heading() },
+            style = MaterialTheme.typography.headlineSmall
+        )
+    }
 }
 
 @Composable

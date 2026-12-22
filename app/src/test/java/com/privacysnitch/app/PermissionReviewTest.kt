@@ -8,7 +8,7 @@ import org.junit.Test
 import java.time.Instant
 
 class PermissionReviewTest {
-    private fun grant(name: String, value: Boolean?, implicit: Boolean = false) =
+    private fun grant(name: String, value: Boolean?, implicit: Boolean? = false) =
         PermissionGrant(name, value, implicit)
 
     @Test
@@ -106,5 +106,136 @@ class PermissionReviewTest {
         assertTrue(catalog.apps.single().summaryFindings().isEmpty())
         assertEquals(1, catalog.coverage(PublisherCategory.BROWSING).evaluatedCount)
         assertTrue(catalog.coverage(PublisherCategory.BROWSING).matches.isEmpty())
+    }
+
+    @Test
+    fun personalDataPermissionsCountAsSensitive() {
+        val expected = mapOf(
+            permission.READ_SMS to R.string.review_sms,
+            permission.READ_CALL_LOG to R.string.review_call_log,
+            permission.READ_PHONE_STATE to R.string.review_phone,
+            permission.READ_CALENDAR to R.string.review_calendar,
+            permission.BODY_SENSORS to R.string.review_body
+        )
+        for ((name, label) in expected) {
+            assertEquals(label, summarizeSensitiveAccess(listOf(grant(name, true)), 34, 34).single().grantedLabel)
+            assertEquals(null, summarizeSensitiveAccess(listOf(grant(name, false)), 34, 34).single().grantedLabel)
+        }
+    }
+
+    @Test
+    fun sentLayerSaysWhenItCoversOnlyWifiOrSeveralApps() {
+        fun ready(sent: Long, shared: Boolean) =
+            DataUsageState.Ready(DataUsage(sent, 0, 0), includesMobile = false, sharedUid = shared).evidence()
+        assertEquals(SentEvidence.NothingRecorded(wifiOnly = true), ready(0, shared = false))
+        assertEquals(SentEvidence.Volume(3, wifiOnly = true, sharedUid = true), ready(3, shared = true))
+    }
+
+    @Test
+    fun settingsSwitchDecidesSpecialAccessAndUnreadableSwitchStaysUnknown() {
+        fun special(flag: Boolean?, switch: AccessSwitch) =
+            resolveGrant(flag, specialAccess = true, legacyTarget = false, switch = switch)
+        assertEquals(true, special(false, AccessSwitch.ON))
+        assertEquals(false, special(true, AccessSwitch.OFF))
+        assertEquals(false, special(false, AccessSwitch.DEFAULT))
+        assertEquals(true, special(true, AccessSwitch.DEFAULT))
+        for (flag in listOf(true, false)) {
+            assertEquals(null, special(flag, AccessSwitch.UNREADABLE))
+            assertEquals(null, special(flag, AccessSwitch.NONE))
+        }
+        assertEquals(false, resolveGrant(false, specialAccess = false, legacyTarget = false, switch = AccessSwitch.NONE))
+    }
+
+    @Test
+    fun appsForOldAndroidKeepTheGrantFlagAfterTheUserTurnsAccessOff() {
+        fun legacy(switch: AccessSwitch) = resolveGrant(true, specialAccess = false, legacyTarget = true, switch = switch)
+        assertEquals(false, legacy(AccessSwitch.OFF))
+        assertEquals(true, legacy(AccessSwitch.ON))
+        assertEquals(null, legacy(AccessSwitch.UNREADABLE))
+        assertEquals(true, legacy(AccessSwitch.NONE))
+    }
+
+    @Test
+    fun everyHealthConnectPermissionCountsAndIsUnknownBeforeAndroid14() {
+        val sleep = "android.permission.health.READ_SLEEP"
+        assertEquals(null, resolveHealthGrant(sleep, granted = false, sdk = 33))
+        assertEquals(false, resolveHealthGrant(sleep, granted = false, sdk = 34))
+        assertEquals(false, resolveHealthGrant(permission.CAMERA, granted = false, sdk = 33))
+        for (name in listOf(sleep, "android.permission.health.WRITE_MENSTRUATION")) {
+            assertEquals(R.string.review_health, summarizeSensitiveAccess(listOf(grant(name, true)), 34, 34).single().grantedLabel)
+        }
+        assertTrue(summarizeSensitiveAccess(listOf(grant("android.permission.health.START_ONBOARDING", true)), 36, 36).isEmpty())
+    }
+
+    @Test
+    fun accountsAudioAllFilesAndNearbyAccessAreNotOverlooked() {
+        val expected = mapOf(
+            permission.GET_ACCOUNTS to R.string.review_accounts,
+            permission.PACKAGE_USAGE_STATS to R.string.review_usage,
+            PermissionNames.READ_MEDIA_AUDIO to R.string.review_audio_files,
+            PermissionNames.MANAGE_EXTERNAL_STORAGE to R.string.review_all_files,
+            PermissionNames.NEARBY_WIFI_DEVICES to R.string.review_nearby
+        )
+        for ((name, label) in expected) {
+            assertEquals(name, label, summarizeSensitiveAccess(listOf(grant(name, true)), 34, 34).single().grantedLabel)
+        }
+    }
+
+    @Test
+    fun backgroundLocationIsPartOfTheLocationSummary() {
+        val background = grant(PermissionNames.ACCESS_BACKGROUND_LOCATION, true)
+        val fine = grant(permission.ACCESS_FINE_LOCATION, true)
+        val coarse = grant(permission.ACCESS_COARSE_LOCATION, true)
+        fun label(vararg grants: PermissionGrant) = summarizeSensitiveAccess(grants.toList(), 34, 34).single().grantedLabel
+        assertEquals(R.string.review_precise_location_background, label(fine, coarse, background))
+        assertEquals(R.string.review_approximate_location_background, label(coarse, background))
+        assertEquals(R.string.review_precise_location, label(fine, coarse, background.copy(granted = false)))
+    }
+
+    @Test
+    fun enabledServicesCountOnlyForTheirOwnAppAndUnreadableStaysUnknown() {
+        val app = AnalyzableApp("test.reader", "Reader")
+        val services = EnabledServices(accessibility = setOf("test.reader"), notifications = emptySet())
+        val review = buildAppReview(app, emptyList(), 34, 34, services.accessFor(app.packageName))
+        assertEquals(HomeAccessGroup.GRANTED, review.homeAccessGroup())
+        assertEquals(PermissionCategory.ACCESSIBILITY, review.enabledServices().single().category)
+        assertTrue(services.accessFor("test.other").isEmpty())
+        val unread = buildAppReview(app, emptyList(), 34, 34, EnabledServices(null, emptySet()).accessFor(app.packageName))
+        assertEquals(HomeAccessGroup.UNKNOWN, unread.homeAccessGroup())
+    }
+
+    @Test
+    fun dataUsageAddsUpOnlyTheChosenAppAndSeparatesBackground() {
+        val samples = listOf(
+            DataUsageSample(uid = 10, sent = 5, received = 50, foreground = true),
+            DataUsageSample(uid = 10, sent = 7, received = 70, foreground = false),
+            DataUsageSample(uid = 11, sent = 900, received = 900, foreground = false)
+        )
+        assertEquals(DataUsage(sent = 12, received = 120, sentInBackground = 7), summarizeDataUsage(10, samples))
+        assertEquals(DataUsage(0, 0, 0), summarizeDataUsage(12, samples))
+    }
+
+    @Test
+    fun sentLayerSeparatesNotCheckedFromNothingRecorded() {
+        fun ready(sent: Long, received: Long) =
+            DataUsageState.Ready(DataUsage(sent, received, 0), includesMobile = true, sharedUid = false).evidence()
+        fun volume(sent: Long) = SentEvidence.Volume(sent, wifiOnly = false, sharedUid = false)
+        assertEquals(SentEvidence.NotChecked, DataUsageState.AccessNeeded.evidence())
+        assertEquals(SentEvidence.Unavailable, DataUsageState.Failed.evidence())
+        assertEquals(SentEvidence.NothingRecorded(wifiOnly = false), ready(0, 0))
+        assertEquals(volume(0), ready(0, 5))
+        assertEquals(volume(7), ready(7, 5))
+    }
+
+    @Test
+    fun everyCatalogEntryKeepsItsSource() {
+        val sources = publisherCatalog.values.flatten().map { it.source } +
+            publisherAccessCatalog.values.flatten().map { it.source } +
+            publisherDataCatalog.values.flatten().map { it.source }
+        for (source in sources) {
+            assertTrue(source.url.startsWith("https://"))
+            assertTrue(source.passage.isNotBlank())
+            assertTrue(source.documentDate == null || source.documentDate <= source.verifiedOn)
+        }
     }
 }

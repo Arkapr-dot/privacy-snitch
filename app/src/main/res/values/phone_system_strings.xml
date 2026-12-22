@@ -2,22 +2,19 @@
 <resources>
     <string name="phone_system_title">Telefon a systém</string>
     <string name="phone_system_device">Informace o zařízení</string>
-    <string name="phone_system_android_source">Zjištěno z Android API</string>
     <string name="phone_system_manufacturer">Výrobce</string>
     <string name="phone_system_model">Model</string>
     <string name="phone_system_os_version">Verze Androidu</string>
-    <string name="phone_system_api_level">Úroveň API</string>
     <string name="phone_system_patch">Datum bezpečnostní záplaty</string>
     <string name="phone_system_unavailable">Nedostupné</string>
     <string name="phone_system_apps">Systémové aplikace</string>
     <string name="phone_system_visibility">Přehled zahrnuje systémové aplikace, které Android zpřístupní. Seznam může být neúplný.</string>
     <string name="phone_system_builtin">Systémová aplikace</string>
-    <string name="phone_system_updated">Aktualizovaná systémová aplikace</string>
     <string name="phone_system_grants">Udělená oprávnění: %1$d</string>
     <string name="phone_system_partial_grants">Potvrzená udělená oprávnění: %1$d · neúplné údaje</string>
     <string name="phone_system_grants_unknown">Stav oprávnění neznámý</string>
     <string name="phone_system_loading">Načítám systémové aplikace…</string>
     <string name="phone_system_apps_empty">Android nezpřístupnil žádné systémové aplikace.</string>
     <string name="phone_system_apps_failed">Seznam systémových aplikací se nepodařilo načíst.</string>
-    <string name="phone_system_limits">Udělené oprávnění znamená možnost přístupu. Tato verze nepodporuje sledování skutečných přístupů ani síťové komunikace.</string>
+    <string name="phone_system_limits">Udělené oprávnění znamená možnost přístupu, ne že ho aplikace použila.</string>
 </resources>

@@ -50,7 +50,7 @@ internal fun StaleScanNotice(completedAt: java.time.Instant) {
     )
 }
 
-private val scanDateFormatter = DateTimeFormatter.ofPattern("d. M. yyyy HH:mm", Locale.forLanguageTag("cs"))
+internal val scanDateFormatter = DateTimeFormatter.ofPattern("d. M. yyyy HH:mm", Locale.forLanguageTag("cs"))
 
 @Composable
 internal fun ScanSummary(status: ScanStatus, onScan: () -> Unit) {

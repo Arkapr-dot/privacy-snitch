@@ -1,5 +1,6 @@
 package com.privacysnitch.app
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,12 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -56,23 +51,12 @@ internal fun coverageLabel(coverage: CategoryCoverage?): String = when {
     )
 }
 
+/** Without a link to the source: in a row that opens the app, a tap on it would lead elsewhere. */
 @Composable
-internal fun PublisherReason(finding: PublisherFinding) {
-    val reason = stringResource(finding.shortReason)
-    val sourceLabel = stringResource(R.string.publisher_open_source, stringResource(finding.source.title))
-    val linkStyle = SpanStyle(
-        color = MaterialTheme.colorScheme.primary,
-        textDecoration = TextDecoration.Underline
-    )
+private fun PublisherReason(finding: PublisherFinding) {
     Text(
-        buildAnnotatedString {
-            append(reason)
-            append(" · ")
-            withLink(LinkAnnotation.Url(finding.source.url, TextLinkStyles(style = linkStyle))) {
-                append(sourceLabel)
-            }
-        },
-        style = MaterialTheme.typography.bodyMedium,
+        statementText(finding.shortReason, finding),
+        style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }
@@ -87,11 +71,51 @@ internal fun PublisherFindingRow(finding: PublisherFinding) {
             stringResource(R.string.publisher_absence_heading, stringResource(finding.category.reason))
         } else stringResource(finding.category.title)
         Text(title, style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(finding.explanation))
+        Text(statementText(finding.explanation, finding))
+        if (finding.namedRecipients != null) {
+            Text(stringResource(R.string.policy_named_recipients, finding.namedRecipients))
+        }
         PublisherSourceDetails(finding.source)
         HorizontalDivider()
     }
 }
+
+@Composable
+internal fun DataDeclarationRow(declaration: DataDeclaration) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(stringResource(declaration.data.title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.data_purposes, joinedTitles(declaration.purposes.map { it.title })))
+        Text(stringResource(R.string.data_recipients, joinedTitles(declaration.recipients.map { it.title })))
+        if (declaration.namedRecipients != null) {
+            Text(stringResource(R.string.policy_named_recipients, declaration.namedRecipients))
+        }
+        declaration.condition.note?.let { Text(stringResource(it)) }
+        PublisherSourceDetails(declaration.source)
+        HorizontalDivider()
+    }
+}
+
+@Composable
+private fun joinedTitles(titles: List<Int>): String =
+    if (titles.isEmpty()) stringResource(R.string.data_not_stated)
+    else titles.map { stringResource(it) }.joinToString()
+
+@Composable
+private fun sourceTitle(source: PublisherSource): String = shared(source.title, source.publisher)
+
+@Composable
+private fun statementText(@StringRes text: Int, finding: PublisherFinding): String {
+    val statement = shared(text, finding.source.publisher)
+    val condition = finding.condition.note?.let { stringResource(it) }
+    return if (condition == null) statement else "$statement $condition"
+}
+
+@Composable
+private fun shared(@StringRes text: Int, publisher: String?): String =
+    if (publisher == null) stringResource(text) else stringResource(text, publisher)
 
 @Composable
 internal fun PublisherSourceDetails(source: PublisherSource) {
@@ -122,7 +146,7 @@ internal fun PublisherSourceDetails(source: PublisherSource) {
         },
         contentPadding = PaddingValues(0.dp)
     ) {
-        Text(stringResource(R.string.publisher_open_source, stringResource(source.title)))
+        Text(stringResource(R.string.publisher_open_source, sourceTitle(source)))
     }
     if (cannotOpen) Text(stringResource(R.string.publisher_source_error))
 }

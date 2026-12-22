@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_google">Zásady soukromí Google</string>
+    <string name="source_spotify">Zásady soukromí Spotify (verze pro USA)</string>
+    <string name="source_netflix">Prohlášení o soukromí Netflix</string>
+    <string name="source_firefox">Oznámení o soukromí Firefox</string>
+    <string name="source_telegram">Zásady soukromí Telegram</string>
+    <string name="source_whatsapp">Zásady soukromí WhatsApp (EHP)</string>
+    <string name="finding_google_ads">Google uvádí, že podle tvého nastavení může zobrazovat reklamy přizpůsobené zájmům a aktivitě ve službách Google.</string>
+    <string name="finding_google_ads_short">Google může podle nastavení personalizovat reklamy.</string>
+    <string name="finding_youtube_activity">Google uvádí, že mezi údaje o aktivitě mohou patřit videa, která sleduješ.</string>
+    <string name="finding_youtube_activity_short">Google může shromažďovat údaje o sledovaných videích.</string>
+    <string name="finding_google_search">Google uvádí, že mezi údaje o aktivitě mohou patřit výrazy, které vyhledáváš.</string>
+    <string name="finding_google_search_short">Google může shromažďovat vyhledávané výrazy.</string>
+    <string name="finding_spotify_targeting">Spotify uvádí, že při přizpůsobené reklamě používá údaje o tobě, aby reklamy byly relevantnější. V zásadách popisuje i možnosti nastavení.</string>
+    <string name="finding_spotify_targeting_short">Spotify může používat údaje o tobě k přizpůsobení reklam.</string>
+    <string name="finding_spotify_sharing">Spotify uvádí, že může poskytovat údaje reklamním partnerům kvůli relevantnější reklamě. U uživatelů mladších 18 let to podle zásad nedělá.</string>
+    <string name="finding_spotify_sharing_short">Spotify může poskytovat údaje reklamním partnerům, podle zásad ne u uživatelů do 18 let.</string>
+    <string name="finding_spotify_activity">Spotify uvádí mezi údaji o používání například vyhledávání, historii poslechu a vytvořené playlisty.</string>
+    <string name="finding_spotify_activity_short">Spotify shromažďuje údaje o používání, například historii poslechu.</string>
+    <string name="finding_netflix_targeting">Netflix uvádí, že některým uživatelům může zobrazovat reklamy vybrané podle jejich aktivity ve službách třetích stran. Pokud se tě to týká, najdeš volbu v nastavení soukromí profilu.</string>
+    <string name="finding_netflix_targeting_short">Netflix může některým uživatelům zobrazovat behaviorální reklamy.</string>
+    <string name="finding_netflix_sharing">Netflix uvádí, že může některé osobní údaje předat reklamním společnostem, například kvůli výběru a měření reklam.</string>
+    <string name="finding_netflix_sharing_short">Netflix může předat některé údaje reklamním společnostem.</string>
+    <string name="finding_netflix_activity">Netflix uvádí, že shromažďuje například historii sledování a hraní a vyhledávání ve službě.</string>
+    <string name="finding_netflix_activity_short">Netflix shromažďuje historii sledování a vyhledávání.</string>
+    <string name="finding_firefox_sharing">Mozilla uvádí, že údaje z reklam na stránce nového panelu může předat reklamním partnerům v souhrnné nebo deidentifikované podobě.</string>
+    <string name="finding_firefox_sharing_short">Mozilla může partnerům předat souhrnné nebo deidentifikované údaje z nového panelu.</string>
+    <string name="finding_firefox_activity">Mozilla uvádí, že údaje o interakcích popisují například počet otevřených panelů nebo na co klepneš. Sběr lze v nastavení změnit.</string>
+    <string name="finding_firefox_activity_short">Mozilla může shromažďovat údaje o interakcích, sběr lze změnit v nastavení.</string>
+    <string name="finding_telegram_targeting">Telegram uvádí, že reklamy ve velkých veřejných kanálech a ve veřejném vyhledávání mohou cílit na zemi a město odhadnuté podle předvolby telefonního čísla nebo IP adresy. Obsah soukromých chatů a seznam kontaktů pro cílení podle zásad nepoužívá.</string>
+    <string name="finding_telegram_targeting_short">Telegram může cílit reklamy ve veřejných kanálech podle přibližné země a města.</string>
+    <string name="finding_whatsapp_activity">WhatsApp uvádí, že shromažďuje informace o používání služby, včetně toho, jak ji používáš a jak komunikuješ s ostatními.</string>
+    <string name="finding_whatsapp_activity_short">WhatsApp shromažďuje informace o používání služby.</string>
+    <string name="finding_maps_location">Google uvádí, že při používání svých služeb shromažďuje informace o poloze, například kvůli navigaci. Zásady platí pro všechny služby Google, Mapy výslovně neuvádějí.</string>
+</resources>

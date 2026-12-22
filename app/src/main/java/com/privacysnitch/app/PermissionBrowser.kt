@@ -18,7 +18,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.repeatOnLifecycle
 
 @Composable
-internal fun ComponentActivity.PermissionBrowser(modifier: Modifier) {
+internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, timelineRequests: Int) {
     var page by rememberSaveable { mutableStateOf(PrivacyPage.HOME) }
     var filter by rememberSaveable { mutableStateOf(PublisherCategory.BROWSING) }
     var accessGroup by rememberSaveable { mutableStateOf(HomeAccessGroup.GRANTED) }
@@ -30,6 +30,15 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier) {
     val overview = status.snapshot?.publisherOverview
     LaunchedEffect(scan) {
         if (scan.status.snapshot == null && !scan.status.failed) scan.scan(locale)
+    }
+
+    var handledRequests by rememberSaveable { mutableStateOf(0) }
+    LaunchedEffect(timelineRequests) {
+        if (timelineRequests > handledRequests) {
+            selectedPackage = null
+            page = PrivacyPage.TIMELINE
+        }
+        handledRequests = timelineRequests
     }
 
     val selection = selectedPackage
@@ -50,7 +59,8 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier) {
                 onBack = goBack,
                 modifier = modifier,
                 publisherFindings = publisherCatalog[selection].orEmpty(),
-                accessEvidence = publisherAccessCatalog[selection].orEmpty()
+                accessEvidence = publisherAccessCatalog[selection].orEmpty(),
+                dataDeclarations = publisherDataCatalog[selection].orEmpty()
             )
         }
     } else {
@@ -74,11 +84,22 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier) {
                         accessGroup = it
                         page = PrivacyPage.CHART
                     },
-                    onPermissions = { page = PrivacyPage.PHONE },
                     onPhoneSystem = { page = PrivacyPage.SYSTEM },
+                    onDataOverview = { page = PrivacyPage.DATA },
+                    onTimeline = { page = PrivacyPage.TIMELINE },
+                    onNetwork = { page = PrivacyPage.NETWORK },
+                    onSharing = { page = PrivacyPage.SHARING },
+                    onPolicy = { page = PrivacyPage.POLICY },
                     onApp = openApp
                 )
+                PrivacyPage.POLICY -> PrivacyPolicy(modifier, onBack = goBack)
                 PrivacyPage.SYSTEM -> PhoneSystem(modifier, onBack = goBack, onApp = openApp)
+                PrivacyPage.DATA -> DataOverviewScreen(modifier, onBack = goBack, onApp = openApp)
+                PrivacyPage.TIMELINE -> Timeline(
+                    modifier, onBack = goBack, onApp = openApp, onNetwork = { page = PrivacyPage.NETWORK }
+                )
+                PrivacyPage.SHARING -> ServerSharing(modifier, onBack = goBack)
+                PrivacyPage.NETWORK -> NetworkFeature.Screen(modifier, onBack = goBack, onApp = openApp)
                 PrivacyPage.FILTER -> PublisherAppList(
                     overview = overview,
                     category = filter,
@@ -87,10 +108,10 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier) {
                     onBack = goBack,
                     onApp = openApp
                 )
-                PrivacyPage.ALL, PrivacyPage.PHONE, PrivacyPage.CHART -> ScanResults(
+                PrivacyPage.ALL, PrivacyPage.CHART -> ScanResults(
                     scanStatus = status,
-                    phoneOnly = page == PrivacyPage.PHONE,
-                    accessGroup = accessGroup.takeIf { page == PrivacyPage.CHART },
+                    accessGroup = if (page == PrivacyPage.CHART) accessGroup else HomeAccessGroup.GRANTED,
+                    startWithAll = page == PrivacyPage.ALL,
                     modifier = modifier,
                     onBack = goBack,
                     onApp = openApp
@@ -100,4 +121,4 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier) {
     }
 }
 
-private enum class PrivacyPage { HOME, ALL, FILTER, PHONE, SYSTEM, CHART }
+private enum class PrivacyPage { HOME, ALL, FILTER, SYSTEM, DATA, CHART, TIMELINE, NETWORK, SHARING, POLICY }

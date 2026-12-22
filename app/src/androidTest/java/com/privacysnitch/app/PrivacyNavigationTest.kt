@@ -49,20 +49,19 @@ class PrivacyNavigationTest {
         assumeTrue(activity.packageManager.findAnalyzableApps(activity.packageName).any {
             it.packageName == "com.android.chrome"
         })
-        val homeHistory = activity.getString(R.string.home_category_history)
-        val history = activity.getString(R.string.publisher_browsing)
+        val history = activity.getString(R.string.home_category_history)
         val back = activity.getString(R.string.publisher_back)
-        val claims = activity.getString(R.string.publisher_claims)
+        val claims = activity.getString(R.string.layer_declared)
         val reason = activity.getString(R.string.finding_chrome_sync_short)
         val explanation = activity.getString(R.string.finding_chrome_history)
         val coverage = activity.getString(R.string.publisher_coverage_one, 1)
 
-        val apps = activity.getString(R.string.home_apps)
+        val scanned = activity.getString(R.string.scan_time, "")
         compose.waitUntil(timeoutMillis = 10_000) {
-            compose.onAllNodesWithText(apps).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText(scanned, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText(homeHistory))
-        compose.onNodeWithText(homeHistory).performClick()
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText(history))
+        compose.onNodeWithText(history).performClick()
         compose.onNodeWithText(coverage).assertIsDisplayed()
         compose.onNodeWithText(reason, substring = true).assertIsDisplayed()
         compose.onNodeWithText("Chrome").performClick()
@@ -108,7 +107,7 @@ class PermissionGroupsTest {
             review = AppReview(app, emptyList())
         )
         compose.setContent {
-            PermissionReport(Result.success(report), {}, Modifier, emptyList(), emptyList())
+            PermissionReport(Result.success(report), {}, Modifier, emptyList(), emptyList(), emptyList())
         }
 
         val title = context.getString(R.string.permission_title_internet)

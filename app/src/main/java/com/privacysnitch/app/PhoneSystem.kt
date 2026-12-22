@@ -1,5 +1,6 @@
 package com.privacysnitch.app
 
+import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
@@ -39,22 +40,21 @@ import kotlinx.coroutines.withContext
 
 private data class SystemApp(
     val app: AnalyzableApp,
-    val updated: Boolean,
     val granted: Int,
     val unknown: Int
 )
 
 @Suppress("DEPRECATION") // The int flag overload also supports Android 8–12.
-private fun PackageManager.readVisibleSystemApps(locale: Locale): List<SystemApp> =
-    getInstalledPackages(PackageManager.GET_PERMISSIONS).mapNotNull { info ->
+private fun Context.readVisibleSystemApps(locale: Locale): List<SystemApp> {
+    val reader = GrantReader(this)
+    return packageManager.getInstalledPackages(PackageManager.GET_PERMISSIONS).mapNotNull { info ->
         val application = info.applicationInfo ?: return@mapNotNull null
         val updated = application.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP != 0
         val builtIn = application.flags and ApplicationInfo.FLAG_SYSTEM != 0
         if (!updated && !builtIn) return@mapNotNull null
-        val permissions = info.permissionGrants()
+        val permissions = reader.read(info)
         SystemApp(
-            app = AnalyzableApp(info.packageName, application.loadLabel(this).toString(), info.lastUpdateTime),
-            updated = updated,
+            app = AnalyzableApp(info.packageName, application.appLabel(packageManager), info.lastUpdateTime),
             granted = permissions.count { it.granted == true },
             unknown = permissions.count { it.granted == null }
         )
@@ -62,19 +62,27 @@ private fun PackageManager.readVisibleSystemApps(locale: Locale): List<SystemApp
         compareBy<SystemApp, String>(Collator.getInstance(locale)) { it.app.label }
             .thenBy { it.app.packageName }
     )
+}
+
+/** The last list read, shown while a fresh one loads after returning from an app's detail. */
+@Volatile
+private var lastSystemApps: Pair<Locale, List<SystemApp>>? = null
 
 @Composable
 internal fun PhoneSystem(modifier: Modifier, onBack: () -> Unit, onApp: (String) -> Unit) {
-    val manager = LocalContext.current.packageManager
+    val context = LocalContext.current.applicationContext
     val locale = LocalConfiguration.current.locales[0]
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val listState = rememberLazyListState()
-    val apps by produceState<Result<List<SystemApp>>?>(null, manager, locale, lifecycle) {
+    val apps by produceState<Result<List<SystemApp>>?>(
+        lastSystemApps?.takeIf { it.first == locale }?.let { Result.success(it.second) },
+        context, locale, lifecycle
+    ) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             value = withContext(Dispatchers.IO) {
                 try {
-                    Result.success(manager.readVisibleSystemApps(locale))
-                } catch (failure: SecurityException) {
+                    Result.success(context.readVisibleSystemApps(locale).also { lastSystemApps = locale to it })
+                } catch (failure: RuntimeException) {
                     Result.failure(failure)
                 }
             }
@@ -83,14 +91,7 @@ internal fun PhoneSystem(modifier: Modifier, onBack: () -> Unit, onApp: (String)
     val result = apps
     Surface(modifier.fillMaxSize(), color = Color.White) {
         Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ScreenBackButton(onBack)
-                Text(
-                    stringResource(R.string.phone_system_title),
-                    modifier = Modifier.padding(end = 20.dp).semantics { heading() },
-                    style = MaterialTheme.typography.headlineSmall
-                )
-            }
+            ScreenHeader(stringResource(R.string.phone_system_title), onBack)
             if (result == null) {
                 SystemNote(R.string.phone_system_loading, Modifier.padding(20.dp))
             } else {
@@ -99,6 +100,14 @@ internal fun PhoneSystem(modifier: Modifier, onBack: () -> Unit, onApp: (String)
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
                 ) {
                     item(key = "device") { DeviceInformation() }
+                    if (Build.VERSION.SDK_INT >= 31) {
+                        item(key = "observed") {
+                            Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                SystemHeading(R.string.observed_title)
+                                AndroidOwnRecord()
+                            }
+                        }
+                    }
                     item(key = "system_apps") {
                         Column(
                             Modifier.padding(top = 20.dp, bottom = 8.dp),
@@ -116,9 +125,6 @@ internal fun PhoneSystem(modifier: Modifier, onBack: () -> Unit, onApp: (String)
                         else -> items(rows, key = { it.app.packageName }) { entry ->
                             AppListRow(entry.app, onClick = { onApp(entry.app.packageName) }) {
                                 Text(entry.app.packageName, style = MaterialTheme.typography.bodySmall)
-                                SystemNote(
-                                    if (entry.updated) R.string.phone_system_updated else R.string.phone_system_builtin
-                                )
                                 Text(
                                     when {
                                         entry.unknown == 0 -> stringResource(R.string.phone_system_grants, entry.granted)
@@ -143,11 +149,9 @@ internal fun PhoneSystem(modifier: Modifier, onBack: () -> Unit, onApp: (String)
 private fun DeviceInformation() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SystemHeading(R.string.phone_system_device)
-        SystemNote(R.string.phone_system_android_source)
         DeviceFact(R.string.phone_system_manufacturer, Build.MANUFACTURER)
         DeviceFact(R.string.phone_system_model, Build.MODEL)
         DeviceFact(R.string.phone_system_os_version, Build.VERSION.RELEASE)
-        DeviceFact(R.string.phone_system_api_level, Build.VERSION.SDK_INT.toString())
         DeviceFact(R.string.phone_system_patch, Build.VERSION.SECURITY_PATCH)
     }
 }

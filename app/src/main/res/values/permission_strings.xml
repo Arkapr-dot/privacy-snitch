@@ -7,7 +7,6 @@
     <string name="permission_granted">Uděleno</string>
     <string name="permission_denied">Neuděleno</string>
     <string name="permission_status_unavailable">Stav nedostupný</string>
-    <string name="permission_status_line">%1$s · %2$s</string>
     <string name="permission_description_unavailable">Popis oprávnění není dostupný.</string>
     <string name="permission_camera">Umožňuje přístup ke kameře, například pro pořízení fotografie nebo videa.</string>
     <string name="permission_microphone">Umožňuje zaznamenávat zvuk z mikrofonu.</string>
@@ -28,8 +27,6 @@
     <string name="permission_group_ads">Reklama</string>
     <string name="permission_group_keyboard">Klávesnice</string>
     <string name="permission_group_other">Další oprávnění</string>
-    <string name="permission_show_details">Technické podrobnosti</string>
-    <string name="permission_hide_details">Skrýt technické podrobnosti</string>
     <string name="permission_unknown_title">Oprávnění bez čitelného názvu</string>
     <string name="permission_catalog_source">Vysvětlení: Privacy Snitch.</string>
     <string name="permission_system_description_source">Popis poskytuje systém nebo vydavatel oprávnění.</string>
@@ -92,8 +89,6 @@
     <string name="review_precise_location">Přesnější poloha povolena</string>
     <string name="review_location_scope_unknown">Přibližná poloha povolena · stav přesnější polohy neznámý</string>
     <string name="review_legacy_storage">Starší přístup k úložišti · rozsah médií neurčený</string>
-    <string name="phone_unknown_section">Oprávnění s neznámým stavem</string>
     <string name="phone_app_unavailable">Aplikace už není dostupná. Mohla být odinstalována.</string>
     <string name="phone_bluetooth_scope">Ve výsledcích počítáme povolené vyhledávání, připojování nebo zviditelnění pro okolní zařízení od Androidu 12. Starší obecná oprávnění jsou vidět v detailu.</string>
-    <string name="phone_access_action">Otevřít podrobnosti</string>
 </resources>
