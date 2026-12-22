@@ -168,10 +168,10 @@ class Snitch {
     /** Notes end up in the workflow log, next to the test results. */
     fun note(text: String) = text.lines().forEach { Log.i("ProbeNote", it) }
 
-    fun screenshot(name: String) {
+    fun screenshot(name: String, scale: Float = 0.5f) {
         note("$name: ${visibleTexts()}")
         val folder = File(context.getExternalFilesDir(null), "screenshots").apply { mkdirs() }
-        device.takeScreenshot(File(folder, "%s-%d.png".format(name, SystemClock.uptimeMillis() / 1000)), 0.5f, 90)
+        device.takeScreenshot(File(folder, "%s-%d.png".format(name, SystemClock.uptimeMillis() / 1000)), scale, 90)
     }
 
     companion object {

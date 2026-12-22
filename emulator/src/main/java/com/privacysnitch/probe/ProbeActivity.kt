@@ -11,6 +11,7 @@ import android.media.MediaRecorder
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.Gravity
 import android.widget.TextView
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -20,10 +21,16 @@ class ProbeActivity : Activity() {
     @Volatile
     private var camera: CameraDevice? = null
     private var recorder: AudioRecord? = null
+    private lateinit var label: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(TextView(this).apply { text = "Sonda" })
+        label = TextView(this).apply {
+            text = "Sonda"
+            textSize = 24f
+            gravity = Gravity.CENTER
+        }
+        setContentView(label)
     }
 
     /** Opens the camera facing [facing] and returns once it is open. Null when there is no such camera. */
@@ -37,6 +44,7 @@ class ProbeActivity : Activity() {
         manager.openCamera(id, object : CameraDevice.StateCallback() {
             override fun onOpened(device: CameraDevice) {
                 camera = device
+                label.text = "Sonda používá kameru"
                 done.countDown()
             }
 
@@ -54,6 +62,7 @@ class ProbeActivity : Activity() {
     fun closeCamera() {
         camera?.close()
         camera = null
+        label.text = "Sonda"
     }
 
     @SuppressLint("MissingPermission")
