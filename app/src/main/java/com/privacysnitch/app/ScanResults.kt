@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import java.text.Normalizer
 
 @Composable
 internal fun ScanResults(
@@ -45,7 +46,7 @@ internal fun ScanResults(
     }
     val rows = remember(snapshot, showAll, search, accessGroup) {
         snapshot?.reviews.orEmpty().filter { review ->
-            if (showAll) review.app.label.contains(search.trim(), ignoreCase = true)
+            if (showAll) review.app.label.matchesSearch(search)
             else review.homeAccessGroup() == accessGroup
         }
     }
@@ -127,6 +128,12 @@ internal fun ScanResults(
         }
     }
 }
+
+/** Ignores case and diacritics, so "pocasi" finds "Počasí". */
+internal fun String.matchesSearch(search: String): Boolean = withoutDiacritics().contains(search.trim().withoutDiacritics(), ignoreCase = true)
+
+private val diacritics = Regex("\\p{Mn}+")
+private fun String.withoutDiacritics() = Normalizer.normalize(this, Normalizer.Form.NFD).replace(diacritics, "")
 
 /** Names what the publisher says. The wording and its source are in the detail of the app. */
 @Composable

@@ -38,6 +38,7 @@ internal class ObservationStore private constructor(context: Context) :
         set(value) = settings.edit { putBoolean(KEY_ENABLED, value) }
 
     /** Start of the current uninterrupted monitoring, or null when it is not running. */
+    @Volatile
     var runningSince: Long? = null
         set(value) {
             field = value

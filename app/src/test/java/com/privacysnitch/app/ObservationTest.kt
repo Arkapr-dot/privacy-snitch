@@ -33,6 +33,14 @@ class ObservationTest {
         assertEquals(ScreenApp.None, screenAppAfter(listOf(shown("game"), ScreenEvent(Event.DEVICE_STARTUP, "android", null))))
     }
 
+    @Test
+    fun otherEventsAloneDoNotMeanAnEmptyScreen() {
+        // An app opened before the period that was read leaves only events such as shown notifications.
+        val other = ScreenEvent(Event.CONFIGURATION_CHANGE, "android", null)
+        assertEquals(ScreenApp.Unknown, screenAppAfter(listOf(other)))
+        assertEquals(ScreenApp.One("game"), screenAppAfter(listOf(other, shown("game"), other)))
+    }
+
     private fun note(sensor: ObservedSensor, type: AppType, permission: Boolean? = true) =
         observationNote(sensor, ScreenAppFacts(permission, type))
 
@@ -68,9 +76,16 @@ class ObservationTest {
         sessions.onAvailable("1")
         assertTrue(sessions.onUnavailable("1"))
         assertTrue(sessions.onUnavailable("0"))
-        assertEquals(setOf("0", "1"), sessions.openIds)
+        assertEquals(setOf("0", "1"), sessions.openedIds)
         assertFalse(sessions.onAvailable("0"))
         assertTrue(sessions.onAvailable("1"))
+        // A quick switch to the other lens starts a new session and leaves the first one as it was.
+        assertTrue(sessions.onUnavailable("1"))
+        val first = sessions.openedIds
+        assertTrue(sessions.onAvailable("1"))
+        assertTrue(sessions.onUnavailable("0"))
+        assertEquals(setOf("1"), first)
+        assertEquals(setOf("0"), sessions.openedIds)
         assertEquals(ObservedSensor.FRONT_CAMERA, sensorFor(listOf(Lens.FRONT, Lens.FRONT)))
         assertEquals(ObservedSensor.CAMERA, sensorFor(listOf(Lens.FRONT, Lens.BACK)))
     }

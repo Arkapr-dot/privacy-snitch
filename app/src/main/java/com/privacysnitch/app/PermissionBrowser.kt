@@ -78,7 +78,11 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, requests: I
                     onScan = { scan.scan(locale) },
                     modifier = modifier,
                     onFilter = { filter = it; page = PrivacyPage.FILTER },
-                    onAll = { page = PrivacyPage.ALL },
+                    onAll = {
+                        // The button promises all apps, so an earlier filter or search must not stay.
+                        stateHolder.removeState(PrivacyPage.ALL.name)
+                        page = PrivacyPage.ALL
+                    },
                     onAccessGroup = {
                         stateHolder.removeState("${PrivacyPage.CHART.name}:${it.name}")
                         accessGroup = it

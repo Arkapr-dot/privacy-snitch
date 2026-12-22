@@ -320,7 +320,8 @@ private fun NoteWithReason(entry: TimelineEntry) {
     val note = entry.observation.note
     val type = entry.type.title
     val reason = sensorContext(entry.type, entry.observation.sensor)?.reason
-    val explained = note == ObservationNote.EXPECTED || note == ObservationNote.POSSIBLE || note == ObservationNote.WORTH_A_LOOK
+    // The type may have changed since, for example with another default app. Its reason would then contradict the note.
+    val explained = note == observationNote(entry.observation.sensor, ScreenAppFacts(hasPermission = true, entry.type))
     Text(
         if (explained && type != null && reason != null) stringResource(R.string.context_type, stringResource(type)) + " " + stringResource(reason)
         else stringResource(note.text),

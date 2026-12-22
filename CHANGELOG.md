@@ -18,6 +18,9 @@
 - Obě sledování jsou vypnutá, dokud je po vysvětlení nezapneš. Záznamy zůstávají v telefonu a jdou smazat.
 - Aplikace má dvě sestavení. Verze pro Google Play je bez sledování dotazů na servery a bez oprávnění k internetu. Verze `full` ho potřebuje, aby mohla předat dotazy sledované přes místní VPN.
 - Nový přehled **Kdo odesílá nejvíc dat** řadí aplikace, systém Android a předinstalované služby podle odeslaného objemu za 24 hodin, 7 nebo 30 dní. Ukazuje jen objemy, ne obsah ani příjemce.
+- Hledání aplikací nerozlišuje háčky a čárky.
+- Opraveno: tlačítko Zobrazit všechny aplikace otevřelo naposledy použitý filtr nebo hledání, přehled dat ztratil místo po návratu z detailu a blok Souvislosti chyběl u aplikací bez povolených přístupů.
+- Opraveno: při rychlém přepnutí kamery mohl záznam uvést druhou z nich a při dlouho otevřené aplikaci se mohlo ukázat, že na obrazovce nic nebylo.
 - Mezi vysvětlená oprávnění patří reklamní identifikátor a zdroj instalace.
 - Detail aplikace ukazuje známé reklamní a analytické knihovny, které aplikace obsahuje, a u některých i výchozí nastavení sběru dat. U služeb, které podle dokumentace umějí předávat události reklamním partnerům ze serveru, je to uvedeno s odkazem. Knihovna nedokazuje odeslání údajů.
 - Katalog vydavatelů se rozrostl z 10 na 106 aplikací, včetně českých bank, operátorů, obchodů a médií. Vrstva Deklarováno nově ukazuje typy údajů a identifikátory, účel, příjemce a podmínky podle zásad vydavatele, vždy s pasáží, odkazem a datem ověření.
