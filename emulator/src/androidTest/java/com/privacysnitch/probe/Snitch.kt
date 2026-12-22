@@ -146,7 +146,7 @@ class Snitch {
         return null
     }
 
-    fun scrollTo(selector: BySelector): UiObject2 = find(selector) ?: run {
+    fun scrollTo(selector: BySelector): UiObject2 = find(selector) ?: device.wait(Until.findObject(selector), 5000) ?: run {
         screenshot("missing")
         throw AssertionError("Not in the list: $selector\nVisible: ${visibleTexts()}")
     }

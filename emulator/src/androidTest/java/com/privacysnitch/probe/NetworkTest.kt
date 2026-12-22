@@ -70,7 +70,8 @@ class NetworkTest {
         snitch.openNetwork()
         snitch.screenshot("network")
         val owners = snitch.visibleTexts()
-        val owner = snitch.find(By.text(LABEL))
+        // Android 10 does not say who asked. The app must then admit it instead of guessing.
+        val owner = snitch.find(By.text(if (Build.VERSION.SDK_INT == 29) snitch.text("owner_unknown") else LABEL))
         if (owner == null) {
             val unknown = snitch.run { scrollToTop(); find(By.text(text("owner_unknown"))) }
             unknown?.click()
@@ -172,13 +173,21 @@ class NetworkTest {
     @Test
     fun monitorStopsWhenPrivateDnsProviderAppears() {
         assumeTrue(supported)
+        // The change alone can interrupt the connection, so measure it first without the monitor.
+        usePrivateDnsProvider()
+        val baseline = SystemClock.elapsedRealtime()
+        assumeTrue("Private DNS does not work here even without the monitor", online(90_000))
+        snitch.note("Without the monitor internet worked ${SystemClock.elapsedRealtime() - baseline} ms after the provider was set")
+        snitch.shell("settings put global private_dns_mode opportunistic")
+        SystemClock.sleep(3000)
+
         snitch.domainMonitoring(on = true)
         assertTrue("No internet with the monitor on", online())
         usePrivateDnsProvider()
         val changed = SystemClock.elapsedRealtime()
         waitForVpn(active = false)
         snitch.note("The monitor stopped ${SystemClock.elapsedRealtime() - changed} ms after the provider was set")
-        assertTrue("No internet after the provider was set", online())
+        assertTrue("No internet after the provider was set", online(90_000))
         snitch.note("Internet worked again ${SystemClock.elapsedRealtime() - changed} ms after the provider was set")
         snitch.assertAlive()
     }
@@ -197,8 +206,8 @@ class NetworkTest {
         }
     }
 
-    private fun online(): Boolean {
-        val end = SystemClock.elapsedRealtime() + 25_000
+    private fun online(timeout: Long = 25_000): Boolean {
+        val end = SystemClock.elapsedRealtime() + timeout
         while (SystemClock.elapsedRealtime() < end) {
             try {
                 val host = HOSTS[(SystemClock.elapsedRealtime() % HOSTS.size).toInt()]
