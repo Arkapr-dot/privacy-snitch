@@ -19,11 +19,22 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('gradle/**', '**/*.gradle.kts') }}
+          restore-keys: gradle-
       - name: Build and run unit tests
         run: |
           export JAVA_HOME=$JAVA_HOME_25_X64
           # The plugin portal sometimes fails for a moment.
-          for attempt in 1 2 3; do ./gradlew --no-daemon help && break; sleep 20; done
+          # Gradle remembers a plugin as missing, so every retry asks again.
+          ./gradlew --no-daemon help || for pause in 15 30 60 120; do
+            sleep $pause
+            ./gradlew --no-daemon --refresh-dependencies help && break
+          done
           ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest \
             :emulator:assembleDebug :emulator:assembleDebugAndroidTest
           mkdir apks
