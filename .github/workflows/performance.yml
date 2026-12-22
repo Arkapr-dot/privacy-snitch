@@ -1,0 +1,94 @@
+name: Performance
+
+on:
+  push:
+    branches: [claude/project-thread-gxwx8d]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The version to compare with: before any performance work.
+  BASE: d35a9a5
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('gradle/**', '**/*.gradle.kts') }}
+          restore-keys: gradle-
+      - name: Build both versions
+        run: |
+          export JAVA_HOME=$JAVA_HOME_25_X64
+          mkdir -p "$RUNNER_TEMP/apks"
+          git worktree add "$RUNNER_TEMP/base" "$BASE"
+          # The old version is built with the same settings, only its code differs.
+          cp app/build.gradle.kts "$RUNNER_TEMP/base/app/"
+          for tree in "$RUNNER_TEMP/base" "$PWD"; do
+            python3 performance/prepare.py "$tree"
+            (
+              cd "$tree"
+              # The plugin portal sometimes fails for a moment and Gradle remembers it.
+              for pause in 15 30 60 0; do
+                ./gradlew --no-daemon help && break
+                sleep $pause
+                ./gradlew --no-daemon --refresh-dependencies help && break
+              done
+              ./gradlew --no-daemon :app:assembleDebug :app:assemblePreview
+            )
+          done
+          cp "$RUNNER_TEMP/base/app/build/outputs/apk/debug/app-debug.apk" "$RUNNER_TEMP/apks/old-debug.apk"
+          cp "$RUNNER_TEMP/base/app/build/outputs/apk/preview/app-preview.apk" "$RUNNER_TEMP/apks/old.apk"
+          cp app/build/outputs/apk/preview/app-preview.apk "$RUNNER_TEMP/apks/new.apk"
+          bash performance/apps.sh "$RUNNER_TEMP/apks/samples" 120
+          ls -l "$RUNNER_TEMP/apks"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: performance-apks
+          path: ${{ runner.temp }}/apks
+          retention-days: 3
+
+  measure:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ['28', '36']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: performance-apks
+          path: apks
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disk-size: 8G
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: python3 -u performance/measure.py apks/samples old-debug=apks/old-debug.apk old=apks/old.apk new=apks/new.apk
