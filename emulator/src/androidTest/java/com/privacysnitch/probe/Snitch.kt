@@ -131,9 +131,16 @@ class Snitch(
 
     /** Scrolls back to the start of the current page. */
     fun scrollToTop() {
-        val list = device.findObject(By.pkg(PACKAGE).scrollable(true)) ?: return
-        list.setGestureMargin(device.displayHeight / 10)
-        repeat(20) { if (!list.scroll(Direction.UP, 0.8f)) return }
+        repeat(20) {
+            try {
+                val list = device.findObject(By.pkg(PACKAGE).scrollable(true)) ?: return
+                list.setGestureMargin(device.displayHeight / 10)
+                if (!list.scroll(Direction.UP, 0.8f)) return
+            } catch (_: StaleObjectException) {
+                // The screen was redrawn in between, so look for the list again.
+                device.waitForIdle()
+            }
+        }
     }
 
     /** Moves the page a little, so that a row cut off at the bottom is visible whole. */
