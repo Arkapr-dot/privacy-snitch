@@ -7,6 +7,8 @@ out=$2
 # debug, or preview: the optimised build that is published, only with the debug signature.
 build=${BUILD:-debug}
 mkdir -p "$out"
+# Tells the workflow that the emulator came up, so a failure from now on is a real one.
+touch "$out/started"
 failed=0
 
 app=com.privacysnitch.app
