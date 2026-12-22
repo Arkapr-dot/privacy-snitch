@@ -62,6 +62,15 @@ python3 "$here/server.py" &
 server=$!
 trap 'kill $server' EXIT
 
+# The Android 17 image crashes its display service whenever the gesture bar samples the colour behind
+# it (assertion hasReadColorBufferDma in mapper.ranchu.so). Navigation buttons do not sample anything.
+if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 37 ]; then
+    for _ in $(seq 30); do
+        adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton 2>&1 | grep -q . || break
+        sleep 1
+    done
+    adb shell cmd overlay list | grep navbar
+fi
 wait_until_stable
 # A frozen launcher on a slow emulator would cover everything. Crashes of the app are read from the log.
 adb shell settings put global hide_error_dialogs 1
