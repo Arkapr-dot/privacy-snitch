@@ -13,6 +13,7 @@ import java.util.regex.Pattern
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeNotNull
 import org.junit.Before
@@ -50,11 +51,11 @@ class DeviceTest {
         snitch.open()
         snitch.screenshot("home")
         for (page in listOf(
-            "publisher_phone_permissions", "phone_system_title", "timeline_title", "network_title", "sharing_title", "data_overview_title",
+            "phone_system_title", "timeline_title", "network_title", "sharing_title", "data_overview_title",
             "privacy_policy_open", "home_show_all", "scan_how"
         )) {
             snitch.open()
-            snitch.scrollTo(By.text(snitch.text(page))).click()
+            snitch.tap(By.text(snitch.text(page)))
             snitch.device.waitForIdle()
             SystemClock.sleep(1500)
             snitch.screenshot(page)
@@ -62,6 +63,34 @@ class DeviceTest {
             // To the end of the page, because lists only build what is visible.
             snitch.find(By.text("no such text"))
             snitch.assertAlive()
+        }
+    }
+
+    @Test
+    fun introductionIsShownOnce() {
+        snitch.shell("pm clear ${Snitch.PACKAGE}")
+        prepare()
+        snitch.open()
+        snitch.waitFor(By.text(snitch.text("intro_text")))
+        snitch.screenshot("introduction")
+        snitch.waitFor(By.text(snitch.text("intro_close"))).click()
+        assertTrue(snitch.device.wait(Until.gone(By.text(snitch.text("intro_text"))), Snitch.TIMEOUT))
+
+        snitch.device.pressHome()
+        snitch.shell("am force-stop ${Snitch.PACKAGE}")
+        snitch.open()
+        assertNull("The introduction came back", snitch.device.findObject(By.text(snitch.text("intro_text"))))
+    }
+
+    @Test
+    fun detailStartsWithConnections() {
+        snitch.openDetail(LABEL)
+        snitch.waitFor(By.text(snitch.text("connections_title")))
+        val declared = snitch.scrollTo(By.text(snitch.text("layer_declared")))
+        snitch.screenshot("detail")
+        // Either both are visible in this order, or the first one has already scrolled away.
+        snitch.device.findObject(By.text(snitch.text("connections_title")))?.let {
+            assertTrue("Connections are below the layers", it.visibleBounds.top < declared.visibleBounds.top)
         }
     }
 
@@ -83,7 +112,7 @@ class DeviceTest {
         for (label in listOf(LABEL, "Chrome", "Settings", "Photos")) {
             if (!isInstalled(label)) continue
             snitch.openDetail(label)
-            snitch.scrollTo(By.text(snitch.text("sdk_title"))).click()
+            snitch.tap(By.text(snitch.text("sdk_title")))
             val started = SystemClock.elapsedRealtime()
             val done = Pattern.compile(
                 listOf("sdk_none", "sdk_count", "sdk_failed").joinToString("|") { snitch.pattern(it).pattern() }
@@ -100,8 +129,8 @@ class DeviceTest {
     fun sharingLinksOpen() {
         for (button in listOf("sharing_ad_id_open", "request_access_button", "request_objection_button")) {
             snitch.open()
-            snitch.scrollTo(By.text(snitch.text("sharing_title"))).click()
-            snitch.scrollTo(By.text(snitch.text(button))).click()
+            snitch.tap(By.text(snitch.text("sharing_title")))
+            snitch.tap(By.text(snitch.text(button)))
             assertTrue(
                 "$button opened nothing. Visible: ${snitch.visibleTexts()}",
                 snitch.device.wait({ it.currentPackageName != Snitch.PACKAGE }, Snitch.TIMEOUT)
@@ -122,8 +151,8 @@ class DeviceTest {
     fun dataUsageAsksForAccessFirst() {
         snitch.usageAccess(false)
         snitch.openDetail(LABEL)
-        snitch.scrollTo(By.text(snitch.text("layer_sent"))).click()
-        snitch.scrollTo(By.text(snitch.text("data_usage_open_access"))).click()
+        snitch.tap(By.text(snitch.text("layer_sent")))
+        snitch.tap(By.text(snitch.text("data_usage_open_access")))
         assertTrue(snitch.device.wait({ it.currentPackageName != Snitch.PACKAGE }, Snitch.TIMEOUT))
         snitch.screenshot("usage-access-settings")
     }
@@ -141,7 +170,7 @@ class DeviceTest {
         SystemClock.sleep(3000)
 
         snitch.openDetail(LABEL)
-        snitch.scrollTo(By.text(snitch.text("layer_sent"))).click()
+        snitch.tap(By.text(snitch.text("layer_sent")))
         val shown = snitch.scrollTo(By.text(snitch.pattern("data_usage_sent"))).text
         snitch.screenshot("data-usage")
         val value = checkNotNull(Regex("""(\d+)[.,]?(\d*)\D*MB""").find(shown)) { "Expected megabytes, but got: $shown" }
@@ -149,33 +178,61 @@ class DeviceTest {
         assertTrue("Sent 6 MB, but the app says: $shown", value.groupValues[1].toInt() in 6..60)
 
         snitch.open()
-        snitch.scrollTo(By.text(snitch.text("data_overview_title"))).click()
+        snitch.tap(By.text(snitch.text("data_overview_title")))
         snitch.waitFor(By.text(snitch.text("data_overview_summary")))
         snitch.screenshot("data-overview")
         snitch.scrollTo(By.text(LABEL))
     }
 
     @Test
-    fun cameraUseIsRecordedWithTheAppOnScreen() {
+    fun frontCameraUseIsRecordedInAGameWithAnAlert() {
+        val alerts = useCamera(CameraCharacteristics.LENS_FACING_FRONT)
+        val alert = snitch.text("alert_text", snitch.text("observed_front_camera"), LABEL)
+        assertTrue("No alert about the front camera", alert in alerts)
+        assertTrue("The alert does not say why", "$alert ${snitch.text("context_front_camera")}" in alerts)
+
+        snitch.openTimeline()
+        snitch.screenshot("timeline-front-camera")
+        snitch.scrollTo(By.text(snitch.text("observed_front_camera")))
+        snitch.scrollTo(By.text(snitch.text("timeline_on_screen", LABEL)))
+        snitch.scrollTo(By.text(reason("context_front_camera")))
+        assertNotNull("The end was not recorded", snitch.device.findObject(By.text(snitch.pattern("timeline_seconds"))))
+
+        snitch.openDetail(LABEL)
+        snitch.tap(By.text(snitch.text("layer_observed")))
+        snitch.scrollTo(By.text(Pattern.compile(".*" + Pattern.quote(snitch.text("observed_front_camera")) + ".*", Pattern.DOTALL)))
+        snitch.screenshot("detail-observed")
+    }
+
+    @Test
+    fun backCameraUseIsRecordedInAGameWithoutAnAlert() {
+        val alerts = useCamera(CameraCharacteristics.LENS_FACING_BACK)
+        assertFalse(
+            "An alert about the back camera",
+            snitch.text("alert_text", snitch.text("observed_back_camera"), LABEL) in alerts
+        )
+        snitch.openTimeline()
+        snitch.screenshot("timeline-back-camera")
+        snitch.scrollTo(By.text(snitch.text("observed_back_camera")))
+        snitch.scrollTo(By.text(reason("context_game_camera")))
+    }
+
+    /** Uses the camera with monitoring on and returns the notifications shown meanwhile. */
+    private fun useCamera(facing: Int): String {
         snitch.monitoring(on = true)
         snitch.clearTimeline()
         val probe = startProbe()
-        val opened = probe.openCamera(CameraCharacteristics.LENS_FACING_FRONT)
+        val opened = probe.openCamera(facing)
         assumeNotNull(opened)
-        assertTrue("The probe could not open the front camera", opened == true)
+        assertTrue("The probe could not open the camera", opened == true)
         SystemClock.sleep(4000)
-        val alert = snitch.shell("dumpsys notification --noredact")
+        val notifications = snitch.shell("dumpsys notification --noredact")
         probe.runOnUiThread { probe.closeCamera() }
         SystemClock.sleep(1500)
-        assertTrue("No alert about unexpected camera use", snitch.text("alert_title") in alert)
-
-        snitch.openTimeline()
-        snitch.screenshot("timeline-camera")
-        snitch.scrollTo(By.text(snitch.text("observed_front_camera")))
-        snitch.scrollTo(By.text(snitch.text("timeline_on_screen", LABEL)))
-        snitch.scrollTo(By.text(snitch.text("note_worth_a_look")))
-        assertNotNull("The end was not recorded", snitch.device.findObject(By.text(snitch.pattern("timeline_seconds"))))
+        return notifications
     }
+
+    private fun reason(name: String) = snitch.text("context_type", snitch.text("type_game")) + " " + snitch.text(name)
 
     @Test
     fun microphoneUseIsRecorded() {

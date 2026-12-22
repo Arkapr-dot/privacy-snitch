@@ -42,18 +42,19 @@ class StoreMaterial {
         save("5-casova-osa")
 
         snitch.open()
+        snitch.waitFor(By.text(snitch.text("intro_close"))).click()
         save("1-prehled")
 
         snitch.openDetail(DOCUMENTED)
         snitch.waitFor(By.text(snitch.text("layer_sent")))
         save("2-detail-aplikace")
 
-        snitch.scrollTo(By.text(snitch.text("layer_declared"))).click()
+        snitch.tap(By.text(snitch.text("layer_declared")))
         snitch.scrollTo(By.text(snitch.pattern("publisher_open_source")))
         save("3-zdroje-vydavatele")
 
         snitch.open()
-        snitch.scrollTo(By.text(snitch.text("data_overview_title"))).click()
+        snitch.tap(By.text(snitch.text("data_overview_title")))
         snitch.waitFor(By.text(snitch.text("data_overview_summary")))
         save("4-odeslana-data")
     }

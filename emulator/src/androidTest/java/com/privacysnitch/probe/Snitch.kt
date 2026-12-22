@@ -10,6 +10,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -63,18 +64,26 @@ class Snitch {
 
     fun openTimeline() {
         open()
-        scrollTo(By.text(text("timeline_title"))).click()
+        tap(By.text(text("timeline_title")))
         waitFor(By.text(text("monitor_switch")))
     }
 
     /** Opens the detail of an app through the full list, as a person without a shortcut would. */
     fun openDetail(label: String) {
         open()
-        scrollTo(By.text(text("home_show_all"))).click()
-        waitFor(By.text(text("scan_filter_all"))).click()
+        tap(By.text(text("home_show_all")))
+        // The list opens with all apps, so nothing has to be switched before searching.
         waitFor(By.clazz("android.widget.EditText")).text = label
-        waitFor(By.text(label).clazz("android.widget.TextView")).click()
+        val row = By.text(label).clazz("android.widget.TextView")
+        waitFor(row)
+        // The row still moves while the list is filtered, and a slow emulator can miss the first tap.
+        SystemClock.sleep(500)
+        tap(row)
         val started = SystemClock.elapsedRealtime()
+        if (device.wait(Until.findObject(By.text(text("layer_allowed"))), TIMEOUT) == null) {
+            note("Tapping $label once was not enough")
+            tap(row)
+        }
         waitFor(By.text(text("layer_allowed")))
         note("Detail of $label opened after ${SystemClock.elapsedRealtime() - started} ms")
     }
@@ -98,7 +107,7 @@ class Snitch {
 
     fun openNetwork() {
         open()
-        scrollTo(By.text(text("network_title"))).click()
+        tap(By.text(text("network_title")))
         waitFor(By.text(text("domains_switch")))
     }
 
@@ -149,6 +158,18 @@ class Snitch {
     fun scrollTo(selector: BySelector): UiObject2 = find(selector) ?: device.wait(Until.findObject(selector), 5000) ?: run {
         screenshot("missing")
         throw AssertionError("Not in the list: $selector\nVisible: ${visibleTexts()}")
+    }
+
+    /** Scrolls to the match and taps it, again if the screen was redrawn in between. */
+    fun tap(selector: BySelector) {
+        repeat(3) {
+            try {
+                return scrollTo(selector).click()
+            } catch (_: StaleObjectException) {
+                device.waitForIdle()
+            }
+        }
+        scrollTo(selector).click()
     }
 
     fun visibleTexts(): List<String> =

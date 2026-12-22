@@ -78,7 +78,7 @@ class AccessTest {
             snitch.openDetail(LABEL)
             snitch.find(By.text(snitch.text("phone_access_show_all")))?.click()
             snitch.scrollToTop()
-            snitch.scrollTo(By.text(snitch.text(group))).click()
+            snitch.tap(By.text(snitch.text(group)))
             val row = snitch.scrollTo(By.clickable(true).hasDescendant(By.text(snitch.text(title))))
             snitch.screenshot("$operation-$mode")
             assertEquals(

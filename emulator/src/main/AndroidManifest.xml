@@ -26,10 +26,10 @@
         </intent>
     </queries>
 
-    <!-- The news category makes camera use unexpected, so it should raise an alert. -->
+    <!-- In a game the front camera is unexpected and should raise an alert. The back one is not. -->
     <application
         android:allowBackup="false"
-        android:appCategory="news"
+        android:appCategory="game"
         android:label="Sonda"
         android:usesCleartextTraffic="true">
         <activity
