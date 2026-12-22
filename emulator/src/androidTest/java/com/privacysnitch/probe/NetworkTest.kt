@@ -198,15 +198,21 @@ class NetworkTest {
         snitch.shell("settings put global private_dns_mode hostname")
     }
 
-    /** Android tells apps about a changed setting only after a while, on some versions after several seconds. */
+    /**
+     * Android tells apps about a changed setting only after a while. When it changes twice in a row, a
+     * late answer to the first change can bring the old value back, so it has to hold for a moment.
+     */
     private fun waitForPrivateDnsProvider(set: Boolean) {
         val manager = context.getSystemService(ConnectivityManager::class.java)
         val started = SystemClock.elapsedRealtime()
-        while ((manager.getLinkProperties(manager.activeNetwork)?.privateDnsServerName != null) != set) {
-            assertTrue("Android did not apply the Private DNS change", SystemClock.elapsedRealtime() - started < 60_000)
-            SystemClock.sleep(200)
+        var since = started
+        while (SystemClock.elapsedRealtime() - since < 3000) {
+            val now = SystemClock.elapsedRealtime()
+            assertTrue("Android did not apply the Private DNS change", now - started < 60_000)
+            if ((manager.getLinkProperties(manager.activeNetwork)?.privateDnsServerName != null) != set) since = now
+            SystemClock.sleep(100)
         }
-        snitch.note("Android applied the Private DNS change after ${SystemClock.elapsedRealtime() - started} ms")
+        snitch.note("Android applied the Private DNS change after ${since - started} ms")
     }
 
     /** Asks for a new name every time, because known answers are cached. */
