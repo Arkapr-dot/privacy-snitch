@@ -106,6 +106,10 @@ def tap(text):
 def memory(build, metric):
     output = shell(f"dumpsys meminfo {APP}")
     add(build, metric, int(re.search(r"TOTAL(?: PSS)?:?\s+(\d+)", output)[1]) / 1024)
+    for part in ("Java Heap", "Native Heap", "Code", "Graphics", "Private Other", "System"):
+        found = re.search(part + r":\s+(\d+)", output)
+        if found:
+            add(build, f"... of that {part}: {metric}", int(found[1]) / 1024)
 
 
 def scrolling(build, open_list, all_apps):
@@ -193,9 +197,9 @@ def main():
             shell(f"pm grant {APP} android.permission.POST_NOTIFICATIONS")
             for _ in range(STARTS):
                 cold_start(name, "just installed")
-            shell(f"cmd package compile -m speed -f {APP}")
+            shell(f"cmd package compile -m speed-profile -f {APP}")
             for _ in range(STARTS):
-                cold_start(name, "fully compiled")
+                cold_start(name, "compiled by profile")
             time.sleep(5)
             memory(name, "memory on the home screen (MB)")
             scrolling(name, open_list, all_apps)

@@ -1,0 +1,3 @@
+# Lets Android compile the app's own code in advance. The libraries bring their own profiles.
+HSPLcom/privacysnitch/app/**->**(**)**
+Lcom/privacysnitch/app/**;

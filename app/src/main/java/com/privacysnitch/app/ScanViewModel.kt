@@ -95,8 +95,9 @@ internal class ScanViewModel(application: Application) : AndroidViewModel(applic
                             val now = SystemClock.elapsedRealtime()
                             if (done == 0 || done == total || now - lastProgress.get() >= 100L) {
                                 lastProgress.set(now)
-                                withContext(Dispatchers.Main) {
-                                    if (done >= status.done) status = status.copy(done = done, total = total)
+                                // The scan does not wait for the screen, which is busy while the app opens.
+                                viewModelScope.launch {
+                                    if (status.running && done >= status.done) status = status.copy(done = done, total = total)
                                 }
                             }
                         }.sortedWith(

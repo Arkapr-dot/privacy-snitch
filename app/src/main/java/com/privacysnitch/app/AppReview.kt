@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 
 internal data class AppReview(
     val app: AnalyzableApp,
@@ -78,12 +79,14 @@ private enum class SensitiveGroup(
     AUDIO_FILES(PermissionCategory.AUDIO_FILES, R.string.review_audio_files, PermissionNames.READ_MEDIA_AUDIO)
 }
 
-/** Android answers several questions at once, so a few apps are read side by side. */
-private const val PARALLEL_READS = 4
+private const val PARALLEL_READS = 3
 
-/** [onProgress] can be called from several threads and out of order. */
+/**
+ * Reads permissions of a few apps side by side. Labels are read one after another next to them, because
+ * reading them from several threads took longer. [onProgress] comes from several threads and out of order.
+ */
 internal suspend fun Context.findAppReviews(
-    onProgress: suspend (Int, Int) -> Unit
+    onProgress: (Int, Int) -> Unit
 ): List<AppReview> = coroutineScope {
     val context = this@findAppReviews
     val apps = packageManager.launcherApplications(packageName)
@@ -93,9 +96,15 @@ internal suspend fun Context.findAppReviews(
     onProgress(0, apps.size)
     val done = AtomicInteger()
     val readers = Dispatchers.IO.limitedParallelism(PARALLEL_READS)
-    apps.map { application ->
+    val labels = async(Dispatchers.IO) {
+        apps.map { application ->
+            ensureActive()
+            application.appLabel(packageManager)
+        }
+    }
+    val reviews = apps.map { application ->
         async(readers) {
-            val app = AnalyzableApp(application.packageName, application.appLabel(packageManager))
+            val app = AnalyzableApp(application.packageName, label = application.packageName)
             val review = try {
                 packageManager.readAppReview(app, reader, services, types)
             } catch (_: PackageManager.NameNotFoundException) {
@@ -107,7 +116,9 @@ internal suspend fun Context.findAppReviews(
             onProgress(done.incrementAndGet(), apps.size)
             review
         }
-    }.awaitAll()
+    }
+    val names = labels.await()
+    reviews.awaitAll().mapIndexed { index, review -> review.copy(app = review.app.copy(label = names[index])) }
 }
 
 @Suppress("DEPRECATION") // Keep the overload that also supports Android 8–12.
