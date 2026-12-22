@@ -213,7 +213,7 @@ def main():
             adb("uninstall", APP, check=False)
             adb("install", apk)
             shell(f"pm grant {APP} android.permission.POST_NOTIFICATIONS")
-            write_settings("home", "introduced")
+            write_settings("home", "agreed")
             for _ in range(STARTS):
                 cold_start(name, "just installed")
             shell(f"cmd package compile -m speed-profile -f {APP}")

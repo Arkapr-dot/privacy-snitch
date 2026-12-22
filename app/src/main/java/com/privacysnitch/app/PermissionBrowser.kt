@@ -27,20 +27,22 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, requests: I
     var accessGroup by rememberSaveable { mutableStateOf(HomeAccessGroup.GRANTED) }
     var selectedPackage by rememberSaveable { mutableStateOf<String?>(null) }
     val settings = remember { getSharedPreferences("home", Context.MODE_PRIVATE) }
-    var introduced by rememberSaveable { mutableStateOf(settings.getBoolean("introduced", false)) }
+    var agreed by remember { mutableStateOf(settings.getBoolean("agreed", false)) }
+    var introduction by rememberSaveable { mutableStateOf(false) }
     val stateHolder = rememberSaveableStateHolder()
     val locale = LocalConfiguration.current.locales[0]
     val scan = ViewModelProvider(this)[ScanViewModel::class.java]
     val status = scan.status
     val overview = status.snapshot?.publisherOverview
-    LaunchedEffect(scan) {
-        if (scan.status.snapshot == null && !scan.status.failed) scan.scan(locale)
+    LaunchedEffect(scan, agreed) {
+        if (agreed && scan.status.snapshot == null && !scan.status.failed) scan.scan(locale)
     }
 
     var handledRequests by rememberSaveable { mutableStateOf(0) }
     LaunchedEffect(requests) {
         if (requests > handledRequests) {
             selectedPackage = null
+            introduction = false
             page = if (requestedAction == MainActivity.ACTION_CHANGES) PrivacyPage.CHANGES else PrivacyPage.TIMELINE
         }
         handledRequests = requests
@@ -52,11 +54,12 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, requests: I
     }
     BackHandler(enabled = selection != null || page != PrivacyPage.HOME, onBack = goBack)
 
-    // A notification leads straight to its page, so the introduction waits for the main screen.
-    if (!introduced && selection == null && page == PrivacyPage.HOME) {
-        Introduction(modifier) {
-            settings.edit { putBoolean("introduced", true) }
-            introduced = true
+    // Every page reads something about the installed apps, so none opens before the user agrees.
+    if (!agreed || introduction) {
+        Introduction(agreed, modifier) {
+            settings.edit { putBoolean("agreed", true) }
+            agreed = true
+            introduction = false
         }
     } else if (selection != null) {
         key(selection) {
@@ -106,7 +109,7 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, requests: I
                     onChanges = { page = PrivacyPage.CHANGES },
                     onUnused = { page = PrivacyPage.UNUSED },
                     onSharing = { page = PrivacyPage.SHARING },
-                    onIntroduction = { introduced = false },
+                    onIntroduction = { introduction = true },
                     onPolicy = { page = PrivacyPage.POLICY },
                     onApp = openApp
                 )

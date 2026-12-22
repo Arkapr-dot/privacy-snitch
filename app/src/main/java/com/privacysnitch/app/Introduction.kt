@@ -42,21 +42,25 @@ private enum class IntroStep(@param:StringRes val title: Int, vararg val blocks:
         IntroBlock(R.string.intro_sees, R.string.intro_sees_access, R.string.intro_sees_unexpected, R.string.intro_sees_changes),
         IntroBlock(R.string.intro_misses, R.string.intro_misses_content, R.string.intro_misses_intent)
     ),
-    CONTROL(
-        R.string.intro_control_title,
-        IntroBlock(null, R.string.intro_control_local),
-        IntroBlock(null, R.string.intro_control_ready),
-        IntroBlock(null, R.string.intro_control_extra)
+    CONSENT(
+        R.string.intro_consent_title,
+        IntroBlock(null, R.string.intro_consent_reads),
+        IntroBlock(null, R.string.intro_consent_keeps),
+        IntroBlock(null, R.string.intro_consent_extra)
     )
 }
 
-/** Says on the first start what the app is for and what it cannot see. The first scan runs meanwhile. */
+/**
+ * Says what the app is for, what it cannot see and which data it reads. Until the user has [agreed], the
+ * only way on is the button of the last step. Google Play counts the list of installed apps as sensitive
+ * data and accepts neither a skipped nor a closed screen as consent.
+ */
 @Composable
-internal fun Introduction(modifier: Modifier, onDone: () -> Unit) {
+internal fun Introduction(agreed: Boolean, modifier: Modifier, onDone: () -> Unit) {
     var index by rememberSaveable { mutableIntStateOf(0) }
     val step = IntroStep.entries[index]
     val last = index == IntroStep.entries.lastIndex
-    BackHandler(enabled = index > 0) { index-- }
+    BackHandler(enabled = agreed || index > 0) { if (index > 0) index-- else onDone() }
     Page(stringResource(step.title), modifier) {
         Column {
             // Every step starts at its top.
@@ -86,11 +90,25 @@ internal fun Introduction(modifier: Modifier, onDone: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 // Keeps its place on the last step, so the main button does not move under the finger.
-                TextButton(onClick = { if (last) index-- else onDone() }) {
+                TextButton(onClick = {
+                    when {
+                        last -> index--
+                        agreed -> onDone()
+                        else -> index = IntroStep.CONSENT.ordinal
+                    }
+                }) {
                     Text(stringResource(if (last) R.string.publisher_back else R.string.intro_skip))
                 }
                 Button(onClick = { if (last) onDone() else index++ }) {
-                    Text(stringResource(if (last) R.string.intro_done else R.string.intro_next))
+                    Text(
+                        stringResource(
+                            when {
+                                !last -> R.string.intro_next
+                                agreed -> R.string.intro_done
+                                else -> R.string.intro_agree
+                            }
+                        )
+                    )
                 }
             }
         }

@@ -37,6 +37,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.core.content.edit
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import com.privacysnitch.app.ui.theme.DarkColors
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNotNull
@@ -208,7 +210,7 @@ class ScanScreensTest {
     @get:Rule
     val rules: RuleChain = RuleChain.outerRule(object : ExternalResource() {
         override fun before() {
-            context().getSharedPreferences("home", Context.MODE_PRIVATE).edit { putBoolean("introduced", true) }
+            context().getSharedPreferences("home", Context.MODE_PRIVATE).edit { putBoolean("agreed", true) }
             install("test.reader", "Čtečka", 34, permission.CAMERA to true)
             @Suppress("DEPRECATION")
             shadowOf(context().packageManager).setApplicationIcon("test.reader", BitmapDrawable())
@@ -299,27 +301,48 @@ class FirstStartTest {
 
     private fun text(id: Int) = context().getString(id)
 
+    private fun scan() = ViewModelProvider(compose.activity)[ScanViewModel::class.java].status
+
     @Test
-    fun introductionGivesWayToTheResultsAndDoesNotComeBack() {
+    fun appsAreReadOnlyAfterTheUserAgrees() {
         compose.onNodeWithText(text(R.string.intro_next)).performClick()
         compose.onNodeWithText(text(R.string.intro_limits_title)).assertIsDisplayed()
         // Back returns to the previous step instead of closing the app.
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText(text(R.string.intro_purpose_title)).assertIsDisplayed()
-        repeat(2) { compose.onNodeWithText(text(R.string.intro_next)).performClick() }
-        compose.onNodeWithText(text(R.string.intro_done)).performClick()
+        // Skipping leads to the question and does not answer it.
+        compose.onNodeWithText(text(R.string.intro_skip)).performClick()
+        compose.onNodeWithText(text(R.string.intro_consent_title)).assertIsDisplayed()
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithText(text(R.string.intro_consent_title)).assertIsDisplayed()
+        assertEquals("The scan did not wait", ScanStatus(), scan())
+
+        compose.onNodeWithText(text(R.string.intro_agree)).performClick()
         compose.onNodeWithText(text(R.string.home_title)).assertIsDisplayed()
+        compose.waitUntil(20_000) { scan().snapshot != null }
         compose.activityRule.scenario.recreate()
         compose.onNodeWithText(text(R.string.home_title)).assertIsDisplayed()
-        assertTrue(context().getSharedPreferences("home", Context.MODE_PRIVATE).getBoolean("introduced", false))
     }
 
     @Test
-    fun introductionCanBeSkippedAndOpenedAgain() {
+    fun otherAppsCannotOpenAPageBeforeTheUserAgrees() {
+        compose.runOnUiThread {
+            InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(compose.activity, Intent(MainActivity.ACTION_CHANGES))
+        }
+        compose.onNodeWithText(text(R.string.intro_purpose_title)).assertIsDisplayed()
+    }
+
+    @Test
+    fun introductionOpensAgainFromTheMainScreen() {
         compose.onNodeWithText(text(R.string.intro_skip)).performClick()
+        compose.onNodeWithText(text(R.string.intro_agree)).performClick()
+        // The results add rows to the main screen and would move the link.
+        compose.waitUntil(20_000) { scan().snapshot != null }
         val again = text(R.string.intro_again)
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(again))
         compose.onNodeWithText(again).performClick()
         compose.onNodeWithText(text(R.string.intro_purpose_title)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.intro_skip)).performClick()
+        compose.onNodeWithText(again).assertIsDisplayed()
     }
 }

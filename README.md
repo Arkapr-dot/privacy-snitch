@@ -7,7 +7,7 @@ Poslední označené vydání v Gitu je [v0.3.0 – Telefon a systém](https://g
 ## Co umí v0.5.0
 
 - **Telefon a systém** lokálně zobrazuje výrobce, model, verzi Androidu a dostupné datum bezpečnostní záplaty. Nabízí také seznam systémových aplikací viditelných pro Privacy Snitch, počet udělených oprávnění a detail. Android může seznam omezit.
-- **Úvod** při prvním spuštění ve třech krocích řekne, co aplikace ukáže, co ukázat nemůže a že vše zůstává v telefonu. Jde přeskočit a kontrola mezitím běží. Volitelná povolení se vysvětlují až na stránce, která je potřebuje.
+- **Úvod** při prvním spuštění ve třech krocích řekne, co aplikace ukáže, co ukázat nemůže a co si přečte a uloží. První kontrola začne až po souhlasu. Volitelná povolení se vysvětlují až na stránce, která je potřebuje.
 - **Přehled soukromí** v Material 3 nabízí sken, čas poslední kontroly, aplikace s přístupem, který jejich typ sám nevysvětluje, a odkazy na ostatní přehledy.
 - **Kruhový graf** rozděluje analyzované aplikace do tří skupin podle sledovaných citlivých oprávnění. Každou aplikaci započítá jednou. Zahrnuje i zapnutou službu usnadnění přístupu a čtení oznámení. Klepnutí na segment nebo legendu otevře odpovídající výsledky. Potvrzené udělení má přednost, u ostatních graf rozlišuje známý stav bez udělení a neúplné údaje.
 - **Co se změnilo** porovnává každý sken s předchozím: nové aplikace, nově povolené a odebrané přístupy a aplikace, které zmizely. Volitelná denní kontrola na pozadí upozorní, jen když některá aplikace získá citlivý přístup. První sken a první sken po aktualizaci Androidu nebo Privacy Snitch slouží u přístupů jen jako výchozí stav.

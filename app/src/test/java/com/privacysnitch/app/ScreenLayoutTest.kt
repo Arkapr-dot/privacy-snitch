@@ -245,7 +245,7 @@ class ScreenLayoutTest {
     }
 
     private fun checkIntroduction() {
-        compose.setContent { PrivacySnitchTheme { Introduction(page) {} } }
+        compose.setContent { PrivacySnitchTheme { Introduction(agreed = false, page) {} } }
         val next = compose.activity.getString(R.string.intro_next)
         while (true) {
             inspector.inspect("introduction")

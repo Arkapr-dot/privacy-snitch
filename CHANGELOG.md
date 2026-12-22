@@ -2,7 +2,7 @@
 
 ## Připravuje se
 
-- Nový úvod při prvním spuštění ve třech krocích řekne, co Privacy Snitch ukáže, co ukázat nemůže a že vše zůstává v telefonu. Jde přeskočit a znovu ho otevřeš dole na hlavní obrazovce.
+- Nový úvod při prvním spuštění ve třech krocích řekne, co Privacy Snitch ukáže, co ukázat nemůže a co si přečte a uloží. První kontrola začne, až když s tím souhlasíš. Úvod můžeš kdykoli znovu otevřít dole na hlavní obrazovce.
 - Volitelné povolení se vysvětlí až tam, kde je potřeba: proč, co všechno umožní a co udělat v nastavení. Když ho nezapneš, aplikace řekne, že zbytek funguje dál.
 - Když Android skrývá oznámení, sledování i denní kontrola na to upozorní a odkážou do nastavení.
 - Srozumitelnější texty: čtyři části detailu se jmenují Co říká vydavatel, Co má povoleno, Co jsme zaznamenali a Kolik dat odeslala. Místo skenu se všude píše kontrola.

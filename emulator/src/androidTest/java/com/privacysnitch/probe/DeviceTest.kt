@@ -79,10 +79,10 @@ class DeviceTest {
         SystemClock.sleep(3000)
         prepare()
         assertTrue("A new installation starts without the introduction", snitch.start())
-        for (title in listOf("intro_purpose_title", "intro_limits_title", "intro_control_title")) {
+        for (title in listOf("intro_purpose_title", "intro_limits_title", "intro_consent_title")) {
             snitch.waitFor(By.text(snitch.text(title)))
             snitch.screenshot(title)
-            snitch.act(By.text(snitch.text(if (title == "intro_control_title") "intro_done" else "intro_next"))) { click() }
+            snitch.act(By.text(snitch.text(if (title == "intro_consent_title") "intro_agree" else "intro_next"))) { click() }
         }
         snitch.waitFor(By.text(snitch.text("home_title")))
 
