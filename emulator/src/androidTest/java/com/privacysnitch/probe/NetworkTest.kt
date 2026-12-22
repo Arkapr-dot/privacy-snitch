@@ -175,11 +175,12 @@ class NetworkTest {
         assumeTrue(supported)
         // The change alone can interrupt the connection, so measure it first without the monitor.
         usePrivateDnsProvider()
+        waitForPrivateDnsProvider(set = true)
         val baseline = SystemClock.elapsedRealtime()
         assumeTrue("Private DNS does not work here even without the monitor", online(90_000))
         snitch.note("Without the monitor internet worked ${SystemClock.elapsedRealtime() - baseline} ms after the provider was set")
         snitch.shell("settings put global private_dns_mode opportunistic")
-        SystemClock.sleep(3000)
+        waitForPrivateDnsProvider(set = false)
 
         snitch.domainMonitoring(on = true)
         assertTrue("No internet with the monitor on", online())
@@ -195,6 +196,17 @@ class NetworkTest {
     private fun usePrivateDnsProvider() {
         snitch.shell("settings put global private_dns_specifier dns.google")
         snitch.shell("settings put global private_dns_mode hostname")
+    }
+
+    /** Android tells apps about a changed setting only after a while, on some versions after several seconds. */
+    private fun waitForPrivateDnsProvider(set: Boolean) {
+        val manager = context.getSystemService(ConnectivityManager::class.java)
+        val started = SystemClock.elapsedRealtime()
+        while ((manager.getLinkProperties(manager.activeNetwork)?.privateDnsServerName != null) != set) {
+            assertTrue("Android did not apply the Private DNS change", SystemClock.elapsedRealtime() - started < 60_000)
+            SystemClock.sleep(200)
+        }
+        snitch.note("Android applied the Private DNS change after ${SystemClock.elapsedRealtime() - started} ms")
     }
 
     /** Asks for a new name every time, because known answers are cached. */

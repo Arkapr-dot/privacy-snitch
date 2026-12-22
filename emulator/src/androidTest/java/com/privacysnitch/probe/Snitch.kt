@@ -16,6 +16,7 @@ import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import java.io.File
 import java.util.regex.Pattern
+import kotlin.math.abs
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 
@@ -176,6 +177,23 @@ class Snitch {
         device.findObjects(By.text(Pattern.compile(".+", Pattern.DOTALL))).mapNotNull {
             try { it.text } catch (_: Exception) { null }
         }
+
+    /** Pulls the shade down and expands the notification of the running monitor. Returns its stop action. */
+    fun openMonitorNotification(): UiObject2? {
+        device.openNotification()
+        val title = waitFor(By.text(text("monitor_notification_title")))
+        SystemClock.sleep(1000)
+        // A silent notification is collapsed, without its action, until it is expanded.
+        val stop = By.text(Pattern.compile(Pattern.quote(text("monitor_stop")), Pattern.CASE_INSENSITIVE))
+        device.findObject(stop)?.let { return it }
+        // Each notification has its own button, and the one of an alert may come first.
+        val center = title.visibleCenter
+        device.findObjects(By.res("android", "expand_button"))
+            .minByOrNull { abs(it.visibleCenter.y - center.y) }?.click()
+        device.wait(Until.findObject(stop), 2000)?.let { return it }
+        device.swipe(center.x, center.y, center.x, center.y + device.displayHeight / 4, 40)
+        return device.wait(Until.findObject(stop), 3000)
+    }
 
     fun assertAlive() {
         val crash = device.findObject(By.res("android", "aerr_close")) ?: device.findObject(By.res("android", "aerr_wait"))

@@ -5,10 +5,8 @@ import android.hardware.camera2.CameraCharacteristics
 import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.Until
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.regex.Pattern
 import org.junit.Before
 import org.junit.Test
 
@@ -72,7 +70,7 @@ class StoreMaterial {
         pause()
 
         device.pressHome()
-        openRunningNotification()
+        snitch.openMonitorNotification()
         pause(4000)
         device.pressHome()
 
@@ -87,31 +85,14 @@ class StoreMaterial {
         pause(6000)
 
         device.pressHome()
-        openRunningNotification()
+        val stop = checkNotNull(snitch.openMonitorNotification()) { "No stop action in the notification" }
         pause()
-        snitch.waitFor(stopAction()).click()
+        stop.click()
         pause(2000)
         device.pressHome()
         snitch.openTimeline()
         snitch.waitFor(By.text(snitch.text("monitor_off")))
         pause()
-    }
-
-    private fun stopAction() =
-        By.text(Pattern.compile(Pattern.quote(snitch.text("monitor_stop")), Pattern.CASE_INSENSITIVE))
-
-    /** Pulls the notification down until its action is visible. */
-    private fun openRunningNotification() {
-        device.openNotification()
-        val title = snitch.waitFor(By.text(snitch.text("monitor_notification_title")))
-        SystemClock.sleep(1000)
-        if (device.findObject(stopAction()) == null) {
-            val center = title.visibleCenter
-            device.swipe(center.x, center.y, center.x, center.y + device.displayHeight / 4, 40)
-        }
-        if (device.wait(Until.findObject(stopAction()), 2000) == null) {
-            device.findObject(By.res("android", "expand_button"))?.click()
-        }
     }
 
     private fun useSensors() {

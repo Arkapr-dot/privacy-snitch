@@ -256,22 +256,8 @@ class DeviceTest {
         snitch.monitoring(on = true)
         assertTrue(monitorRuns())
         snitch.device.pressHome()
-        snitch.device.openNotification()
-        val title = snitch.waitFor(By.text(snitch.text("monitor_notification_title")))
+        val button = snitch.openMonitorNotification()
         snitch.screenshot("notification")
-        val stop = By.text(Pattern.compile(Pattern.quote(snitch.text("monitor_stop")), Pattern.CASE_INSENSITIVE))
-        // A silent notification is collapsed, without its action, until it is pulled down.
-        if (snitch.device.findObject(stop) == null) {
-            title.setGestureMargin(0)
-            val center = title.visibleCenter
-            snitch.device.swipe(center.x, center.y, center.x, center.y + snitch.device.displayHeight / 4, 40)
-            SystemClock.sleep(1000)
-        }
-        if (snitch.device.findObject(stop) == null) {
-            snitch.device.findObject(By.res("android", "expand_button"))?.click()
-        }
-        snitch.screenshot("notification-expanded")
-        val button = snitch.device.wait(Until.findObject(stop), 3000)
         snitch.note("Stop action in the notification: ${if (button != null) "visible" else "not found"}")
         if (button != null) {
             button.click()
