@@ -114,7 +114,7 @@ class Snitch(
             scrollToTop()
         }
         // The list opens with all apps, so nothing has to be switched before searching.
-        waitFor(By.clazz("android.widget.EditText")).text = label
+        act(By.clazz("android.widget.EditText")) { text = label }
         val row = By.text(label).clazz("android.widget.TextView")
         waitFor(row)
         // The row still moves while the list is filtered, and a slow emulator can miss the first tap.
@@ -152,10 +152,11 @@ class Snitch(
 
     fun monitoring(on: Boolean) {
         openTimeline()
-        val switch = waitFor(By.checkable(true).hasDescendant(By.text(text("monitor_switch"))))
-        if (switch.isChecked != on) {
-            switch.click()
-            if (on) waitFor(By.text(text("consent_agree"))).click()
+        val changed = act(By.checkable(true).hasDescendant(By.text(text("monitor_switch")))) {
+            (isChecked != on).also { if (it) click() }
+        }
+        if (changed) {
+            if (on) act(By.text(text("consent_agree"))) { click() }
         }
         waitFor(By.text(if (on) pattern("monitor_running") else Pattern.compile(Pattern.quote(text("monitor_off")))))
     }
@@ -169,11 +170,12 @@ class Snitch(
     /** Turns the DNS monitor on through both consents, Privacy Snitch's own and Android's. */
     fun domainMonitoring(on: Boolean) {
         openNetwork()
-        val switch = waitFor(By.checkable(true).hasDescendant(By.text(text("domains_switch"))))
-        if (switch.isChecked != on) {
-            switch.click()
+        val changed = act(By.checkable(true).hasDescendant(By.text(text("domains_switch")))) {
+            (isChecked != on).also { if (it) click() }
+        }
+        if (changed) {
             if (on) {
-                waitFor(By.text(text("consent_agree"))).click()
+                act(By.text(text("consent_agree"))) { click() }
                 device.wait(Until.findObject(By.pkg("com.android.vpndialogs").res("android", "button1")), 5000)?.click()
             }
         }
@@ -183,7 +185,7 @@ class Snitch(
     fun clearTimeline() {
         val clear = find(By.text(text("timeline_clear"))) ?: return
         clear.click()
-        waitFor(By.text(text("timeline_clear_confirm"))).click()
+        act(By.text(text("timeline_clear_confirm"))) { click() }
         assertTrue(device.wait(Until.gone(By.text(text("timeline_clear"))), TIMEOUT))
     }
 
@@ -228,14 +230,21 @@ class Snitch(
 
     /** Scrolls to the match and taps it, again if the screen was redrawn in between. */
     fun tap(selector: BySelector) {
+        redrawSafe { scrollTo(selector).click() }
+    }
+
+    /** Waits for the match and uses it. Never keep the match itself, because any redraw makes it unusable. */
+    fun <T> act(selector: BySelector, action: UiObject2.() -> T): T = redrawSafe { waitFor(selector).action() }
+
+    private fun <T> redrawSafe(work: () -> T): T {
         repeat(3) {
             try {
-                return scrollTo(selector).click()
+                return work()
             } catch (_: StaleObjectException) {
                 device.waitForIdle()
             }
         }
-        scrollTo(selector).click()
+        return work()
     }
 
     fun visibleTexts(): List<String> =
