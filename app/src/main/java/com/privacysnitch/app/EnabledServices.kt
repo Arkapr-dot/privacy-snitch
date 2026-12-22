@@ -18,7 +18,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.core.app.NotificationManagerCompat
 
 /**
  * Two of the widest kinds of access are not permissions the app requests, so the permission list
@@ -30,12 +29,13 @@ internal fun Context.readEnabledServices(): EnabledServices {
     val accessibility = try {
         getSystemService(AccessibilityManager::class.java)
             ?.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
-            ?.mapNotNull { it.resolveInfo?.serviceInfo?.packageName }?.toSet()?.plus(switchedOnAccessibility())
+            ?.mapNotNull { it.resolveInfo?.serviceInfo?.packageName }?.toSet()?.plus(switchedOn(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES))
     } catch (_: RuntimeException) {
         null
     }
     val notifications = try {
-        NotificationManagerCompat.getEnabledListenerPackages(this)
+        // NotificationManagerCompat reads the same setting, but keeps its last answer when the setting is gone.
+        switchedOn("enabled_notification_listeners")
     } catch (_: RuntimeException) {
         null
     }
@@ -43,11 +43,12 @@ internal fun Context.readEnabledServices(): EnabledServices {
 }
 
 /**
- * The manager lists only services that are connected right now. One that is switched on is missing there
- * after a restart of the phone or its own crash, which would look like access removed and granted again.
+ * Packages of the services in a system setting. For accessibility it completes the manager, which lists
+ * only services that are connected right now. One that is switched on is missing there after a restart of
+ * the phone or its own crash, which would look like access removed and granted again.
  */
-private fun Context.switchedOnAccessibility(): Set<String> =
-    Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
+private fun Context.switchedOn(setting: String): Set<String> =
+    Settings.Secure.getString(contentResolver, setting).orEmpty()
         .split(':').mapNotNull { ComponentName.unflattenFromString(it)?.packageName }.toSet()
 
 /** An app that does not have the service on gets no entry, because it may not offer one at all. */

@@ -94,6 +94,7 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, requests: I
                     onNetwork = { page = PrivacyPage.NETWORK },
                     onChanges = { page = PrivacyPage.CHANGES },
                     onUnused = { page = PrivacyPage.UNUSED },
+                    onCleanup = { page = PrivacyPage.CLEANUP },
                     onSharing = { page = PrivacyPage.SHARING },
                     onPolicy = { page = PrivacyPage.POLICY },
                     onApp = openApp
@@ -106,6 +107,9 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, requests: I
                 )
                 PrivacyPage.CHANGES -> ChangesScreen(modifier, onBack = goBack, onApp = openApp)
                 PrivacyPage.UNUSED -> UnusedApps(status.snapshot?.reviews, modifier, onBack = goBack, onApp = openApp)
+                PrivacyPage.CLEANUP -> Cleanup(
+                    status.snapshot?.reviews, read = { scan.refreshReport(it).await() }, modifier, onBack = goBack, onApp = openApp
+                )
                 PrivacyPage.SHARING -> ServerSharing(modifier, onBack = goBack)
                 PrivacyPage.NETWORK -> NetworkFeature.Screen(modifier, onBack = goBack, onApp = openApp)
                 PrivacyPage.FILTER -> PublisherAppList(
@@ -129,4 +133,4 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, requests: I
     }
 }
 
-private enum class PrivacyPage { HOME, ALL, FILTER, SYSTEM, DATA, CHART, TIMELINE, NETWORK, SHARING, POLICY, CHANGES, UNUSED }
+private enum class PrivacyPage { HOME, ALL, FILTER, SYSTEM, DATA, CHART, TIMELINE, NETWORK, SHARING, POLICY, CHANGES, UNUSED, CLEANUP }

@@ -36,6 +36,13 @@ internal fun markTitle(mark: String): Int? =
 private val backgroundLabels =
     setOf(R.string.review_precise_location_background, R.string.review_approximate_location_background, R.string.review_background_location)
 
+/** Empty for access that is not granted. */
+internal fun SensitiveAccess.grantedMarks(): Set<String> = when (grantedLabel) {
+    null -> emptySet()
+    in backgroundLabels -> setOf(category.name, BACKGROUND_LOCATION)
+    else -> setOf(category.name)
+}
+
 /** Access that could not be read this time keeps its last known state. */
 internal fun AppReview.toKnown(previous: KnownApp?): KnownApp {
     val access = access
@@ -43,10 +50,11 @@ internal fun AppReview.toKnown(previous: KnownApp?): KnownApp {
     val granted = mutableSetOf<String>()
     val undecided = mutableSetOf<String>()
     for (entry in access) {
-        if (entry.grantedLabel != null) granted += entry.category.name else if (entry.hasUnknownState) undecided += entry.category.name
-        if (entry.category == PermissionCategory.LOCATION) {
-            if (entry.grantedLabel in backgroundLabels) granted += BACKGROUND_LOCATION
-            else if (entry.hasUnknownState) undecided += BACKGROUND_LOCATION
+        val marks = entry.grantedMarks()
+        granted += marks
+        if (entry.hasUnknownState) {
+            if (marks.isEmpty()) undecided += entry.category.name
+            if (entry.category == PermissionCategory.LOCATION && BACKGROUND_LOCATION !in marks) undecided += BACKGROUND_LOCATION
         }
     }
     return KnownApp(

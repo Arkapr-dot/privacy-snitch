@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_title">Úklid přístupů</string>
+    <string name="home_cleanup_text">Krok za krokem přes nejasné přístupy a nepoužívané aplikace</string>
+    <string name="cleanup_intro">Provedeme tě aplikacemi, jejichž přístup jejich typ sám nevysvětluje, a nepoužívanými aplikacemi s citlivým přístupem. U každé uvedeme důvod, otevřeme správné místo v nastavení Androidu a po návratu ukážeme, co se opravdu změnilo. Rozhoduješ jen ty. Přístup, který aplikace potřebuje, klidně ponech.</string>
+    <string name="cleanup_count">Aplikace k projití: %1$d</string>
+    <string name="cleanup_start">Začít</string>
+    <string name="cleanup_none">Teď tu není nic k projití. U aplikací, jejichž typ Android neuvádí, nejde říct, které přístupy se dají čekat.</string>
+    <string name="cleanup_usage_needed">Nepoužívané aplikace zatím nezahrnujeme. Kdy kdo aplikaci naposledy otevřel, řekne Android jen po povolení přístupu k údajům o používání. Nic z toho neopustí telefon.</string>
+    <string name="cleanup_kept_title">Ponechané přístupy</string>
+    <string name="cleanup_kept_text">Na tyto přístupy se už neptáme. Když aplikace získá jiný, můžeme ji nabídnout znovu.</string>
+    <string name="cleanup_offer_again">Znovu nabízet</string>
+    <string name="cleanup_position">Aplikace %1$d z %2$d</string>
+    <string name="cleanup_hint_app">Přístup změníš v části Oprávnění.</string>
+    <string name="cleanup_hint_uninstall">Přístup změníš v části Oprávnění. Aplikaci tu můžeš i odinstalovat.</string>
+    <string name="cleanup_hint_list">V seznamu najdi aplikaci %1$s.</string>
+    <string name="cleanup_state_granted">Povoleno: %1$s</string>
+    <string name="cleanup_state_rescoped">Předtím: %1$s. Teď: %2$s.</string>
+    <string name="cleanup_removed">Už není povoleno: %1$s</string>
+    <string name="cleanup_rescoped">Jiný rozsah přístupu: %1$s</string>
+    <string name="cleanup_unchanged">Zatím beze změny. Nabízené přístupy jsou dál povolené.</string>
+    <string name="cleanup_unreadable">Stav některého přístupu se nepodařilo přečíst.</string>
+    <string name="cleanup_keep">Ponechat a příště se neptat</string>
+    <string name="cleanup_kept">Ponecháno, příště se nezeptáme</string>
+    <string name="cleanup_skip">Přeskočit</string>
+    <string name="cleanup_next">Pokračovat</string>
+    <string name="cleanup_finish">Skončit a zobrazit souhrn</string>
+    <string name="cleanup_summary">Souhrn úklidu</string>
+    <string name="cleanup_summary_none">V nabízených přístupech se nic nezměnilo.</string>
+    <string name="cleanup_summary_changed">Aplikace se změnou: %1$d</string>
+    <string name="cleanup_summary_open">Aplikace bez rozhodnutí: %1$d. Příště je nabídneme znovu.</string>
+    <string name="cleanup_done">Hotovo</string>
+</resources>

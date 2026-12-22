@@ -25,6 +25,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -76,6 +77,12 @@ internal object Samples {
         ChangeKind.entries.map { AppChange(1_000_000, game.packageName, game.label, it, setOf(PermissionCategory.CAMERA.name, PermissionCategory.CALL_LOG.name)) }
     )
     val unused = UnusedState.Ready(listOf(UnusedApp(review, 1_000_000), UnusedApp(review.copy(app = phoneApp), null)), 1_000_000)
+    val cleanup = cleanupSteps(listOf(review, review.copy(app = phoneApp)), unused, emptyMap(), RuntimeEnvironment.getApplication()::getString)
+    val cleanedUp = cleanup.first().let { step ->
+        step.copy(visitedSettings = true, items = step.items.mapIndexed { index, item ->
+            item.copy(state = CleanupState.entries[index % CleanupState.entries.size], now = "Přibližná poloha povolena")
+        })
+    }
     val timeline: TimelineState
         get() {
             val now = System.currentTimeMillis()
@@ -188,9 +195,9 @@ class ScreenLayoutTest {
 
     private fun screens(): Map<String, @Composable () -> Unit> = mapOf(
         "home" to {
-            PrivacyHome(Samples.status.snapshot?.publisherOverview, Samples.status, {}, page, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+            PrivacyHome(Samples.status.snapshot?.publisherOverview, Samples.status, {}, page, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
         },
-        "first start" to { PrivacyHome(null, ScanStatus(running = true, done = 3, total = 9), {}, page, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}) },
+        "first start" to { PrivacyHome(null, ScanStatus(running = true, done = 3, total = 9), {}, page, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}) },
         "all apps" to { ScanResults(Samples.status, HomeAccessGroup.GRANTED, true, page, {}, {}) },
         "apps by access" to { ScanResults(Samples.status, HomeAccessGroup.GRANTED, false, page, {}, {}) },
         "publisher" to { PublisherAppList(Samples.status.snapshot?.publisherOverview, PublisherCategory.AD_TARGETING, Samples.status, page, {}, {}) },
@@ -200,6 +207,15 @@ class ScreenLayoutTest {
         "changes" to { ChangesContent(Samples.changes, page, {}, {}, {}, {}) },
         "unused" to { UnusedAppsContent(Samples.unused, page, {}, {}) },
         "unused without access" to { UnusedAppsContent(UnusedState.AccessNeeded, page, {}, {}) },
+        "cleanup" to {
+            CleanupStart(Samples.cleanup, UnusedState.AccessNeeded, listOf(Samples.phoneApp to setOf("CALL_LOG", "LOCATION_IN_BACKGROUND")), page, {}, {}, {})
+        },
+        "cleanup without apps" to { CleanupStart(emptyList(), UnusedState.TooEarly, emptyList(), page, {}, {}, {}) },
+        "cleanup step" to { CleanupStepContent(Samples.cleanup.first(), 12, 34, page, {}, {}, {}, {}, {}, {}) },
+        "cleanup step after settings" to { CleanupStepContent(Samples.cleanedUp, 12, 34, page, {}, {}, {}, {}, {}, {}) },
+        "cleanup summary" to {
+            CleanupSummary(CleanupSession(listOf(Samples.cleanedUp.copy(kept = true)) + Samples.cleanup.drop(1), 2), page, {}, {})
+        },
         "sharing" to { ServerSharing(page, {}) },
         "policy" to { PrivacyPolicy(page, {}) },
         "system" to { PhoneSystem(page, {}, {}) },

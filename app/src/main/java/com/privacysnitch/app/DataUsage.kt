@@ -169,7 +169,7 @@ private fun DataUsageNote(label: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun SettingsLink(label: Int, action: String, packageName: String? = null) {
+internal fun SettingsLink(label: Int, action: String, packageName: String? = null, onOpened: () -> Unit = {}) {
     val context = LocalContext.current
     var failed by remember(action, packageName) { mutableStateOf(false) }
     LinkButton(
@@ -177,6 +177,7 @@ internal fun SettingsLink(label: Int, action: String, packageName: String? = nul
             failed = try {
                 val target = packageName?.let { Uri.fromParts("package", it, null) }
                 context.startActivity(Intent(action, target))
+                onOpened()
                 false
             } catch (_: ActivityNotFoundException) {
                 true

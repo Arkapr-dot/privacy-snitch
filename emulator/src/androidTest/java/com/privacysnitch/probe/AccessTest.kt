@@ -34,8 +34,7 @@ class AccessTest {
     @After
     fun restore() {
         snitch.shell("settings delete secure enabled_accessibility_services")
-        if (Build.VERSION.SDK_INT >= 27) snitch.shell("cmd notification disallow_listener $PROBE/$PROBE.ProbeListener")
-        else snitch.shell("settings delete secure enabled_notification_listeners")
+        listener(false)
         snitch.shell("appops set $PROBE SYSTEM_ALERT_WINDOW default")
         snitch.shell("appops set $PROBE GET_USAGE_STATS default")
     }
@@ -62,9 +61,7 @@ class AccessTest {
     fun notificationListenerIsShownOnlyWhileOn() {
         snitch.openDetail(LABEL)
         assertNull(snitch.find(By.text(snitch.text("permission_group_notification_access"))))
-        if (Build.VERSION.SDK_INT >= 27) snitch.shell("cmd notification allow_listener $PROBE/$PROBE.ProbeListener")
-        else snitch.shell("settings put secure enabled_notification_listeners $PROBE/$PROBE.ProbeListener")
-        SystemClock.sleep(3000)
+        listener(true)
         snitch.openDetail(LABEL)
         snitch.scrollTo(By.text(snitch.text("permission_group_notification_access")))
         snitch.screenshot("listener-on")
@@ -103,6 +100,66 @@ class AccessTest {
         )
         snitch.act(By.text(snitch.text("daily_check"))) { click() }
         snitch.waitFor(By.text(snitch.text("monitor_off")))
+    }
+
+    /** Turns one access off while the guide waits behind Settings, and keeps the other one. */
+    @Test
+    fun cleanupShowsWhatChangedInSettingsAndRemembersWhatIsKept() {
+        snitch.usageAccess(false)
+        accessibility(true)
+        listener(true)
+        openCleanup()
+        snitch.act(By.text(snitch.text("cleanup_start"))) { click() }
+        findInCleanup()
+        snitch.screenshot("cleanup-step")
+        snitch.tap(By.text(snitch.text("service_notifications_open")))
+        assertTrue(
+            "Settings did not open. Visible: ${snitch.visibleTexts()}",
+            snitch.device.wait({ it.currentPackageName != Snitch.PACKAGE }, Snitch.TIMEOUT)
+        )
+        snitch.screenshot("cleanup-settings")
+        listener(false)
+        snitch.device.pressBack()
+        val removed = snitch.text("cleanup_removed", snitch.text("permission_group_notification_access"))
+        snitch.waitFor(By.text(removed))
+        snitch.screenshot("cleanup-changed")
+        snitch.tap(By.text(snitch.text("cleanup_keep")))
+        while (snitch.device.wait(Until.hasObject(By.text(snitch.pattern("cleanup_position"))), 2000)) {
+            snitch.tap(By.text(snitch.text("cleanup_finish")))
+        }
+        snitch.scrollTo(By.text(removed))
+        snitch.screenshot("cleanup-summary")
+
+        // Another start of the app still knows the decision, until the user takes it back.
+        openCleanup()
+        snitch.scrollTo(By.text(LABEL))
+        snitch.screenshot("cleanup-kept")
+        snitch.tap(By.text(snitch.text("cleanup_offer_again")))
+        assertTrue(snitch.device.wait(Until.gone(By.text(snitch.text("cleanup_offer_again"))), Snitch.TIMEOUT))
+    }
+
+    private fun openCleanup() {
+        snitch.open()
+        snitch.tap(By.text(snitch.text("cleanup_title")))
+        snitch.waitFor(By.text(snitch.text("cleanup_intro")))
+    }
+
+    /** Preinstalled apps can come first. */
+    private fun findInCleanup() {
+        repeat(30) {
+            snitch.waitFor(By.text(snitch.pattern("cleanup_position")))
+            if (snitch.device.wait(Until.hasObject(By.text(LABEL)), 1000)) return
+            snitch.tap(By.text(snitch.text("cleanup_skip")))
+        }
+        throw AssertionError("$LABEL was not offered. Visible: ${snitch.visibleTexts()}")
+    }
+
+    private fun listener(on: Boolean) {
+        if (Build.VERSION.SDK_INT >= 27) {
+            snitch.shell("cmd notification ${if (on) "allow" else "disallow"}_listener $PROBE/$PROBE.ProbeListener")
+        } else if (on) snitch.shell("settings put secure enabled_notification_listeners $PROBE/$PROBE.ProbeListener")
+        else snitch.shell("settings delete secure enabled_notification_listeners")
+        SystemClock.sleep(3000)
     }
 
     private fun openChanges() {

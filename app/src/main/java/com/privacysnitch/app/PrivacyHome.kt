@@ -49,6 +49,7 @@ internal fun PrivacyHome(
     onNetwork: () -> Unit,
     onChanges: () -> Unit,
     onUnused: () -> Unit,
+    onCleanup: () -> Unit,
     onSharing: () -> Unit,
     onPolicy: () -> Unit,
     onApp: (String) -> Unit
@@ -110,6 +111,7 @@ internal fun PrivacyHome(
             }
             item(key = "home_more") {
                 HomeHeading(R.string.home_more)
+                HomeLink(R.string.cleanup_title, R.string.home_cleanup_text, null, onCleanup)
                 HomeLink(R.string.unused_title, R.string.home_unused_text, null, onUnused)
                 HomeLink(R.string.phone_system_title, R.string.home_system_text, null, onPhoneSystem)
                 HomeLink(R.string.sharing_title, R.string.home_sharing_text, null, onSharing)
