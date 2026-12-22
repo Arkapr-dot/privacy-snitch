@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="permission_location_group_summary">Souhrn skupiny Poloha</string>
+    <string name="permission_location_group_summary">Poloha celkem</string>
     <string name="group_camera_microphone">Kamera a mikrofon</string>
     <string name="group_network_connections">Síť a připojení</string>
     <string name="group_other_unknown">Ostatní a neznámá oprávnění</string>
@@ -17,10 +17,10 @@
     <string name="group_ad_ad_selection_description">Umožňuje použít rozhraní Androidu pro výběr reklam.</string>
     <string name="group_ad_protected_signals_title">Signály pro výběr reklam</string>
     <string name="group_ad_protected_signals_description">Umožňuje použít rozhraní chráněných signálů pro výběr reklam.</string>
-    <string name="grant_user">Oprávnění řízená uživatelem</string>
-    <string name="grant_technical">Technická a provozní oprávnění</string>
-    <string name="grant_special">Speciální a systémová oprávnění</string>
-    <string name="grant_unknown">Způsob udělování neznámý</string>
+    <string name="grant_user">Oprávnění, o kterých rozhoduješ</string>
+    <string name="grant_technical">Technická oprávnění pro běžný provoz</string>
+    <string name="grant_special">Zvláštní a systémová oprávnění</string>
+    <string name="grant_unknown">Oprávnění, u kterých nevíme, kdo je povoluje</string>
     <string name="permission_defined_by">Oprávnění definuje balíček: %1$s</string>
     <string name="permission_sync_group">Synchronizace</string>
     <string name="permission_audio_group">Zvuk</string>

@@ -97,7 +97,9 @@ internal fun ScanResults(
                         Text(stringResource(R.string.scan_failed))
                     }
                     snapshot == null -> item { Text(stringResource(R.string.scan_loading)) }
-                    rows.isEmpty() -> item { Text(stringResource(R.string.scan_no_results)) }
+                    rows.isEmpty() -> item {
+                        Text(stringResource(if (showAll && search.isNotBlank()) R.string.scan_no_match else R.string.scan_no_results))
+                    }
                     else -> items(rows, key = { it.app.packageName }) { review ->
                         AppListRow(review.app, onClick = { onApp(review.app.packageName) }) {
                             PublisherStates(findingsByPackage[review.app.packageName].orEmpty())

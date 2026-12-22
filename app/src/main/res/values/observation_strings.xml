@@ -37,7 +37,7 @@
     <string name="monitor_starting">Spouští se…</string>
     <string name="monitor_off">Vypnuto</string>
     <string name="monitor_explanation">Zaznamená, kdy se kamera nebo mikrofon používaly. Privacy Snitch přitom nic nefotí ani nenahrává. Běží na pozadí a ukazuje trvalé oznámení.</string>
-    <string name="monitor_usage_access">Bez přístupu k údajům o používání nepoznáme, co bylo na obrazovce.</string>
+    <string name="monitor_usage_access">Bez povolení zapíšeme jen čas, kdy se kamera nebo mikrofon používaly. S ním poznáme i to, která aplikace byla zrovna na obrazovce.</string>
     <string name="monitor_notification_title">Sledování kamery a mikrofonu běží</string>
     <string name="monitor_notification_text">Záznamy zůstávají v telefonu.</string>
     <string name="monitor_stop">Vypnout</string>
@@ -46,8 +46,8 @@
     <string name="alert_title">Použití, které stojí za pozornost</string>
     <string name="alert_text">%1$s se používá a na obrazovce je %2$s.</string>
     <string name="alert_limits">Neznamená to, že kameru nebo mikrofon použila právě tato aplikace.</string>
-    <string name="layer_observed_off">Nezjišťováno · sledování je vypnuté</string>
-    <string name="layer_observed_none">Od zapnutí sledování žádný záznam u této aplikace</string>
+    <string name="layer_observed_off">Zatím nevíme, sledování kamery a mikrofonu je vypnuté</string>
+    <string name="layer_observed_none">Od zapnutí sledování nic u této aplikace</string>
     <string name="layer_observed_count">Záznamy z doby, kdy byla na obrazovce: %1$d</string>
     <string name="perm_ad_id_title">Číst reklamní identifikátor Google</string>
     <string name="perm_ad_id_description">Umožňuje přečíst reklamní identifikátor služeb Google Play. Reklamní partneři podle něj mohou rozpoznat stejné zařízení v různých aplikacích. V nastavení Androidu ho můžeš smazat.</string>

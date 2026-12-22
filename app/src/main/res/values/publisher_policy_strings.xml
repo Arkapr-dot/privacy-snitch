@@ -15,7 +15,7 @@
     <string name="policy_named_recipients">Jmenovaní příjemci: %1$s</string>
     <string name="data_purposes">Účel: %1$s</string>
     <string name="data_recipients">Příjemci: %1$s</string>
-    <string name="data_not_stated">v pasáži neuvedeno</string>
+    <string name="data_not_stated">v této části textu neuvedeno</string>
     <string name="data_precise_location">Přesná poloha</string>
     <string name="data_approximate_location">Přibližná poloha</string>
     <string name="data_location">Poloha</string>

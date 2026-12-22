@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sent_limits">Android ostatním aplikacím neukazuje, co tato aplikace posílá ani na které servery. Privacy Snitch proto může zjistit jen objem dat.</string>
+    <string name="sent_limits">Android ostatním aplikacím neukazuje, co tato aplikace posílá ani komu. Privacy Snitch proto zjistí jen množství dat.</string>
 </resources>

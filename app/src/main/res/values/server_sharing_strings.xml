@@ -3,10 +3,10 @@
     <string name="sdk_title">Reklamní a analytické knihovny</string>
     <string name="sdk_summary_unread">Zjistí se z instalačního souboru aplikace</string>
     <string name="sdk_failed">Soubor aplikace se nepodařilo přečíst.</string>
-    <string name="sdk_none">Žádná ze známých knihoven nenalezena</string>
+    <string name="sdk_none">Žádnou z knihoven, které známe, jsme nenašli</string>
     <string name="sdk_count">Aplikace obsahuje známé knihovny: %1$d</string>
     <string name="sdk_operator">Provozovatel: %1$s · %2$s</string>
-    <string name="sdk_limits">Knihovna v aplikaci nedokazuje, že se používá ani že něco odeslala. Privacy Snitch zná jen část knihoven a přejmenovanou nemusí poznat.</string>
+    <string name="sdk_limits">Knihovna je hotová součást od jiné firmy, kterou vydavatel do aplikace vložil. To, že v ní je, nedokazuje, že se používá ani že něco odeslala. Privacy Snitch zná jen část knihoven a přejmenovanou nemusí poznat.</string>
     <string name="sdk_incomplete">Část kódu aplikace se nepodařilo přečíst, seznam proto nemusí být úplný. Knihovna v aplikaci nedokazuje, že se používá ani že něco odeslala.</string>
     <string name="sdk_setting_auto_events">Automatické zaznamenávání událostí</string>
     <string name="sdk_setting_ad_id">Čtení reklamního identifikátoru</string>
@@ -18,7 +18,7 @@
     <string name="sdk_forwarding">Podle dokumentace umí tato služba předávat události reklamním partnerům. Jestli to vydavatel zapnul, z telefonu zjistit nejde.</string>
     <string name="sdk_forwarding_source">Otevřít dokumentaci</string>
 
-    <string name="sharing_title">Sdílení mezi servery</string>
+    <string name="sharing_title">Sdílení mimo telefon</string>
     <string name="sharing_ad_id_allowed">Aplikace má povolené čtení reklamního identifikátoru. Zda ho čte, Android neuvádí.</string>
     <string name="sharing_blind_spot">Co vydavatel předá reklamním společnostem ze svého serveru, neprochází telefonem. Privacy Snitch to nevidí, ani když tu žádná knihovna není.</string>
     <string name="sharing_request_hint">Zeptat se můžeš přímo vydavatele. Text si před odesláním doplň, příjemce vybíráš ty.</string>

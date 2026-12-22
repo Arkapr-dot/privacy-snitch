@@ -41,7 +41,6 @@ class StoreMaterial {
         save("5-casova-osa")
 
         snitch.open()
-        snitch.act(By.text(snitch.text("intro_close"))) { click() }
         save("1-prehled")
 
         snitch.openDetail(DOCUMENTED)

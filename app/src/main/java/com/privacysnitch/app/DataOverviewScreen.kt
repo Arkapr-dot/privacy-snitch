@@ -1,7 +1,6 @@
 package com.privacysnitch.app
 
 import android.os.Process
-import android.provider.Settings
 import android.text.format.Formatter
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -89,8 +88,7 @@ internal fun DataOverviewContent(
                         item(key = "failed") { OverviewNote(stringResource(R.string.data_usage_failed)) }
                     }
                     DataOverviewState.AccessNeeded -> item(key = "access") {
-                        OverviewNote(stringResource(R.string.data_usage_access))
-                        SettingsLink(R.string.data_usage_open_access, Settings.ACTION_USAGE_ACCESS_SETTINGS)
+                        UsageAccessRequest(R.string.usage_access_for_data)
                     }
                     is DataOverviewState.Ready -> {
                         val overview = state.overview

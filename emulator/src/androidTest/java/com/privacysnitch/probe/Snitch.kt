@@ -73,9 +73,22 @@ class Snitch(
         if (Build.VERSION.SDK_INT >= 33) shell("pm grant $PACKAGE android.permission.POST_NOTIFICATIONS")
     }
 
-    /** Opens the main screen in a new task and waits for the scan. */
+    /** Opens the main screen in a new task and waits for the scan. Agrees with the first scan on a new installation. */
     fun open() {
-        if (oneVisit && visited) return goBackHome()
+        if (start()) {
+            act(By.text(text("intro_skip"))) { click() }
+            act(By.text(text("intro_agree"))) { click() }
+        }
+        waitFor(By.text(text("home_title")))
+        waitFor(By.text(pattern("scan_time")), 60_000)
+    }
+
+    /** Opens the app in a new task. True when it starts with the introduction. */
+    fun start(): Boolean {
+        if (oneVisit && visited) {
+            goBackHome()
+            return false
+        }
         visited = true
         device.wakeUp()
         shell("wm dismiss-keyguard")
@@ -84,16 +97,20 @@ class Snitch(
             checkNotNull(context.packageManager.getLaunchIntentForPackage(PACKAGE))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         )
-        waitFor(By.text(text("home_title")))
-        waitFor(By.text(pattern("scan_time")), 60_000)
+        val first = listOf("home_title", "intro_skip").joinToString("|") { Pattern.quote(text(it)) }
+        return act(By.text(Pattern.compile(first))) { this.text } == text("intro_skip")
     }
 
     private fun goBackHome() {
         repeat(8) {
-            scrollToTop()
-            if (device.wait(Until.hasObject(By.text(text("home_title"))), 1000)) return
-            device.pressBack()
-            device.waitForIdle()
+            // Only the main screen has no way back. Going back from there would leave the app.
+            if (device.wait(Until.hasObject(By.desc(text("publisher_back"))), 1000)) {
+                device.pressBack()
+                device.waitForIdle()
+            } else {
+                scrollToTop()
+                if (device.wait(Until.hasObject(By.text(text("home_title"))), 1000)) return
+            }
         }
         throw AssertionError("The main screen did not come back. Visible: ${visibleTexts()}")
     }

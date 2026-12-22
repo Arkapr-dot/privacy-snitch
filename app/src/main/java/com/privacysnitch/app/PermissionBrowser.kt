@@ -1,5 +1,6 @@
 package com.privacysnitch.app
 
+import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
@@ -8,11 +9,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.repeatOnLifecycle
@@ -23,19 +26,23 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, requests: I
     var filter by rememberSaveable { mutableStateOf(PublisherCategory.BROWSING) }
     var accessGroup by rememberSaveable { mutableStateOf(HomeAccessGroup.GRANTED) }
     var selectedPackage by rememberSaveable { mutableStateOf<String?>(null) }
+    val settings = remember { getSharedPreferences("home", Context.MODE_PRIVATE) }
+    var agreed by remember { mutableStateOf(settings.getBoolean("agreed", false)) }
+    var introduction by rememberSaveable { mutableStateOf(false) }
     val stateHolder = rememberSaveableStateHolder()
     val locale = LocalConfiguration.current.locales[0]
     val scan = ViewModelProvider(this)[ScanViewModel::class.java]
     val status = scan.status
     val overview = status.snapshot?.publisherOverview
-    LaunchedEffect(scan) {
-        if (scan.status.snapshot == null && !scan.status.failed) scan.scan(locale)
+    LaunchedEffect(scan, agreed) {
+        if (agreed && scan.status.snapshot == null && !scan.status.failed) scan.scan(locale)
     }
 
     var handledRequests by rememberSaveable { mutableStateOf(0) }
     LaunchedEffect(requests) {
         if (requests > handledRequests) {
             selectedPackage = null
+            introduction = false
             page = if (requestedAction == MainActivity.ACTION_CHANGES) PrivacyPage.CHANGES else PrivacyPage.TIMELINE
         }
         handledRequests = requests
@@ -47,7 +54,14 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, requests: I
     }
     BackHandler(enabled = selection != null || page != PrivacyPage.HOME, onBack = goBack)
 
-    if (selection != null) {
+    // Every page reads something about the installed apps, so none opens before the user agrees.
+    if (!agreed || introduction) {
+        Introduction(agreed, modifier) {
+            settings.edit { putBoolean("agreed", true) }
+            agreed = true
+            introduction = false
+        }
+    } else if (selection != null) {
         key(selection) {
             val report by produceState<Result<AppPermissionReport>?>(null) {
                 lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -95,6 +109,7 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, requests: I
                     onChanges = { page = PrivacyPage.CHANGES },
                     onUnused = { page = PrivacyPage.UNUSED },
                     onSharing = { page = PrivacyPage.SHARING },
+                    onIntroduction = { introduction = true },
                     onPolicy = { page = PrivacyPage.POLICY },
                     onApp = openApp
                 )
@@ -105,7 +120,7 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, requests: I
                     modifier, onBack = goBack, onApp = openApp, onNetwork = { page = PrivacyPage.NETWORK }
                 )
                 PrivacyPage.CHANGES -> ChangesScreen(modifier, onBack = goBack, onApp = openApp)
-                PrivacyPage.UNUSED -> UnusedApps(status.snapshot?.reviews, modifier, onBack = goBack, onApp = openApp)
+                PrivacyPage.UNUSED -> UnusedApps(status, modifier, onBack = goBack, onApp = openApp)
                 PrivacyPage.SHARING -> ServerSharing(modifier, onBack = goBack)
                 PrivacyPage.NETWORK -> NetworkFeature.Screen(modifier, onBack = goBack, onApp = openApp)
                 PrivacyPage.FILTER -> PublisherAppList(

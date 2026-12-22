@@ -35,8 +35,8 @@ class ScanSummaryTest {
         }
         val content = compose.onNodeWithText("Obsah pod tlačítkem")
         val initialTop = content.fetchSemanticsNode().boundsInRoot.top
-        compose.onNodeWithText("Skenovat").performClick()
-        val running = compose.onNodeWithText("Probíhá sken…")
+        compose.onNodeWithText("Zkontrolovat aplikace").performClick()
+        val running = compose.onNodeWithText("Kontrola probíhá…")
         running.assertIsNotEnabled()
         running.performTouchInput { repeat(30) { click() } }
         assertEquals(initialTop, content.fetchSemanticsNode().boundsInRoot.top, 0f)
@@ -47,7 +47,7 @@ class ScanSummaryTest {
             assertEquals(1, starts)
             status.value = ScanStatus()
         }
-        compose.onNodeWithText("Skenovat").performClick()
+        compose.onNodeWithText("Zkontrolovat aplikace").performClick()
         compose.runOnIdle { assertEquals(2, starts) }
     }
 }

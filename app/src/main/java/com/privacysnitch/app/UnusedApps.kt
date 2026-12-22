@@ -38,6 +38,8 @@ internal data class UnusedApp(val review: AppReview, val lastOpened: Long?)
 internal sealed interface UnusedState {
     data object AccessNeeded : UnusedState
     data object Failed : UnusedState
+    /** There is no list of apps to go through, because the scan failed. */
+    data object NoScan : UnusedState
     /** Android has kept records for too short a time to say anything. */
     data object TooEarly : UnusedState
     data class Ready(val apps: List<UnusedApp>, val recordsSince: Long) : UnusedState
@@ -73,7 +75,8 @@ private fun Context.readUnusedApps(reviews: List<AppReview>, now: Long): UnusedS
 }
 
 @Composable
-internal fun UnusedApps(reviews: List<AppReview>?, modifier: Modifier, onBack: () -> Unit, onApp: (String) -> Unit) {
+internal fun UnusedApps(scan: ScanStatus, modifier: Modifier, onBack: () -> Unit, onApp: (String) -> Unit) {
+    val reviews = scan.snapshot?.reviews
     val context = LocalContext.current.applicationContext
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val state by produceState<UnusedState?>(null, reviews, lifecycle) {
@@ -87,7 +90,7 @@ internal fun UnusedApps(reviews: List<AppReview>?, modifier: Modifier, onBack: (
             }
         }
     }
-    UnusedAppsContent(state, modifier, onBack, onApp)
+    UnusedAppsContent(if (reviews == null && scan.failed) UnusedState.NoScan else state, modifier, onBack, onApp)
 }
 
 @Composable
@@ -103,10 +106,10 @@ internal fun UnusedAppsContent(state: UnusedState?, modifier: Modifier, onBack: 
             LazyColumn(contentPadding = pagePadding()) {
                 when (state) {
                     UnusedState.Failed -> item { UnusedNote(stringResource(R.string.unused_failed)) }
+                    UnusedState.NoScan -> item { UnusedNote(stringResource(R.string.app_list_error)) }
                     UnusedState.TooEarly -> item { UnusedNote(stringResource(R.string.unused_too_early)) }
                     UnusedState.AccessNeeded -> item {
-                        UnusedNote(stringResource(R.string.unused_access_needed))
-                        SettingsLink(R.string.data_usage_open_access, Settings.ACTION_USAGE_ACCESS_SETTINGS)
+                        UsageAccessRequest(R.string.unused_access_needed)
                     }
                     is UnusedState.Ready -> {
                         item(key = "text") {

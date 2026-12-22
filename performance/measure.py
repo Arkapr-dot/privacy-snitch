@@ -156,13 +156,18 @@ def process():
     return pid, (int(fields[11]) + int(fields[12])) * 10, switches
 
 
-def background(build):
-    """The camera and microphone monitor with nothing to report. Root is needed to turn it on directly."""
-    shell(f"am force-stop {APP}")
+def write_settings(file, switch):
+    """Turns on one of the app's own switches. Root is needed for it."""
     folder = f"/data/data/{APP}/shared_prefs"
     owner = shell(f"stat -c %U /data/data/{APP}").strip()
-    settings = '<?xml version="1.0" encoding="utf-8"?><map><boolean name="enabled" value="true" /></map>'
-    shell(f"mkdir -p {folder}; echo '{settings}' > {folder}/observation.xml; chown -R {owner}:{owner} {folder}; restorecon -R {folder}")
+    settings = f'<?xml version="1.0" encoding="utf-8"?><map><boolean name="{switch}" value="true" /></map>'
+    shell(f"mkdir -p {folder}; echo '{settings}' > {folder}/{file}.xml; chown -R {owner}:{owner} {folder}; restorecon -R {folder}")
+
+
+def background(build):
+    """The camera and microphone monitor with nothing to report."""
+    shell(f"am force-stop {APP}")
+    write_settings("observation", "enabled")
     shell(f"am start -W -n {APP}/.MainActivity")
     time.sleep(10)
     if "ObservationService" not in shell(f"dumpsys activity services {APP}"):
@@ -208,6 +213,7 @@ def main():
             adb("uninstall", APP, check=False)
             adb("install", apk)
             shell(f"pm grant {APP} android.permission.POST_NOTIFICATIONS")
+            write_settings("home", "agreed")
             for _ in range(STARTS):
                 cold_start(name, "just installed")
             shell(f"cmd package compile -m speed-profile -f {APP}")

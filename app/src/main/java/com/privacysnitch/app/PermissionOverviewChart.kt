@@ -48,10 +48,10 @@ internal fun AppReview.homeAccessGroup(): HomeAccessGroup = when {
 }
 
 @Composable
-internal fun PermissionOverviewChart(reviews: List<AppReview>?, onGroup: (HomeAccessGroup) -> Unit) {
-    if (reviews.isNullOrEmpty()) {
+internal fun PermissionOverviewChart(reviews: List<AppReview>, onGroup: (HomeAccessGroup) -> Unit) {
+    if (reviews.isEmpty()) {
         Text(
-            stringResource(if (reviews == null) R.string.home_chart_no_data else R.string.home_chart_empty),
+            stringResource(R.string.home_chart_empty),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

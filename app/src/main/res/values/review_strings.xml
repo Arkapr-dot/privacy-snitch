@@ -21,11 +21,11 @@
     <string name="service_accessibility_open">Otevřít nastavení usnadnění přístupu</string>
     <string name="service_notifications_text">Aplikace může číst oznámení ostatních aplikací, například náhledy zpráv. Privacy Snitch nezjišťuje, která oznámení opravdu čte.</string>
     <string name="service_notifications_open">Otevřít přístup k oznámením</string>
-    <string name="permission_requested_or_added">Požadováno aplikací nebo přidáno systémem. Tato verze Androidu je nerozlišuje.</string>
-    <string name="permission_undefined">Android v tomto telefonu toto oprávnění nezná nebo ho Privacy Snitch nezpřístupnil. Samotný stav „Neuděleno“ proto neznamená, že je daná funkce vypnutá.</string>
+    <string name="permission_requested_or_added">Řekla si o něj aplikace, nebo ho přidal systém. Tato verze Androidu to nerozlišuje.</string>
+    <string name="permission_undefined">Android v tomto telefonu toto oprávnění nezná nebo ho Privacy Snitch neukázal. Samotný stav „Nepovoleno“ proto neznamená, že je daná funkce vypnutá.</string>
     <string name="permission_health_unknown">Před Androidem 14 tento přístup spravuje samostatná aplikace Health Connect. Jeho stav tady nelze ověřit.</string>
-    <string name="layer_sent_nothing_wifi">Android za 7 dní nezaznamenal přenos přes Wi-Fi · mobilní data nezjištěna</string>
-    <string name="layer_sent_volume_wifi">%1$s za 7 dní jen přes Wi-Fi · obsah neznámý</string>
-    <string name="layer_sent_volume_shared">%1$s za 7 dní společně s dalšími aplikacemi · obsah neznámý</string>
-    <string name="layer_sent_volume_wifi_shared">%1$s za 7 dní jen přes Wi-Fi, společně s dalšími aplikacemi · obsah neznámý</string>
+    <string name="layer_sent_nothing_wifi">Za 7 dní Android žádná data přes Wi-Fi nezaznamenal · mobilní data neznáme</string>
+    <string name="layer_sent_volume_wifi">%1$s za 7 dní jen přes Wi-Fi · obsah neznáme</string>
+    <string name="layer_sent_volume_shared">%1$s za 7 dní společně s dalšími aplikacemi · obsah neznáme</string>
+    <string name="layer_sent_volume_wifi_shared">%1$s za 7 dní jen přes Wi-Fi, společně s dalšími aplikacemi · obsah neznáme</string>
 </resources>
