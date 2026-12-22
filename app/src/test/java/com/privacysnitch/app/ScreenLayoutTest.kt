@@ -71,6 +71,11 @@ internal object Samples {
             includesMobile = true
         )
     )
+    val changes = ChangesState(
+        dailyCheck = true,
+        ChangeKind.entries.map { AppChange(1_000_000, game.packageName, game.label, it, setOf(PermissionCategory.CAMERA.name, PermissionCategory.CALL_LOG.name)) }
+    )
+    val unused = UnusedState.Ready(listOf(UnusedApp(review, 1_000_000), UnusedApp(review.copy(app = phoneApp), null)), 1_000_000)
     val timeline: TimelineState
         get() {
             val now = System.currentTimeMillis()
@@ -183,15 +188,18 @@ class ScreenLayoutTest {
 
     private fun screens(): Map<String, @Composable () -> Unit> = mapOf(
         "home" to {
-            PrivacyHome(Samples.status.snapshot?.publisherOverview, Samples.status, {}, page, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+            PrivacyHome(Samples.status.snapshot?.publisherOverview, Samples.status, {}, page, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
         },
-        "first start" to { PrivacyHome(null, ScanStatus(running = true, done = 3, total = 9), {}, page, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}) },
+        "first start" to { PrivacyHome(null, ScanStatus(running = true, done = 3, total = 9), {}, page, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}) },
         "all apps" to { ScanResults(Samples.status, HomeAccessGroup.GRANTED, true, page, {}, {}) },
         "apps by access" to { ScanResults(Samples.status, HomeAccessGroup.GRANTED, false, page, {}, {}) },
         "publisher" to { PublisherAppList(Samples.status.snapshot?.publisherOverview, PublisherCategory.AD_TARGETING, Samples.status, page, {}, {}) },
         "data" to { DataOverviewContent(Samples.usage, DataPeriod.WEEK, DataFilter.ALL, page, {}, {}, {}, {}) },
         "data without access" to { DataOverviewContent(DataOverviewState.AccessNeeded, DataPeriod.WEEK, DataFilter.ALL, page, {}, {}, {}, {}) },
         "timeline" to { TimelineContent(Samples.timeline, page, {}, {}, {}, {}, {}, {}) },
+        "changes" to { ChangesContent(Samples.changes, page, {}, {}, {}, {}) },
+        "unused" to { UnusedAppsContent(Samples.unused, page, {}, {}) },
+        "unused without access" to { UnusedAppsContent(UnusedState.AccessNeeded, page, {}, {}) },
         "sharing" to { ServerSharing(page, {}) },
         "policy" to { PrivacyPolicy(page, {}) },
         "system" to { PhoneSystem(page, {}, {}) },

@@ -73,12 +73,17 @@ internal fun DataOverviewContent(
     Page(stringResource(R.string.data_overview_title), modifier) {
         Column {
             ScreenHeader(stringResource(R.string.data_overview_title), onBack)
+            if (state == DataOverviewState.Loading) {
+                // Outside the list, which would otherwise forget its place when the user returns from an app.
+                Column(Modifier.padding(pagePadding())) {
+                    PeriodChoice(period, onPeriod)
+                    OverviewNote(stringResource(R.string.permission_loading))
+                }
+                return@Column
+            }
             LazyColumn(contentPadding = pagePadding()) {
                 when (state) {
-                    DataOverviewState.Loading -> {
-                        item(key = "period") { PeriodChoice(period, onPeriod) }
-                        item(key = "loading") { OverviewNote(stringResource(R.string.permission_loading)) }
-                    }
+                    DataOverviewState.Loading -> Unit
                     DataOverviewState.Failed -> {
                         item(key = "period") { PeriodChoice(period, onPeriod) }
                         item(key = "failed") { OverviewNote(stringResource(R.string.data_usage_failed)) }

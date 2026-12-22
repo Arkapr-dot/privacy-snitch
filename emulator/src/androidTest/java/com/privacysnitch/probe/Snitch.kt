@@ -104,7 +104,7 @@ class Snitch(
         screenshot("${prefix}home")
         for (page in listOfNotNull(
             "phone_system_title", "timeline_title", "network_title".takeIf { showsServerLookups }, "sharing_title",
-            "data_overview_title", "privacy_policy_open", "home_show_all", "scan_how"
+            "data_overview_title", "changes_title", "unused_title", "privacy_policy_open", "home_show_all", "scan_how"
         )) {
             open()
             tap(By.text(text(page)))

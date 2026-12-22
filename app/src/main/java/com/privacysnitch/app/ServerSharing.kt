@@ -3,6 +3,7 @@ package com.privacysnitch.app
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -143,7 +144,8 @@ internal fun ServerSharing(modifier: Modifier, onBack: () -> Unit) {
                 GuideSection(R.string.sharing_tiktok_title, R.string.sharing_tiktok_text)
                 GuideSection(R.string.sharing_ad_id_title, R.string.sharing_ad_id_text) {
                     SettingsLink(R.string.sharing_ad_id_open, GOOGLE_AD_SETTINGS)
-                    SettingsLink(R.string.observed_open, Settings.ACTION_PRIVACY_SETTINGS)
+                    // On Android 8 and 9 the same action opens backup settings.
+                    if (Build.VERSION.SDK_INT >= 29) SettingsLink(R.string.observed_open, Settings.ACTION_PRIVACY_SETTINGS)
                 }
                 GuideSection(R.string.sharing_less_title, R.string.sharing_less_text)
                 GuideSection(R.string.sharing_request_title, R.string.sharing_request_text) {

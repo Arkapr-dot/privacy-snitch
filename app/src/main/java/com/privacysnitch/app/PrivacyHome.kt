@@ -47,6 +47,8 @@ internal fun PrivacyHome(
     onDataOverview: () -> Unit,
     onTimeline: () -> Unit,
     onNetwork: () -> Unit,
+    onChanges: () -> Unit,
+    onUnused: () -> Unit,
     onSharing: () -> Unit,
     onPolicy: () -> Unit,
     onApp: (String) -> Unit
@@ -55,6 +57,9 @@ internal fun PrivacyHome(
     if (showHow) ScanExplanation { showHow = false }
 
     val monitoring = rememberMonitoring()
+    val changes = rememberChanges()
+    val changeStore = ChangeStore.get(LocalContext.current)
+    val newChanges = changes?.changes.orEmpty().count { it.at > changeStore.seenAt }
     val snapshot = scanStatus.snapshot
     Page(stringResource(R.string.home_title), modifier) {
         LazyColumn(contentPadding = pagePadding(top = 16.dp, bottom = 16.dp)) {
@@ -91,6 +96,10 @@ internal fun PrivacyHome(
             }
             item(key = "home_watching") {
                 HomeHeading(R.string.home_watching)
+                HomeLink(
+                    R.string.changes_title, R.string.home_changes_text, null, onChanges,
+                    news = if (newChanges > 0) stringResource(R.string.home_changes_new, newChanges) else null
+                )
                 HomeLink(R.string.timeline_title, R.string.home_timeline_text, monitoring.sensors, onTimeline)
                 val networkTitle = NetworkFeature.title
                 val networkSummary = NetworkFeature.summary
@@ -101,6 +110,7 @@ internal fun PrivacyHome(
             }
             item(key = "home_more") {
                 HomeHeading(R.string.home_more)
+                HomeLink(R.string.unused_title, R.string.home_unused_text, null, onUnused)
                 HomeLink(R.string.phone_system_title, R.string.home_system_text, null, onPhoneSystem)
                 HomeLink(R.string.sharing_title, R.string.home_sharing_text, null, onSharing)
             }
@@ -178,7 +188,7 @@ private fun rememberMonitoring(): Monitoring {
 
 /** A feature with one line about what it answers. [on] is null for features without a switch. */
 @Composable
-private fun HomeLink(title: Int, text: Int, on: Boolean?, onClick: () -> Unit) {
+private fun HomeLink(title: Int, text: Int, on: Boolean?, onClick: () -> Unit, news: String? = null) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             .clickable(role = Role.Button, onClick = onClick)
@@ -197,6 +207,7 @@ private fun HomeLink(title: Int, text: Int, on: Boolean?, onClick: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            if (news != null) Text(news, style = MaterialTheme.typography.labelLarge)
         }
         if (on != null) Text(
             stringResource(if (on) R.string.home_on else R.string.monitor_off),

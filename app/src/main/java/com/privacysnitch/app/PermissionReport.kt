@@ -53,6 +53,7 @@ internal fun PermissionReport(
             hasPublisherSources(report.app.packageName), observed?.byAccess.orEmpty()
         )
     }
+    val denied = remember(report) { report?.let { declaredButDenied(it.review, dataDeclarations) }.orEmpty() }
     val groups = remember(report, showOther) {
         report?.permissions.orEmpty()
             .filter { showOther || it.granted != false }
@@ -78,8 +79,8 @@ internal fun PermissionReport(
                     }
                     else -> {
                         item(key = "app_header") { AppHeader(report) }
-                        if (connections.isNotEmpty()) item(key = "connections") {
-                            AccessConnections(report.review.type, connections, declaredButDenied(report.review, dataDeclarations))
+                        if (connections.isNotEmpty() || denied.isNotEmpty()) item(key = "connections") {
+                            AccessConnections(report.review.type, connections, denied)
                         }
                         for (layer in EvidenceLayer.entries) {
                             val expanded = openLayer == layer

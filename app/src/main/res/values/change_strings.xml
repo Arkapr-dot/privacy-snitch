@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="changes_title">Co se změnilo</string>
+    <string name="home_changes_text">Nové aplikace a přístupy od minulé kontroly</string>
+    <string name="home_changes_new">Nové změny: %1$d</string>
+    <string name="change_installed">Nová aplikace</string>
+    <string name="change_granted">Nově povolený přístup</string>
+    <string name="change_removed">Přístup už povolený není</string>
+    <string name="change_gone">Odinstalovaná nebo vypnutá</string>
+    <string name="change_with_access">Má povoleno: %1$s</string>
+    <string name="change_background_location">Poloha na pozadí</string>
+    <string name="changes_check">Kontrola %1$s</string>
+    <string name="changes_empty">Zatím žádné změny. Porovnáváme každou kontrolu s tou předchozí.</string>
+    <string name="changes_limits">Uvádíme čas kontroly, která změnu zachytila. Změna sama proběhla někdy před ní. Přístup může povolit člověk, správce telefonu nebo systém a Android neříká kdo. Po aktualizaci Androidu nebo Privacy Snitch se přístupy jednou neporovnají. Změny zůstávají jen v telefonu a mažou se po 30 dnech.</string>
+    <string name="changes_clear">Smazat změny</string>
+    <string name="changes_clear_text">Smaže se seznam změn. Poslední kontrola zůstane uložená, aby bylo příště s čím porovnat. Nejde to vrátit.</string>
+    <string name="daily_check">Kontrolovat jednou denně</string>
+    <string name="daily_check_text">Upozorní, jen když nějaká aplikace získá citlivý přístup.</string>
+    <string name="daily_check_consent_what">Privacy Snitch přibližně jednou denně na pozadí projde nainstalované aplikace a jejich přístupy a porovná je s minulou kontrolou. Když některá získá citlivý přístup, ukáže oznámení.</string>
+    <string name="daily_check_consent_keep">Seznam aplikací a změn zůstane jen v telefonu. Kontrolu tady můžeš kdykoli vypnout.</string>
+    <string name="channel_changes">Nové citlivé přístupy</string>
+    <string name="changes_notification_title">Nové citlivé přístupy</string>
+    <string name="changes_notification_note">Pokud jde o tvoje rozhodnutí, nemusíš nic dělat.</string>
+    <string name="changes_line">%1$s: %2$s</string>
+    <string name="changes_more">Další aplikace: %1$d</string>
+    <string name="unused_title">Nepoužívané aplikace</string>
+    <string name="home_unused_text">Dlouho neotevřené, ale s citlivým přístupem</string>
+    <string name="unused_text">Tyto aplikace mají citlivý přístup a podle Androidu je nikdo neotevřel aspoň 30 dní. Zvaž, jestli je ještě potřebuješ. Některé, například klávesnice nebo aplikace k hodinkám, mohou být užitečné i bez otevírání.</string>
+    <string name="unused_none">Nenašli jsme žádnou staženou aplikaci s citlivým přístupem, kterou by 30 dní nikdo neotevřel.</string>
+    <string name="unused_too_early">Android zatím nemá záznamy o používání za 30 dní. Zkus to později.</string>
+    <string name="unused_failed">Záznamy o používání se nepodařilo načíst.</string>
+    <string name="unused_access_needed">Kdy kdo aplikaci naposledy otevřel, řekne Android jen po povolení přístupu k údajům o používání. Nic z toho neopustí telefon.</string>
+    <string name="unused_last_opened">Naposledy otevřená %1$s</string>
+    <string name="unused_never_opened">Od %1$s, kam záznamy sahají, neotevřená</string>
+    <string name="unused_access">Má povoleno: %1$s</string>
+    <string name="unused_settings">Upravit nebo odinstalovat</string>
+</resources>

@@ -109,6 +109,10 @@ internal class ScanViewModel(application: Application) : AndroidViewModel(applic
                     val remaining = MIN_SCAN_VISIBLE_MS - (SystemClock.elapsedRealtime() - startedAt)
                     if (repeated && remaining > 0) delay(remaining)
                     status = ScanStatus(snapshot = snapshot)
+                    // After the results are shown, so the comparison never delays them.
+                    withContext(Dispatchers.IO) {
+                        ChangeStore.get(app).update(snapshot.reviews, snapshot.completedAt.toEpochMilli())
+                    }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {

@@ -18,7 +18,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.repeatOnLifecycle
 
 @Composable
-internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, timelineRequests: Int) {
+internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, requests: Int, requestedAction: String?) {
     var page by rememberSaveable { mutableStateOf(PrivacyPage.HOME) }
     var filter by rememberSaveable { mutableStateOf(PublisherCategory.BROWSING) }
     var accessGroup by rememberSaveable { mutableStateOf(HomeAccessGroup.GRANTED) }
@@ -33,12 +33,12 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, timelineReq
     }
 
     var handledRequests by rememberSaveable { mutableStateOf(0) }
-    LaunchedEffect(timelineRequests) {
-        if (timelineRequests > handledRequests) {
+    LaunchedEffect(requests) {
+        if (requests > handledRequests) {
             selectedPackage = null
-            page = PrivacyPage.TIMELINE
+            page = if (requestedAction == MainActivity.ACTION_CHANGES) PrivacyPage.CHANGES else PrivacyPage.TIMELINE
         }
-        handledRequests = timelineRequests
+        handledRequests = requests
     }
 
     val selection = selectedPackage
@@ -78,7 +78,11 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, timelineReq
                     onScan = { scan.scan(locale) },
                     modifier = modifier,
                     onFilter = { filter = it; page = PrivacyPage.FILTER },
-                    onAll = { page = PrivacyPage.ALL },
+                    onAll = {
+                        // The button promises all apps, so an earlier filter or search must not stay.
+                        stateHolder.removeState(PrivacyPage.ALL.name)
+                        page = PrivacyPage.ALL
+                    },
                     onAccessGroup = {
                         stateHolder.removeState("${PrivacyPage.CHART.name}:${it.name}")
                         accessGroup = it
@@ -88,6 +92,8 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, timelineReq
                     onDataOverview = { page = PrivacyPage.DATA },
                     onTimeline = { page = PrivacyPage.TIMELINE },
                     onNetwork = { page = PrivacyPage.NETWORK },
+                    onChanges = { page = PrivacyPage.CHANGES },
+                    onUnused = { page = PrivacyPage.UNUSED },
                     onSharing = { page = PrivacyPage.SHARING },
                     onPolicy = { page = PrivacyPage.POLICY },
                     onApp = openApp
@@ -98,6 +104,8 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, timelineReq
                 PrivacyPage.TIMELINE -> Timeline(
                     modifier, onBack = goBack, onApp = openApp, onNetwork = { page = PrivacyPage.NETWORK }
                 )
+                PrivacyPage.CHANGES -> ChangesScreen(modifier, onBack = goBack, onApp = openApp)
+                PrivacyPage.UNUSED -> UnusedApps(status.snapshot?.reviews, modifier, onBack = goBack, onApp = openApp)
                 PrivacyPage.SHARING -> ServerSharing(modifier, onBack = goBack)
                 PrivacyPage.NETWORK -> NetworkFeature.Screen(modifier, onBack = goBack, onApp = openApp)
                 PrivacyPage.FILTER -> PublisherAppList(
@@ -121,4 +129,4 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, timelineReq
     }
 }
 
-private enum class PrivacyPage { HOME, ALL, FILTER, SYSTEM, DATA, CHART, TIMELINE, NETWORK, SHARING, POLICY }
+private enum class PrivacyPage { HOME, ALL, FILTER, SYSTEM, DATA, CHART, TIMELINE, NETWORK, SHARING, POLICY, CHANGES, UNUSED }

@@ -4,6 +4,9 @@ import android.Manifest.permission
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.AppOpsManager
 import android.app.Application
+import android.app.NotificationManager
+import android.app.job.JobParameters
+import android.app.job.JobScheduler
 import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
@@ -16,21 +19,25 @@ import android.content.pm.ServiceInfo
 import android.content.res.Configuration
 import android.graphics.drawable.BitmapDrawable
 import android.os.Build
+import android.os.Looper
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import com.privacysnitch.app.ui.theme.DarkColors
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -39,10 +46,12 @@ import org.junit.Test
 import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadow.api.Shadow
 
 private fun context(): Application = RuntimeEnvironment.getApplication()
 
@@ -100,6 +109,42 @@ private fun enableAccessibility(packageName: String) {
 @Config(sdk = [26, 30, 36])
 class ScanOnDeviceTest {
     private fun scan() = runBlocking { context().findAppReviews { _, _ -> } }.associateBy { it.app.packageName }
+
+    @Test
+    fun dailyCheckNotifiesOnceAndOnlyAboutNewAccess() {
+        ChangeStore::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, null)
+        val store = ChangeStore.get(context())
+        store.dailyCheck = true
+        val notifications = shadowOf(context().getSystemService(NotificationManager::class.java))
+        fun check(at: Int) {
+            val job = Robolectric.buildService(DailyCheckJob::class.java).create().get()
+            assertTrue(job.onStartJob(Shadow.newInstanceOf(JobParameters::class.java)))
+            val deadline = System.currentTimeMillis() + 10_000
+            while (!shadowOf(job).isJobFinished && System.currentTimeMillis() < deadline) {
+                Thread.sleep(20)
+                shadowOf(Looper.getMainLooper()).idle()
+            }
+            assertTrue("check $at did not finish", shadowOf(job).isJobFinished)
+        }
+        install("test.a", "First", 34, permission.CAMERA to false)
+        check(1)
+        assertEquals("the first check only remembers", 0, notifications.size())
+        install("test.b", "Harmless", 34)
+        check(2)
+        assertEquals("a new app without access is no reason to notify", 0, notifications.size())
+        install("test.a", "First", 34, permission.CAMERA to true)
+        check(3)
+        assertEquals(1, notifications.size())
+        context().getSystemService(NotificationManager::class.java).cancelAll()
+        check(4)
+        assertEquals("the same change is not repeated", 0, notifications.size())
+
+        DailyCheckJob.schedule(context())
+        val scheduler = context().getSystemService(JobScheduler::class.java)
+        assertNotNull(scheduler.allPendingJobs.singleOrNull())
+        DailyCheckJob.cancel(context())
+        assertTrue(scheduler.allPendingJobs.isEmpty())
+    }
 
     @Test
     fun switchInSettingsIsReadWhereAndroidAllowsItAndUnknownElsewhere() {
@@ -219,5 +264,17 @@ class ScanScreensTest {
             compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
             compose.onNodeWithText(text).assertIsDisplayed()
         }
+    }
+
+    @Test
+    fun allAppsOpenOnTheFullListEvenAfterAnotherFilterWasUsed() {
+        val all = context().getString(R.string.home_show_all)
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(all))
+        compose.onNodeWithText(all).performClick()
+        compose.onNodeWithText(context().getString(R.string.home_access_granted)).performClick()
+        compose.onNodeWithContentDescription(context().getString(R.string.publisher_back)).performClick()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(all))
+        compose.onNodeWithText(all).performClick()
+        compose.onNodeWithText(context().getString(R.string.scan_filter_all)).assertIsSelected()
     }
 }
