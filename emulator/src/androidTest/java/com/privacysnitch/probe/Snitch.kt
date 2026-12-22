@@ -25,7 +25,11 @@ import org.junit.Assert.fail
  * Drives the installed Privacy Snitch from outside, the way a person does. Texts come from the
  * installed app's own resources, so rewording them does not break the tests.
  */
-class Snitch {
+class Snitch(
+    /** Stay inside the app and go back to its main screen instead of starting it again every time. */
+    private val oneVisit: Boolean = false
+) {
+    private var visited = false
     val instrumentation: Instrumentation = InstrumentationRegistry.getInstrumentation()
     val device: UiDevice = UiDevice.getInstance(instrumentation)
     private val context: Context = instrumentation.targetContext
@@ -71,6 +75,8 @@ class Snitch {
 
     /** Opens the main screen in a new task and waits for the scan. */
     fun open() {
+        if (oneVisit && visited) return goBackHome()
+        visited = true
         device.wakeUp()
         shell("wm dismiss-keyguard")
         closeForeignDialog()
@@ -80,6 +86,16 @@ class Snitch {
         )
         waitFor(By.text(text("home_title")))
         waitFor(By.text(pattern("scan_time")), 60_000)
+    }
+
+    private fun goBackHome() {
+        repeat(8) {
+            scrollToTop()
+            if (device.wait(Until.hasObject(By.text(text("home_title"))), 1000)) return
+            device.pressBack()
+            device.waitForIdle()
+        }
+        throw AssertionError("The main screen did not come back. Visible: ${visibleTexts()}")
     }
 
     fun openTimeline() {

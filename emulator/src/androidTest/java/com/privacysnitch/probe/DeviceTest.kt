@@ -342,3 +342,50 @@ class RestartTest {
         snitch.screenshot("after-restart")
     }
 }
+
+/** For Android 17, whose emulator crashes as soon as any app is left or started again. */
+class OneVisitTest {
+    private val snitch = Snitch(oneVisit = true)
+
+    @get:Rule
+    val evidence = object : TestWatcher() {
+        override fun failed(e: Throwable, description: Description) = snitch.screenshot("failed-${description.methodName}")
+    }
+
+    @Test
+    fun wholeAppWorksInOneVisit() {
+        snitch.usageAccess(true)
+        snitch.allowNotifications()
+        snitch.open()
+        snitch.waitFor(By.text(snitch.text("intro_close"))).click()
+        snitch.screenshot("home")
+        for (page in listOf(
+            "phone_system_title", "timeline_title", "sharing_title", "data_overview_title", "privacy_policy_open", "home_show_all"
+        )) {
+            snitch.open()
+            snitch.tap(By.text(snitch.text(page)))
+            snitch.device.waitForIdle()
+            SystemClock.sleep(1500)
+            snitch.screenshot(page)
+            snitch.find(By.text("no such text"))
+            snitch.assertAlive()
+        }
+        snitch.openDetail(LABEL)
+        snitch.waitFor(By.text(snitch.text("connections_title")))
+        snitch.screenshot("detail")
+
+        snitch.monitoring(on = true)
+        val stop = checkNotNull(snitch.openMonitorNotification()) { "No stop action in the notification" }
+        snitch.screenshot("notification")
+        stop.click()
+        snitch.device.pressBack()
+        snitch.monitoring(on = false)
+        assertFalse(
+            "The monitor still runs",
+            "ObservationService" in snitch.shell("dumpsys activity services ${Snitch.PACKAGE}")
+        )
+        // Stays on for the restart that follows.
+        snitch.monitoring(on = true)
+        snitch.assertAlive()
+    }
+}

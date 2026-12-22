@@ -66,25 +66,16 @@ trap 'kill $server' EXIT
 
 # The Android 17 image cannot copy a picture from the emulated graphics card and crashes when it tries
 # (assertion hasReadColorBufferDma in mapper.ranchu.so). The gesture bar does it to match its colour,
-# the system to remember what an app looked like when it was left. Both are turned off here.
-if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 37 ]; then
-    adb root
-    adb wait-for-device
-    wait_until_stable
-    # The system may crash in between, so repeat until both are on.
+# so it is replaced by buttons. The system also does it whenever an app is left, which cannot be turned
+# off, so only a test that stays inside the app can run there.
+sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+if [ "$sdk" -ge 37 ]; then
+    # The system may be crashing right now, so repeat.
     for _ in $(seq 60); do
         adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
-        adb shell cmd overlay fabricate --target android --name NoSnapshots android:bool/config_disableTaskSnapshots 0x12 0xffffffff
-        adb shell cmd overlay enable com.android.shell:NoSnapshots
-        [ "$(adb shell cmd overlay list | grep -cE '^\[x\] com.android.(internal.systemui.navbar.threebutton|shell:NoSnapshots)')" = 2 ] && break
+        adb shell cmd overlay list | grep -q '^\[x\] com.android.internal.systemui.navbar.threebutton' && break
         sleep 2
     done
-    sleep 5
-    adb reboot
-    sleep 10
-    wait_for_boot
-    adb shell cmd overlay list | grep -E 'navbar|NoSnapshots'
-    adb shell cmd overlay lookup android android:bool/config_disableTaskSnapshots
 fi
 # The optimised build has no names of texts, so the tests look them up in the debug build.
 provide_texts() {
@@ -111,6 +102,16 @@ adb install -r "$apks/emulator-debug-androidTest.apk"
 provide_texts play
 adb install -r "$apks/app-play-$build.apk" || failed=1
 [ "$build" = debug ] && adb install -r "$apks/app-play-debug-androidTest.apk"
+
+if [ "$sdk" -ge 37 ]; then
+    run one-visit -e class $probe.OneVisitTest $probe.test/androidx.test.runner.AndroidJUnitRunner
+    adb reboot
+    sleep 10
+    wait_for_boot
+    run after-restart -e class $probe.RestartTest#monitoringIsStillOn $probe.test/androidx.test.runner.AndroidJUnitRunner
+    adb pull "/sdcard/Android/data/$probe/files/screenshots" "$out/" || true
+    exit $failed
+fi
 
 run device -e class $probe.DeviceTest $probe.test/androidx.test.runner.AndroidJUnitRunner
 run access -e class $probe.AccessTest $probe.test/androidx.test.runner.AndroidJUnitRunner
