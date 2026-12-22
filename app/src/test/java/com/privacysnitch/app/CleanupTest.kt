@@ -135,6 +135,18 @@ class CleanupTest {
         assertNull(cleanupSessionSaver.restore(arrayListOf(0, "a", "A", 1L, "NO_SUCH_TYPE", null, null, false, false, false, arrayListOf<String>())))
     }
 
+    @Test
+    fun listenerIsOffWhenItsSettingIsGone() {
+        fun listeners(value: String?): Set<String>? {
+            Settings.Secure.putString(context.contentResolver, "enabled_notification_listeners", value)
+            return context.readEnabledServices().notifications
+        }
+        assertEquals(setOf("a", "b"), listeners("a/a.Service:b/.Service"))
+        assertEquals(emptySet<String>(), listeners(null))
+        assertEquals(setOf("a"), listeners("a/a.Service"))
+        assertEquals(emptySet<String>(), listeners(""))
+    }
+
     private fun show(id: Int, vararg values: Any) = context.getString(id, *values).also {
         compose.waitForIdle()
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(it, substring = true))
