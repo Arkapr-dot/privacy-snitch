@@ -22,7 +22,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
-    private var timelineRequests by mutableIntStateOf(0)
+    private var requests by mutableIntStateOf(0)
+    private var requestedAction: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,6 +33,9 @@ class MainActivity : ComponentActivity() {
             val now = System.currentTimeMillis()
             ObservationStore.get(this@MainActivity).deleteExpired(now)
             NetworkFeature.deleteExpired(this@MainActivity, now)
+            val changes = ChangeStore.get(this@MainActivity)
+            changes.deleteExpired(now)
+            if (changes.dailyCheck) DailyCheckJob.schedule(this@MainActivity)
         }
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK),
@@ -44,7 +48,7 @@ class MainActivity : ComponentActivity() {
                     // Also keeps content clear of the keyboard and of display cutouts in landscape.
                     contentWindowInsets = WindowInsets.safeDrawing
                 ) { innerPadding ->
-                    PermissionBrowser(Modifier.padding(innerPadding), timelineRequests)
+                    PermissionBrowser(Modifier.padding(innerPadding), requests, requestedAction)
                 }
             }
         }
@@ -63,10 +67,15 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openRequestedPage(intent: Intent?) {
-        if (intent?.action == ACTION_TIMELINE) timelineRequests++
+        val action = intent?.action
+        if (action == ACTION_TIMELINE || action == ACTION_CHANGES) {
+            requestedAction = action
+            requests++
+        }
     }
 
     companion object {
         const val ACTION_TIMELINE = "com.privacysnitch.app.TIMELINE"
+        const val ACTION_CHANGES = "com.privacysnitch.app.CHANGES"
     }
 }

@@ -12,6 +12,7 @@ Privacy Snitch zpracovává údaje v tvém telefonu a vývojáři je neposílá.
 - Instalační soubor jiné aplikace, když v jejím detailu otevřeš část Reklamní a analytické knihovny. Hledá v něm názvy známých knihoven a jejich výchozí nastavení. Výsledek neukládá.
 - Informace o telefonu: výrobce, model, verzi Androidu a datum bezpečnostní záplaty. Slouží k zobrazení na obrazovce Telefon a systém.
 - Objem dat přenesených aplikacemi a součástmi systému, podle zvoleného období za 24 hodin až 30 dní. Čte ho, jen když jí v nastavení Androidu povolíš přístup k údajům o používání.
+- Čas instalace aplikací a kdy byly naposledy otevřené, když otevřeš přehled Nepoužívané aplikace. Také potřebuje přístup k údajům o používání a výsledek neukládá.
 
 Aplikace nečte tvoje zprávy, fotky ani dokumenty.
 
@@ -25,11 +26,19 @@ Tato funkce je volitelná a na začátku je vypnutá. Když ji zapneš, běží 
 
 Privacy Snitch při tom nic nefotí ani nenahrává. Android mu neřekne, kdo kameru nebo mikrofon použil, proto záznam není důkazem o konkrétní aplikaci. Sledování vypneš v časové ose nebo přímo v oznámení.
 
+## Změny mezi kontrolami
+
+Aby aplikace poznala, co se změnilo, uloží si po každém skenu seznam nalezených aplikací, jejich názvy a citlivé přístupy, které mají povolené. Při dalším skenu ho porovná a zapíše nové a odebrané aplikace a přístupy.
+
+Denní kontrola je volitelná a na začátku je vypnutá. Když ji zapneš, sken přibližně jednou denně proběhne na pozadí. Oznámení přijde, jen když některá aplikace získala citlivý přístup. Kontrolu vypneš na stránce Co se změnilo.
+
 ## Uložení a smazání
 
-Výsledky skenu a objemy dat drží aplikace jen v paměti. Po jejím ukončení zmizí.
+Úplné výsledky skenu a objemy dat drží aplikace jen v paměti. Po jejím ukončení zmizí.
 
-Záznamy sledování ukládá do databáze v telefonu, ke které ostatní aplikace nemají přístup. Po 7 dnech je smaže, při vypnutém sledování až při dalším otevření aplikace. Dřív je smažeš na časové ose tlačítkem Smazat historii. Označení aplikací jako v pořádku zůstane, dokud ho nezrušíš nebo nesmažeš historii. Všechno zmizí také po odinstalování. Nic z toho se neukládá do zálohy Androidu.
+Seznam z posledního skenu a zjištěné změny jsou v databázi v telefonu, ke které ostatní aplikace nemají přístup. Každý další sken seznam nahradí. Změny se po 30 dnech smažou, nejpozději při dalším otevření aplikace nebo další kontrole. Dřív je smažeš tlačítkem Smazat změny. Seznam z posledního skenu přitom zůstane, aby bylo s čím porovnat, a smažeš ho odinstalováním nebo vymazáním dat aplikace v nastavení Androidu.
+
+Záznamy sledování ukládá také do databáze v telefonu, která není ostatním aplikacím přístupná. Po 7 dnech je smaže, při vypnutém sledování až při dalším otevření aplikace. Dřív je smažeš na časové ose tlačítkem Smazat historii. Označení aplikací jako v pořádku zůstane, dokud ho nezrušíš nebo nesmažeš historii. Všechno zmizí také po odinstalování. Nic z toho se neukládá do zálohy Androidu.
 
 Přístup k údajům o používání můžeš kdykoli vypnout v nastavení Androidu. Protože vývojář žádné tvoje údaje nemá, nemá ani co smazat.
 
