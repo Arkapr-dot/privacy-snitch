@@ -10,9 +10,14 @@ import kotlinx.coroutines.ensureActive
 
 internal data class AppReview(
     val app: AnalyzableApp,
-    val access: List<SensitiveAccess>?
+    val access: List<SensitiveAccess>?,
+    val type: AppType = AppType.UNKNOWN
 ) {
     val hasUnknownPermissions = access == null || access.any { it.hasUnknownState }
+    /** Granted access that the type of the app does not explain by itself. */
+    val unclearAccess = access.orEmpty().filter {
+        it.grantedLabel != null && accessContext(type, it.category)?.expectation == Expectation.UNCLEAR
+    }
     val hasSensitiveGrant = access.orEmpty().any { it.grantedLabel != null }
 }
 
@@ -76,11 +81,12 @@ internal suspend fun Context.findAppReviews(
     val apps = packageManager.findAnalyzableApps(packageName)
     val reader = GrantReader(this)
     val services = readEnabledServices()
+    val types = AppTypeReader(this)
     onProgress(0, apps.size)
     return apps.mapIndexed { index, app ->
         currentCoroutineContext().ensureActive()
         val review = try {
-            packageManager.readAppReview(app, reader, services)
+            packageManager.readAppReview(app, reader, services, types)
         } catch (_: PackageManager.NameNotFoundException) {
             AppReview(app, null)
         } catch (_: RuntimeException) {
@@ -93,11 +99,14 @@ internal suspend fun Context.findAppReviews(
 }
 
 @Suppress("DEPRECATION") // Keep the overload that also supports Android 8–12.
-private fun PackageManager.readAppReview(app: AnalyzableApp, reader: GrantReader, services: EnabledServices): AppReview {
+private fun PackageManager.readAppReview(
+    app: AnalyzableApp, reader: GrantReader, services: EnabledServices, types: AppTypeReader
+): AppReview {
     val info = getPackageInfo(app.packageName, PackageManager.GET_PERMISSIONS)
     return buildAppReview(
         app.copy(iconRevision = info.lastUpdateTime), reader.read(info),
-        Build.VERSION.SDK_INT, info.applicationInfo?.targetSdkVersion, services.accessFor(app.packageName)
+        Build.VERSION.SDK_INT, info.applicationInfo?.targetSdkVersion, services.accessFor(app.packageName),
+        info.applicationInfo?.let(types::typeOf) ?: AppType.UNKNOWN
     )
 }
 
@@ -113,8 +122,9 @@ internal fun buildAppReview(
     grants: List<PermissionGrant>,
     sdk: Int,
     targetSdk: Int?,
-    services: List<SensitiveAccess> = emptyList()
-): AppReview = AppReview(app, services + summarizeSensitiveAccess(grants, sdk, targetSdk))
+    services: List<SensitiveAccess> = emptyList(),
+    type: AppType = AppType.UNKNOWN
+): AppReview = AppReview(app, services + summarizeSensitiveAccess(grants, sdk, targetSdk), type)
 
 internal fun summarizeSensitiveAccess(
     grants: List<PermissionGrant>,

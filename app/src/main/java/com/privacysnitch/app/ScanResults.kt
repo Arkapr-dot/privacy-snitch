@@ -124,6 +124,7 @@ internal fun ScanResults(
                                     PublisherReason(finding)
                                 }
                             }
+                            UnclearAccess(review)
                             val grants = review.access.orEmpty().filter { it.grantedLabel != null }
                             if (grants.isNotEmpty()) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -143,4 +144,19 @@ internal fun ScanResults(
             }
         }
     }
+}
+
+/** Names granted access that the type of the app does not explain. Shows nothing when there is none. */
+@Composable
+internal fun UnclearAccess(review: AppReview) {
+    val type = review.type.title
+    if (type == null || review.unclearAccess.isEmpty()) return
+    Text(
+        stringResource(
+            R.string.unclear_access, stringResource(type),
+            review.unclearAccess.map { stringResource(it.category.title) }.joinToString()
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }

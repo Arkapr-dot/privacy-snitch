@@ -155,22 +155,30 @@ class ScanScreensTest {
         }
     }).around(compose)
 
+    private fun openFromAllApps(label: String) {
+        val all = context().getString(R.string.home_show_all)
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(all))
+        compose.onNodeWithText(all).performClick()
+        compose.onNodeWithText(context().getString(R.string.scan_filter_all)).performClick()
+        compose.waitUntil(20_000) { compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(label).performClick()
+    }
+
     @Test
     fun detailOfAnAppWithAnUndrawableIconShowsItsEnabledService() {
-        compose.waitUntil(20_000) { compose.onAllNodesWithText("Čtečka").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Čtečka").performClick()
-        val title = context().getString(R.string.permission_group_accessibility)
+        openFromAllApps("Čtečka")
         compose.waitUntil(20_000) {
             compose.onAllNodesWithText(context().getString(R.string.layer_allowed)).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(title))
-        compose.onNodeWithText(title).assertIsDisplayed()
+        // The enabled service has its own row, separate from the summary above the layers.
+        val enabled = context().getString(R.string.service_enabled)
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(enabled))
+        compose.onNodeWithText(enabled).assertIsDisplayed()
     }
 
     @Test
     fun declaredLayerShowsDataPurposeRecipientAndSource() {
-        compose.waitUntil(20_000) { compose.onAllNodesWithText("Můj T-Mobile").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Můj T-Mobile").performClick()
+        openFromAllApps("Můj T-Mobile")
         val declared = context().getString(R.string.layer_declared)
         compose.waitUntil(20_000) { compose.onAllNodesWithText(declared).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText(declared).performClick()

@@ -96,7 +96,9 @@ internal fun ComponentActivity.PermissionBrowser(modifier: Modifier, timelineReq
                 PrivacyPage.POLICY -> PrivacyPolicy(modifier, onBack = goBack)
                 PrivacyPage.SYSTEM -> PhoneSystem(modifier, onBack = goBack, onApp = openApp)
                 PrivacyPage.DATA -> DataOverviewScreen(modifier, onBack = goBack, onApp = openApp)
-                PrivacyPage.TIMELINE -> Timeline(modifier, onBack = goBack, onApp = openApp)
+                PrivacyPage.TIMELINE -> Timeline(
+                    modifier, onBack = goBack, onApp = openApp, onNetwork = { page = PrivacyPage.NETWORK }
+                )
                 PrivacyPage.SHARING -> ServerSharing(modifier, onBack = goBack)
                 PrivacyPage.NETWORK -> NetworkScreen(modifier, onBack = goBack, onApp = openApp)
                 PrivacyPage.FILTER -> PublisherAppList(
