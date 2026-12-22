@@ -1,8 +1,6 @@
 name: Performance
 
 on:
-  push:
-    branches: [claude/project-thread-gxwx8d]
   workflow_dispatch:
 
 permissions:
