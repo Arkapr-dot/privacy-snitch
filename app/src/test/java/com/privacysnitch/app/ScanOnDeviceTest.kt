@@ -176,6 +176,15 @@ class ScanOnDeviceTest {
     }
 
     @Test
+    fun accessibilityServiceCountsAsOnWhileAndroidIsStillConnectingIt() {
+        install("test.reader", "Reader", 34)
+        Settings.Secure.putString(
+            context().contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, "test.other/.Service:test.reader/test.reader.Service"
+        )
+        assertEquals(PermissionCategory.ACCESSIBILITY, scan().getValue("test.reader").enabledServices().single().category)
+    }
+
+    @Test
     fun undrawableIconKeepsThePermissionReport() {
         install("test.icon", " ", 34, permission.CAMERA to true, shared = "test.shared")
         @Suppress("DEPRECATION")
