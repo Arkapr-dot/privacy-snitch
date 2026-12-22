@@ -59,7 +59,7 @@ internal fun PermissionOverviewChart(reviews: List<AppReview>?, onGroup: (HomeAc
     }
 
     val counts = remember(reviews) { reviews.groupingBy { it.homeAccessGroup() }.eachCount() }
-    val colors = listOf(MaterialTheme.colorScheme.primary, Color(0xFFBCDAD5), Color(0xFFDDE2E8))
+    val colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.outline)
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         if (maxWidth < 330.dp || fontScale > 1.3f) {
@@ -129,7 +129,7 @@ private fun PermissionRing(
                 )
             }
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.readTogether(), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(total.toString(), style = MaterialTheme.typography.headlineMedium)
             Text(stringResource(R.string.home_chart_total), style = MaterialTheme.typography.labelSmall)
         }

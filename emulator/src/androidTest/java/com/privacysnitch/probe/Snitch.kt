@@ -98,6 +98,26 @@ class Snitch(
         throw AssertionError("The main screen did not come back. Visible: ${visibleTexts()}")
     }
 
+    /** Opens every screen from the main one and scrolls to its end. */
+    fun visitEveryScreen(prefix: String = "") {
+        open()
+        screenshot("${prefix}home")
+        for (page in listOfNotNull(
+            "phone_system_title", "timeline_title", "network_title".takeIf { showsServerLookups }, "sharing_title",
+            "data_overview_title", "changes_title", "unused_title", "privacy_policy_open", "home_show_all", "scan_how"
+        )) {
+            open()
+            tap(By.text(text(page)))
+            device.waitForIdle()
+            SystemClock.sleep(1500)
+            screenshot(prefix + page)
+            assertAlive()
+            // To the end of the page, because lists only build what is visible.
+            find(By.text("no such text"))
+            assertAlive()
+        }
+    }
+
     fun openTimeline() {
         open()
         tap(By.text(text("timeline_title")))
@@ -208,6 +228,7 @@ class Snitch(
 
     /** Scrolls down from the current position. Null when the end is reached without a match. */
     fun find(selector: BySelector): UiObject2? {
+        var unmoved = 0
         repeat(40) {
             device.waitForIdle()
             device.findObject(selector)?.let { return it }
@@ -217,8 +238,10 @@ class Snitch(
             // The returned value is unreliable on slow emulators, so compare what is visible.
             if (!list.scroll(Direction.DOWN, 0.6f)) {
                 SystemClock.sleep(500)
-                if (visibleTexts() == before) return device.findObject(selector)
-            }
+                // A busy system can cancel one gesture, so only a second one without effect means the end.
+                if (visibleTexts() != before) unmoved = 0
+                else if (++unmoved == 2) return device.findObject(selector)
+            } else unmoved = 0
         }
         return null
     }

@@ -2,6 +2,9 @@
 
 ## v0.5.0 – Časová osa a dotazy na servery
 
+- Nová stránka **Co se změnilo** porovná každý sken s předchozím a ukáže nové aplikace, nově povolené a odebrané přístupy. Co Android nepřečetl, to se za změnu nevydává.
+- Volitelná denní kontrola na pozadí upozorní, jen když některá aplikace získá citlivý přístup.
+- Přehled **Nepoužívané aplikace** ukazuje stažené aplikace s citlivým přístupem, které podle Androidu nikdo neotevřel aspoň 30 dní, s odkazem do nastavení.
 - Volitelné sledování kamery a mikrofonu zapisuje, kdy se používaly a která aplikace byla přitom na obrazovce. Android neprozrazuje, kdo je skutečně použil, a aplikace to u každého záznamu uvádí.
 - Časová osa záznamů za 7 dní. Upozornění přijde nejvýš jednou denně pro stejnou aplikaci a senzor, a jen když použití neodpovídá druhu aplikace. Očekávané použití jde označit.
 - Upozornění, časová osa a detail aplikace zohledňují typ aplikace podle Androidu a uvádějí důvod. Například u hry je zadní kamera možná, přední neobvyklá.
@@ -13,8 +16,14 @@
 - U známých domén je uvedeno, komu patří a zda slouží reklamě, analytice nebo hlášení chyb. Dotazy na reklamní služby se porovnají s tvrzením vydavatele, bez verdiktu.
 - S nastaveným poskytovatelem soukromého DNS sledování dotazů nejde zapnout, protože by telefon ztratil připojení k internetu.
 - Obě sledování jsou vypnutá, dokud je po vysvětlení nezapneš. Záznamy zůstávají v telefonu a jdou smazat.
+- Tmavý režim podle nastavení telefonu.
+- Velké písmo, malé displeje a tablety: odkazy na více řádků už nemají uříznutá písmena, filtry a tlačítka se zalomí na další řádek a na širokém displeji zůstává text v čitelné šířce.
+- TalkBack oznámí název otevřené obrazovky, konec skenu i chyby, čte související řádky najednou a texty jako české i v telefonu nastaveném na jiný jazyk.
 - Aplikace má dvě sestavení. Verze pro Google Play je bez sledování dotazů na servery a bez oprávnění k internetu. Verze `full` ho potřebuje, aby mohla předat dotazy sledované přes místní VPN.
 - Nový přehled **Kdo odesílá nejvíc dat** řadí aplikace, systém Android a předinstalované služby podle odeslaného objemu za 24 hodin, 7 nebo 30 dní. Ukazuje jen objemy, ne obsah ani příjemce.
+- Hledání aplikací nerozlišuje háčky a čárky.
+- Opraveno: tlačítko Zobrazit všechny aplikace otevřelo naposledy použitý filtr nebo hledání, přehled dat ztratil místo po návratu z detailu a blok Souvislosti chyběl u aplikací bez povolených přístupů.
+- Opraveno: při rychlém přepnutí kamery mohl záznam uvést druhou z nich a při dlouho otevřené aplikaci se mohlo ukázat, že na obrazovce nic nebylo.
 - Mezi vysvětlená oprávnění patří reklamní identifikátor a zdroj instalace.
 - Detail aplikace ukazuje známé reklamní a analytické knihovny, které aplikace obsahuje, a u některých i výchozí nastavení sběru dat. U služeb, které podle dokumentace umějí předávat události reklamním partnerům ze serveru, je to uvedeno s odkazem. Knihovna nedokazuje odeslání údajů.
 - Katalog vydavatelů se rozrostl z 10 na 106 aplikací, včetně českých bank, operátorů, obchodů a médií. Vrstva Deklarováno nově ukazuje typy údajů a identifikátory, účel, příjemce a podmínky podle zásad vydavatele, vždy s pasáží, odkazem a datem ověření.

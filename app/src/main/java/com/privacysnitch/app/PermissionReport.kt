@@ -5,9 +5,7 @@ import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,7 +23,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -57,6 +53,7 @@ internal fun PermissionReport(
             hasPublisherSources(report.app.packageName), observed?.byAccess.orEmpty()
         )
     }
+    val denied = remember(report) { report?.let { declaredButDenied(it.review, dataDeclarations) }.orEmpty() }
     val groups = remember(report, showOther) {
         report?.permissions.orEmpty()
             .filter { showOther || it.granted != false }
@@ -67,10 +64,10 @@ internal fun PermissionReport(
             }
     }
 
-    Surface(modifier.fillMaxSize(), color = Color.White) {
+    Page(report?.app?.label, modifier) {
         Column {
-            ScreenBackButton(onBack)
-            LazyColumn(contentPadding = PaddingValues(bottom = 20.dp)) {
+            ScreenBackButton(onBack, Modifier.padding(start = pageMargin()))
+            LazyColumn(contentPadding = pagePadding(horizontal = 0.dp, top = 0.dp, bottom = 20.dp)) {
                 when {
                     result == null -> item {
                         Text(stringResource(R.string.permission_loading), Modifier.padding(20.dp))
@@ -82,8 +79,8 @@ internal fun PermissionReport(
                     }
                     else -> {
                         item(key = "app_header") { AppHeader(report) }
-                        if (connections.isNotEmpty()) item(key = "connections") {
-                            AccessConnections(report.review.type, connections, declaredButDenied(report.review, dataDeclarations))
+                        if (connections.isNotEmpty() || denied.isNotEmpty()) item(key = "connections") {
+                            AccessConnections(report.review.type, connections, denied)
                         }
                         for (layer in EvidenceLayer.entries) {
                             val expanded = openLayer == layer

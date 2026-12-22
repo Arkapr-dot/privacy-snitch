@@ -9,9 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -20,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,9 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -76,15 +70,20 @@ internal fun DataOverviewContent(
     onFilter: (DataFilter) -> Unit,
     onApp: (String) -> Unit
 ) {
-    Surface(modifier.fillMaxSize(), color = Color.White) {
+    Page(stringResource(R.string.data_overview_title), modifier) {
         Column {
             ScreenHeader(stringResource(R.string.data_overview_title), onBack)
-            LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)) {
+            if (state == DataOverviewState.Loading) {
+                // Outside the list, which would otherwise forget its place when the user returns from an app.
+                Column(Modifier.padding(pagePadding())) {
+                    PeriodChoice(period, onPeriod)
+                    OverviewNote(stringResource(R.string.permission_loading))
+                }
+                return@Column
+            }
+            LazyColumn(contentPadding = pagePadding()) {
                 when (state) {
-                    DataOverviewState.Loading -> {
-                        item(key = "period") { PeriodChoice(period, onPeriod) }
-                        item(key = "loading") { OverviewNote(stringResource(R.string.permission_loading)) }
-                    }
+                    DataOverviewState.Loading -> Unit
                     DataOverviewState.Failed -> {
                         item(key = "period") { PeriodChoice(period, onPeriod) }
                         item(key = "failed") { OverviewNote(stringResource(R.string.data_usage_failed)) }

@@ -25,18 +25,18 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun ScreenBackButton(onBack: () -> Unit) {
+internal fun ScreenBackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val label = stringResource(R.string.publisher_back)
     IconButton(
         onClick = onBack,
-        modifier = Modifier.padding(start = 8.dp).semantics { contentDescription = label }
+        modifier = modifier.padding(start = 8.dp).semantics { contentDescription = label }
     ) { BackArrow() }
 }
 
 /** The top of every screen except home: the way back and the title in one line. */
 @Composable
 internal fun ScreenHeader(title: String, onBack: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.padding(horizontal = pageMargin()), verticalAlignment = Alignment.CenterVertically) {
         ScreenBackButton(onBack)
         Text(
             title,

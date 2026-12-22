@@ -2,7 +2,6 @@ package com.privacysnitch.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -81,10 +79,14 @@ private fun declaredUse(
     }
 }
 
-/** Data the publisher mentions although Android currently denies the access it would come from. */
-internal fun declaredButDenied(review: AppReview, declarations: List<DataDeclaration>): List<PermissionCategory> =
-    review.access.orEmpty().filter { it.grantedLabel == null && !it.hasUnknownState }.map { it.category }
-        .filter { category -> declarations.any { it.data in declaredCounterparts[category].orEmpty() } }
+/** Data the publisher mentions although Android currently denies every access it would come from. */
+internal fun declaredButDenied(review: AppReview, declarations: List<DataDeclaration>): List<PermissionCategory> {
+    val (denied, others) = review.access.orEmpty().partition { it.grantedLabel == null && !it.hasUnknownState }
+    // Photos can come from the storage even when the camera is denied.
+    val reachable = others.flatMap { declaredCounterparts[it.category].orEmpty() }.toSet()
+    val declared = declarations.map { it.data }.toSet() - reachable
+    return denied.map { it.category }.filter { category -> declaredCounterparts[category].orEmpty().any { it in declared } }
+}
 
 @Composable
 internal fun AccessConnections(type: AppType, connections: List<AccessConnection>, denied: List<PermissionCategory>) {
@@ -105,7 +107,7 @@ internal fun AccessConnections(type: AppType, connections: List<AccessConnection
         )
         for (connection in if (all) connections else connections.take(CONNECTIONS_SHOWN)) ConnectionRow(connection)
         if (connections.size > CONNECTIONS_SHOWN) {
-            TextButton(onClick = { all = !all }, contentPadding = PaddingValues(0.dp)) {
+            LinkButton(onClick = { all = !all }) {
                 Text(
                     if (all) stringResource(R.string.show_less)
                     else stringResource(R.string.connections_more, connections.size)
@@ -122,7 +124,7 @@ internal fun AccessConnections(type: AppType, connections: List<AccessConnection
 @Composable
 private fun ConnectionRow(connection: AccessConnection) {
     val access = connection.access
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.readTogether(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         AccessIcon(access.category, null, Modifier.size(22.dp))
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(stringResource(access.category.title), style = MaterialTheme.typography.titleSmall)

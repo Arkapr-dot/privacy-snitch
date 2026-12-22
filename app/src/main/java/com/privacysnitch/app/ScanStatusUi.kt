@@ -59,6 +59,7 @@ internal fun ScanSummary(status: ScanStatus, onScan: () -> Unit) {
         if (status.failed) {
             Text(
                 stringResource(if (status.snapshot == null) R.string.scan_failed else R.string.scan_stale),
+                modifier = Modifier.announced(),
                 color = MaterialTheme.colorScheme.error
             )
         }
@@ -66,7 +67,7 @@ internal fun ScanSummary(status: ScanStatus, onScan: () -> Unit) {
         if (snapshot != null) {
             val style = MaterialTheme.typography.bodySmall
             val time = snapshot.completedAt.atZone(ZoneId.systemDefault()).format(scanDateFormatter)
-            Text(stringResource(R.string.scan_time, time), style = style)
+            Text(stringResource(R.string.scan_time, time), Modifier.announced(), style = style)
         }
     }
 }

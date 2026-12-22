@@ -3,13 +3,11 @@ package com.privacysnitch.app
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -135,7 +133,7 @@ internal fun PublisherSourceDetails(source: PublisherSource) {
         stringResource(R.string.publisher_verified_on, source.verifiedOn.format(verifiedDateFormatter)),
         style = style, color = textColor
     )
-    TextButton(
+    LinkButton(
         onClick = {
             cannotOpen = try {
                 uriHandler.openUri(source.url)
@@ -143,10 +141,9 @@ internal fun PublisherSourceDetails(source: PublisherSource) {
             } catch (_: IllegalArgumentException) {
                 true
             }
-        },
-        contentPadding = PaddingValues(0.dp)
+        }
     ) {
         Text(stringResource(R.string.publisher_open_source, sourceTitle(source)))
     }
-    if (cannotOpen) Text(stringResource(R.string.publisher_source_error))
+    if (cannotOpen) Text(stringResource(R.string.publisher_source_error), Modifier.announced())
 }

@@ -50,24 +50,7 @@ class DeviceTest {
     }
 
     @Test
-    fun everyScreenOpens() {
-        snitch.open()
-        snitch.screenshot("home")
-        for (page in listOfNotNull(
-            "phone_system_title", "timeline_title", "network_title".takeIf { snitch.showsServerLookups }, "sharing_title",
-            "data_overview_title", "privacy_policy_open", "home_show_all", "scan_how"
-        )) {
-            snitch.open()
-            snitch.tap(By.text(snitch.text(page)))
-            snitch.device.waitForIdle()
-            SystemClock.sleep(1500)
-            snitch.screenshot(page)
-            snitch.assertAlive()
-            // To the end of the page, because lists only build what is visible.
-            snitch.find(By.text("no such text"))
-            snitch.assertAlive()
-        }
-    }
+    fun everyScreenOpens() = snitch.visitEveryScreen()
 
     @Test
     fun playBuildHasNoServerLookups() {

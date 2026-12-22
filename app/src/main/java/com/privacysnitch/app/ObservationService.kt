@@ -60,7 +60,9 @@ class ObservationService : Service() {
     private val cameraCallback = object : CameraManager.AvailabilityCallback() {
         override fun onCameraUnavailable(cameraId: String) {
             if (sessions.onUnavailable(cameraId) && cameraRow == null) {
-                cameraRow = record { sensorFor(sessions.openIds.ifEmpty { setOf(cameraId) }.map(::lens)) }
+                // Kept for this session, because another lens may already be open when the record is written.
+                val opened = sessions.openedIds
+                cameraRow = record { sensorFor(opened.map(::lens)) }
             }
         }
 

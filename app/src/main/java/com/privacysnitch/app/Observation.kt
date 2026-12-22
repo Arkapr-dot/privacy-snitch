@@ -76,7 +76,8 @@ internal fun screenAppAfter(events: List<ScreenEvent>, severalAtOnce: Boolean = 
     }
     val packages = resumed.map { it.first }.distinct()
     return when (packages.size) {
-        0 -> if (events.isEmpty()) ScreenApp.Unknown else ScreenApp.None
+        // Other events, such as a shown notification, say nothing about an app opened before them.
+        0 -> if (events.none { it.type in screenEvents }) ScreenApp.Unknown else ScreenApp.None
         1 -> ScreenApp.One(packages.single())
         else -> ScreenApp.Several
     }
@@ -85,6 +86,11 @@ internal fun screenAppAfter(events: List<ScreenEvent>, severalAtOnce: Boolean = 
 private const val ACTIVITY_STOPPED = 23 // UsageEvents.Event.ACTIVITY_STOPPED, Android 10+
 private const val DEVICE_SHUTDOWN = 26 // UsageEvents.Event.DEVICE_SHUTDOWN, Android 10+
 private const val DEVICE_STARTUP = 27 // UsageEvents.Event.DEVICE_STARTUP, Android 10+
+
+@Suppress("DEPRECATION")
+private val screenEvents = setOf(
+    UsageEvents.Event.MOVE_TO_FOREGROUND, UsageEvents.Event.MOVE_TO_BACKGROUND, ACTIVITY_STOPPED, DEVICE_SHUTDOWN, DEVICE_STARTUP
+)
 
 /** What is known about the single app on screen. */
 internal data class ScreenAppFacts(val hasPermission: Boolean?, val type: AppType)
@@ -107,9 +113,16 @@ internal class CameraSessions {
     private val available = mutableSetOf<String>()
     private val inUse = mutableSetOf<String>()
 
+    private var opened = mutableSetOf<String>()
+
+    /** Cameras opened in the current session. The set grows with it, and the next session gets a new one. */
+    val openedIds: Set<String> get() = opened
+
     /** Returns true when the camera had been seen free, so the change is a real opening. */
     fun onUnavailable(id: String): Boolean {
         if (!available.remove(id)) return false
+        if (inUse.isEmpty()) opened = mutableSetOf()
+        opened += id
         inUse += id
         return true
     }
@@ -119,8 +132,6 @@ internal class CameraSessions {
         available += id
         return inUse.remove(id) && inUse.isEmpty()
     }
-
-    val openIds: Set<String> get() = inUse.toSet()
 }
 
 internal enum class Lens { FRONT, BACK, OTHER }

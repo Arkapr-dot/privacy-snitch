@@ -2,13 +2,11 @@ package com.privacysnitch.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -42,12 +40,12 @@ internal fun PrivacyPolicy(modifier: Modifier, onBack: () -> Unit) {
             parsePolicy(resources.openRawResource(part).bufferedReader().use { it.readText() })
         }
     }
-    Surface(modifier.fillMaxSize()) {
+    Page(blocks.firstOrNull { it.kind == PolicyBlockKind.TITLE }?.text, modifier) {
         Column {
-            ScreenBackButton(onBack)
+            ScreenBackButton(onBack, Modifier.padding(start = pageMargin()))
             SelectionContainer {
                 LazyColumn(
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 20.dp),
+                    contentPadding = pagePadding(top = 0.dp, bottom = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(blocks) { PolicyText(it) }
