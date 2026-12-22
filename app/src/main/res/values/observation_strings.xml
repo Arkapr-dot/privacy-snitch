@@ -5,6 +5,7 @@
     <string name="observed_camera">Kamera</string>
     <string name="observed_microphone">Mikrofon</string>
     <string name="note_expected">U tohoto typu aplikace se to dá čekat.</string>
+    <string name="note_possible">Některé aplikace tohoto typu to používají.</string>
     <string name="note_worth_a_look">U tohoto typu aplikace to nemusí být čekané. Může to mít běžné vysvětlení.</string>
     <string name="note_no_context">Nemáme podklad, podle kterého by šlo říct, zda je to čekané.</string>
     <string name="note_app_without_permission">Aplikace na obrazovce toto oprávnění nemá. Použít ho mohl systém nebo jiná aplikace.</string>
@@ -30,7 +31,7 @@
     <string name="timeline_clear_text">Smažou se všechny záznamy i označení „v pořádku“. Nejde to vrátit.</string>
     <string name="timeline_clear_confirm">Smazat</string>
     <string name="timeline_cancel">Zrušit</string>
-    <string name="timeline_limits">Android ostatním aplikacím neříká, kdo kameru nebo mikrofon použil. Proto uvádíme jen to, co bylo v tu chvíli na obrazovce. Není to důkaz, že je použila právě tato aplikace. Když sledování neběží, záznamy chybí. Historii držíme jen v telefonu. Po 7 dnech se smažou, při vypnutém sledování až při dalším otevření aplikace.</string>
+    <string name="timeline_limits">Android ostatním aplikacím neříká, kdo kameru nebo mikrofon použil. Proto uvádíme jen to, co bylo v tu chvíli na obrazovce. Není to důkaz, že je použila právě tato aplikace. Když sledování neběží, záznamy chybí. Historie zůstává jen v telefonu. Po 7 dnech se smaže, při vypnutém sledování až při dalším otevření aplikace.</string>
     <string name="monitor_switch">Sledovat kameru a mikrofon</string>
     <string name="monitor_running">Sleduje se od %1$s</string>
     <string name="monitor_starting">Spouští se…</string>

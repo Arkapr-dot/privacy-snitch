@@ -51,6 +51,12 @@ internal fun PermissionReport(
     var showSharing by rememberSaveable { mutableStateOf(false) }
     val sdks = rememberEmbeddedSdks(report?.app, showSharing)
     val usage = if (report != null && report.uid == null) DataUsageState.Failed else measured
+    val connections = remember(report, observed) {
+        if (report == null) emptyList() else accessConnections(
+            report.review, dataDeclarations, accessEvidence,
+            hasPublisherSources(report.app.packageName), observed?.byAccess.orEmpty()
+        )
+    }
     val groups = remember(report, showOther) {
         report?.permissions.orEmpty()
             .filter { showOther || it.granted != false }
@@ -76,6 +82,9 @@ internal fun PermissionReport(
                     }
                     else -> {
                         item(key = "app_header") { AppHeader(report) }
+                        if (connections.isNotEmpty()) item(key = "connections") {
+                            AccessConnections(report.review.type, connections, declaredButDenied(report.review, dataDeclarations))
+                        }
                         for (layer in EvidenceLayer.entries) {
                             val expanded = openLayer == layer
                             item(key = "layer:${layer.name}") {
@@ -97,7 +106,7 @@ internal fun PermissionReport(
                                     report, groups, accessEvidence, showOther, onShowOther = { showOther = !showOther }
                                 )
                                 EvidenceLayer.OBSERVED -> item {
-                                    ObservedAccess(Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+                                    ObservedAccess(observed, Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
                                 }
                                 EvidenceLayer.SENT -> item {
                                     DataUsageContent(usage)

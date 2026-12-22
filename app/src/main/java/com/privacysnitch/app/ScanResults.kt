@@ -23,54 +23,40 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun ScanResults(
     scanStatus: ScanStatus,
-    phoneOnly: Boolean,
+    accessGroup: HomeAccessGroup,
+    startWithAll: Boolean,
     modifier: Modifier,
     onBack: () -> Unit,
-    onApp: (String) -> Unit,
-    accessGroup: HomeAccessGroup? = null
+    onApp: (String) -> Unit
 ) {
-    var showAll by rememberSaveable { mutableStateOf(false) }
+    var showAll by rememberSaveable { mutableStateOf(startWithAll) }
     var search by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
     val snapshot = scanStatus.snapshot
     val findingsByPackage = remember(snapshot) {
         snapshot?.publisherOverview?.apps.orEmpty().associate { it.app.packageName to it.summaryFindings() }
     }
-    val rows = remember(snapshot, showAll, search, phoneOnly, accessGroup) {
+    val rows = remember(snapshot, showAll, search, accessGroup) {
         snapshot?.reviews.orEmpty().filter { review ->
-            if (showAll) {
-                review.app.label.contains(search.trim(), ignoreCase = true)
-            } else if (accessGroup != null) {
-                review.homeAccessGroup() == accessGroup
-            } else {
-                review.hasSensitiveGrant ||
-                    (!phoneOnly && findingsByPackage[review.app.packageName].orEmpty().isNotEmpty())
-            }
+            if (showAll) review.app.label.contains(search.trim(), ignoreCase = true)
+            else review.homeAccessGroup() == accessGroup
         }
     }
 
-    Surface(modifier.fillMaxSize()) {
+    Surface(modifier.fillMaxSize(), color = Color.White) {
         Column {
-            ScreenBackButton(onBack)
+            ScreenHeader(stringResource(R.string.scan_results), onBack)
             LazyColumn(
                 state = listState,
-                contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 20.dp)
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 20.dp)
             ) {
-                item {
-                    Text(
-                        stringResource(if (phoneOnly) R.string.publisher_phone_permissions else R.string.scan_results),
-                        modifier = Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.headlineSmall
-                    )
-                }
                 item {
                     Row(
                         Modifier.padding(vertical = 8.dp),
@@ -79,7 +65,7 @@ internal fun ScanResults(
                         FilterChip(
                             selected = !showAll,
                             onClick = { showAll = false; listState.requestScrollToItem(0) },
-                            label = { Text(stringResource(accessGroup?.label ?: R.string.scan_filter_findings)) },
+                            label = { Text(stringResource(accessGroup.label)) },
                             modifier = Modifier.weight(1f)
                         )
                         FilterChip(
@@ -119,11 +105,8 @@ internal fun ScanResults(
                     rows.isEmpty() -> item { Text(stringResource(R.string.scan_no_results)) }
                     else -> items(rows, key = { it.app.packageName }) { review ->
                         AppListRow(review.app, onClick = { onApp(review.app.packageName) }) {
-                            if (!phoneOnly) {
-                                for (finding in findingsByPackage[review.app.packageName].orEmpty()) {
-                                    PublisherReason(finding)
-                                }
-                            }
+                            PublisherStates(findingsByPackage[review.app.packageName].orEmpty())
+                            UnclearAccess(review)
                             val grants = review.access.orEmpty().filter { it.grantedLabel != null }
                             if (grants.isNotEmpty()) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -143,4 +126,32 @@ internal fun ScanResults(
             }
         }
     }
+}
+
+/** Names what the publisher says. The wording and its source are in the detail of the app. */
+@Composable
+private fun PublisherStates(findings: List<PublisherFinding>) {
+    if (findings.isEmpty()) return
+    Text(
+        stringResource(
+            R.string.scan_publisher_states, findings.map { stringResource(it.category.reason) }.distinct().joinToString()
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+/** Names granted access that the type of the app does not explain. Shows nothing when there is none. */
+@Composable
+internal fun UnclearAccess(review: AppReview) {
+    val type = review.type.title
+    if (type == null || review.unclearAccess.isEmpty()) return
+    Text(
+        stringResource(
+            R.string.unclear_access, stringResource(type),
+            review.unclearAccess.map { stringResource(it.category.title) }.joinToString()
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }

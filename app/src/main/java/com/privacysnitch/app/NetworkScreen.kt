@@ -3,8 +3,6 @@ package com.privacysnitch.app
 import android.Manifest
 import android.app.Activity
 import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.VpnService
 import android.os.Build
@@ -46,7 +44,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -311,7 +308,7 @@ internal fun AppDomains(packageName: String, uid: Int?, findings: List<Publisher
             AppDomainsState(
                 lookups, monitoring = store.runningSince != null, shared,
                 // Questions of a shared account may come from another app.
-                comparison = if (shared || lookups == null) null else compareAds(lookups, findings, context.opensAnyWeb(packageName))
+                comparison = if (shared || lookups == null) null else compareAds(lookups, findings, AppTypeReader(context).opensAnyWeb(packageName))
             )
         }
     }
@@ -325,14 +322,6 @@ internal data class AppDomainsState(
     val shared: Boolean,
     val comparison: AdComparison?
 )
-
-/** True for browsers and other apps that offer to open a link to any site. */
-private fun Context.opensAnyWeb(packageName: String): Boolean {
-    val link = Intent(Intent.ACTION_VIEW, "https://example.com".toUri())
-        .addCategory(Intent.CATEGORY_BROWSABLE)
-        .setPackage(packageName)
-    return packageManager.queryIntentActivities(link, PackageManager.MATCH_ALL).isNotEmpty()
-}
 
 @Composable
 internal fun AppDomainsContent(state: AppDomainsState) {

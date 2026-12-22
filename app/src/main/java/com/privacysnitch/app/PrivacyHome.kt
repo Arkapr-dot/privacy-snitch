@@ -1,5 +1,6 @@
 package com.privacysnitch.app
 
+import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,19 +21,22 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
 
 @Composable
 internal fun PrivacyHome(
@@ -43,7 +47,6 @@ internal fun PrivacyHome(
     onFilter: (PublisherCategory) -> Unit,
     onAll: () -> Unit,
     onAccessGroup: (HomeAccessGroup) -> Unit,
-    onPermissions: () -> Unit,
     onPhoneSystem: () -> Unit,
     onDataOverview: () -> Unit,
     onTimeline: () -> Unit,
@@ -55,6 +58,7 @@ internal fun PrivacyHome(
     var showHow by rememberSaveable { mutableStateOf(false) }
     if (showHow) ScanExplanation { showHow = false }
 
+    val monitoring = rememberMonitoring()
     val snapshot = scanStatus.snapshot
     Surface(modifier.fillMaxSize(), color = Color.White) {
         LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp)) {
@@ -65,48 +69,40 @@ internal fun PrivacyHome(
                     style = MaterialTheme.typography.headlineSmall
                 )
             }
+            item(key = "home_intro") { Introduction() }
             item(key = "home_scan") { ScanSummary(scanStatus, onScan) }
             item(key = "home_chart") {
                 HomeHeading(R.string.home_chart_title)
                 PermissionOverviewChart(snapshot?.reviews, onAccessGroup)
             }
-            item(key = "home_actions") {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = onPermissions) {
-                        Text(stringResource(R.string.publisher_phone_permissions))
-                    }
-                    TextButton(onClick = onPhoneSystem) {
-                        Text(stringResource(R.string.phone_system_title))
-                    }
-                    TextButton(onClick = onDataOverview) {
-                        Text(stringResource(R.string.data_overview_title))
-                    }
-                    TextButton(onClick = onTimeline) {
-                        Text(stringResource(R.string.timeline_title))
-                    }
-                    TextButton(onClick = onNetwork) {
-                        Text(stringResource(R.string.network_title))
-                    }
-                    TextButton(onClick = onSharing) {
-                        Text(stringResource(R.string.sharing_title))
-                    }
+            if (snapshot != null) {
+                val unclear = snapshot.reviews.filter { it.unclearAccess.isNotEmpty() }
+                    .sortedByDescending { it.unclearAccess.size }
+                item(key = "home_apps") {
+                    HomeHeading(R.string.home_apps)
+                    Text(
+                        stringResource(if (unclear.isEmpty()) R.string.home_unclear_none else R.string.home_unclear_text),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
-            }
-            if (snapshot != null && snapshot.reviews.isNotEmpty()) {
-                item(key = "home_apps") { HomeHeading(R.string.home_apps) }
-                // The snapshot already provides alphabetical order.
-                items(snapshot.reviews.take(3), key = { it.app.packageName }) { review ->
-                    AppListRow(review.app, onClick = { onApp(review.app.packageName) }) {
-                        Text(
-                            stringResource(review.homeAccessGroup().label),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                items(unclear.take(3), key = { it.app.packageName }) { review ->
+                    AppListRow(review.app, onClick = { onApp(review.app.packageName) }) { UnclearAccess(review) }
                 }
             }
             item(key = "home_all_apps") {
-                TextButton(onClick = onAll) { Text(stringResource(R.string.home_show_all)) }
+                TextButton(onClick = onAll, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.home_show_all)) }
+            }
+            item(key = "home_watching") {
+                HomeHeading(R.string.home_watching)
+                HomeLink(R.string.timeline_title, R.string.home_timeline_text, monitoring.sensors, onTimeline)
+                HomeLink(R.string.network_title, R.string.home_network_text, monitoring.domains, onNetwork)
+                HomeLink(R.string.data_overview_title, R.string.home_data_text, null, onDataOverview)
+            }
+            item(key = "home_more") {
+                HomeHeading(R.string.home_more)
+                HomeLink(R.string.phone_system_title, R.string.home_system_text, null, onPhoneSystem)
+                HomeLink(R.string.sharing_title, R.string.home_sharing_text, null, onSharing)
             }
             item(key = "home_publisher") {
                 HomeHeading(R.string.home_publisher)
@@ -154,6 +150,64 @@ internal fun PrivacyHome(
     }
 }
 
+/** Says once, on the first start, what the app is for. */
+@Composable
+private fun Introduction() {
+    val context = LocalContext.current
+    val settings = remember { context.getSharedPreferences("home", Context.MODE_PRIVATE) }
+    var shown by remember { mutableStateOf(!settings.getBoolean("introduced", false)) }
+    if (!shown) return
+    Column(Modifier.padding(bottom = 12.dp)) {
+        Text(stringResource(R.string.intro_text), style = MaterialTheme.typography.bodyMedium)
+        TextButton(
+            onClick = { settings.edit { putBoolean("introduced", true) }; shown = false },
+            contentPadding = PaddingValues(0.dp)
+        ) { Text(stringResource(R.string.intro_close)) }
+    }
+}
+
+private data class Monitoring(val sensors: Boolean, val domains: Boolean)
+
+@Composable
+private fun rememberMonitoring(): Monitoring {
+    val context = LocalContext.current
+    val observations = remember { ObservationStore.get(context) }
+    val domains = remember { DomainStore.get(context) }
+    // Reading the revisions repeats this when either monitoring starts or stops.
+    val changes = listOf(observations.revision.collectAsState().value, domains.revision.collectAsState().value)
+    return remember(changes) { Monitoring(observations.runningSince != null, domains.runningSince != null) }
+}
+
+/** A feature with one line about what it answers. [on] is null for features without a switch. */
+@Composable
+private fun HomeLink(title: Int, text: Int, on: Boolean?, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                stringResource(title),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                stringResource(text),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (on != null) Text(
+            stringResource(if (on) R.string.home_on else R.string.monitor_off),
+            style = MaterialTheme.typography.labelMedium,
+            color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
 @Composable
 private fun HomeHeading(title: Int) {
     Text(
@@ -167,7 +221,7 @@ private fun HomeHeading(title: Int) {
 private fun homeCoverageLabel(coverage: CategoryCoverage?): String {
     val count = coverage?.matches?.size ?: 0
     return if (count > 0 && count == coverage?.evaluatedCount) {
-        pluralStringResource(R.plurals.home_category_matches, count, count)
+        stringResource(R.string.home_category_matches, count)
     } else {
         coverageLabel(coverage)
     }

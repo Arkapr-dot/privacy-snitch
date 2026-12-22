@@ -40,7 +40,6 @@ import kotlinx.coroutines.withContext
 
 private data class SystemApp(
     val app: AnalyzableApp,
-    val updated: Boolean,
     val granted: Int,
     val unknown: Int
 )
@@ -56,7 +55,6 @@ private fun Context.readVisibleSystemApps(locale: Locale): List<SystemApp> {
         val permissions = reader.read(info)
         SystemApp(
             app = AnalyzableApp(info.packageName, application.appLabel(packageManager), info.lastUpdateTime),
-            updated = updated,
             granted = permissions.count { it.granted == true },
             unknown = permissions.count { it.granted == null }
         )
@@ -93,14 +91,7 @@ internal fun PhoneSystem(modifier: Modifier, onBack: () -> Unit, onApp: (String)
     val result = apps
     Surface(modifier.fillMaxSize(), color = Color.White) {
         Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ScreenBackButton(onBack)
-                Text(
-                    stringResource(R.string.phone_system_title),
-                    modifier = Modifier.padding(end = 20.dp).semantics { heading() },
-                    style = MaterialTheme.typography.headlineSmall
-                )
-            }
+            ScreenHeader(stringResource(R.string.phone_system_title), onBack)
             if (result == null) {
                 SystemNote(R.string.phone_system_loading, Modifier.padding(20.dp))
             } else {
@@ -113,7 +104,7 @@ internal fun PhoneSystem(modifier: Modifier, onBack: () -> Unit, onApp: (String)
                         item(key = "observed") {
                             Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 SystemHeading(R.string.observed_title)
-                                ObservedAccess()
+                                AndroidOwnRecord()
                             }
                         }
                     }
@@ -134,9 +125,6 @@ internal fun PhoneSystem(modifier: Modifier, onBack: () -> Unit, onApp: (String)
                         else -> items(rows, key = { it.app.packageName }) { entry ->
                             AppListRow(entry.app, onClick = { onApp(entry.app.packageName) }) {
                                 Text(entry.app.packageName, style = MaterialTheme.typography.bodySmall)
-                                SystemNote(
-                                    if (entry.updated) R.string.phone_system_updated else R.string.phone_system_builtin
-                                )
                                 Text(
                                     when {
                                         entry.unknown == 0 -> stringResource(R.string.phone_system_grants, entry.granted)
@@ -161,11 +149,9 @@ internal fun PhoneSystem(modifier: Modifier, onBack: () -> Unit, onApp: (String)
 private fun DeviceInformation() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SystemHeading(R.string.phone_system_device)
-        SystemNote(R.string.phone_system_android_source)
         DeviceFact(R.string.phone_system_manufacturer, Build.MANUFACTURER)
         DeviceFact(R.string.phone_system_model, Build.MODEL)
         DeviceFact(R.string.phone_system_os_version, Build.VERSION.RELEASE)
-        DeviceFact(R.string.phone_system_api_level, Build.VERSION.SDK_INT.toString())
         DeviceFact(R.string.phone_system_patch, Build.VERSION.SECURITY_PATCH)
     }
 }

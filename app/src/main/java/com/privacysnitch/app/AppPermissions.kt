@@ -73,7 +73,8 @@ internal fun Context.readAppPermissionReport(packageName: String): AppPermission
         app, manager.loadAppIcon(packageName, 144), permissions,
         buildAppReview(
             app, grants, Build.VERSION.SDK_INT, application?.targetSdkVersion,
-            readEnabledServices().accessFor(packageName)
+            readEnabledServices().accessFor(packageName),
+            application?.let(AppTypeReader(this)::typeOf) ?: AppType.UNKNOWN
         ),
         application?.uid,
         // Android may hide the other packages of a shared UID, so the declaration counts too.
