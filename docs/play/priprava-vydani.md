@@ -9,6 +9,8 @@ Projekt má dvě sestavení se stejným kódem i ID aplikace:
 | `play` | Google Play | Bez místní VPN a bez oprávnění k internetu. |
 | `full` | Instalace mimo obchod | Navíc volitelné sledování dotazů na servery přes místní VPN. |
 
+Oprávnění a přístupné součásti sestavení `play` hlídá test `PlayManifestTest`. Když selže, zkontroluj nejdřív zásady soukromí, text do obchodu a Data safety.
+
 Text do obchodu a všechny odpovědi níže platí pro `play`. Vynechání VPN je [naše doporučení](#vpn).
 
 ## Kroky vydavatele
@@ -27,13 +29,15 @@ Snímky obrazovky a video ke kontrole jsou hotové. Vznikly v emulátoru Android
 ## Pravidla, která se aplikace týkají
 
 - **Seznam aplikací.** Google ho považuje za osobní a citlivý údaj. Aplikace používá jen cílené dotazy `<queries>`, nikoli `QUERY_ALL_PACKAGES`. To je potřeba zachovat, protože široké oprávnění vyžaduje zvláštní schválení a je zakázané, pokud stačí užší způsob. [Zdroj](https://support.google.com/googleplay/android-developer/answer/10158779?hl=en)
+- **Zbývající riziko u seznamu aplikací.** Dotaz na aplikace s ikonou ve spouštěči vrátí skoro všechny stažené aplikace. Pravidla ho výslovně nepovolují ani nezakazují, takže posouzení je na Googlu. Seznam navíc aplikace po prvním skenu ukládá, a proto má být ještě před ním jasně řečeno, co čte a k čemu. [Zásady pro údaje uživatelů](https://support.google.com/googleplay/android-developer/answer/10144311)
 - **Vyjmenované systémové služby.** `<queries>` obsahuje i několik konkrétních balíčků, aby přehled dat znal jejich názvy. Pořád jde o cílený dotaz. Seznam nerozšiřuj víc, než přehled potřebuje.
 - **Čtení souborů jiných aplikací.** Kvůli hledání knihoven aplikace čte v telefonu instalační soubor vybrané aplikace. Zákaz jsme v prošlých pravidlech nenašli. Výsledek patří k údajům o nainstalovaných aplikacích, a proto nesmí opustit telefon.
 - **Spuštění po restartu.** `RECEIVE_BOOT_COMPLETED` jen obnoví sledování a denní kontrolu, které uživatel sám zapnul. Samostatný formulář jsme nenašli.
-- **Přístup k údajům o používání.** Samostatný formulář jsme v pravidlech nenašli. Platí obecná zásada: jen pro hlavní funkci, s vysvětlením a nejmenším rozsahem. [Zdroj](https://support.google.com/googleplay/android-developer/answer/16558241?hl=en)
-- **Služba na pozadí.** Musí být užitečná, spuštěná uživatelem nebo viditelná a musí jít vypnout. Typ `specialUse` Google posuzuje. [Kritéria](https://support.google.com/googleplay/android-developer/answer/16559646), [formulář](https://support.google.com/googleplay/android-developer/answer/13392821)
+- **Přístup k údajům o používání.** Samostatný formulář jsme v pravidlech nenašli. Platí obecná zásada: jen pro hlavní funkci, s vysvětlením a nejmenším rozsahem. Přístup slouží třem funkcím, proto je společné vysvětlení `UsageAccessRequest` vyjmenuje všude, kde o něj aplikace žádá. S novým použitím ho doplň. [Zdroj](https://support.google.com/googleplay/android-developer/answer/16558241?hl=en)
+- **Služba na pozadí.** Musí být užitečná, spuštěná uživatelem nebo viditelná a musí jít vypnout. Typ `specialUse` Google posuzuje a může ho odmítnout. Kdyby se to stalo, jde sledování kamery a mikrofonu vynechat a zbytek aplikace funguje dál. [Kritéria](https://support.google.com/googleplay/android-developer/answer/16559646), [formulář](https://support.google.com/googleplay/android-developer/answer/13392821)
 - **Sledovací aplikace.** Pravidla míří na sledování jiné osoby. Text v obchodě proto uvádí, že je funkce jen pro vlastní telefon. Příznak `isMonitoringTool` podle našeho výkladu není potřeba, stránka ale tento případ výslovně neřeší. [Zdroj](https://support.google.com/googleplay/android-developer/answer/12955211?hl=en)
 - **Cílová verze.** Nové aplikace musí cílit aspoň na API 36. Aplikace cílí na 37. [Zdroj](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en)
+- **Paměť.** Od 15. února 2027 musí aplikace zůstat pod limity paměti. Google je měří na telefonech uživatelů, takže první čísla ukáže až Play Console. Limit pro kód se týká až aplikací s více než 10 MB kódu. [Přehled termínů](https://developer.android.com/distribute/play-policies)
 - **Zásady soukromí.** Povinné v Play Console i v aplikaci, na veřejné adrese a ne jako PDF. [Zdroj](https://support.google.com/googleplay/android-developer/answer/10144311)
 
 ## Zásady ochrany soukromí
@@ -69,7 +73,7 @@ Select-String -Path app\build\intermediates\merged_manifests\playRelease\*\Andro
 | Kategorie | Nástroje |
 | Cílová skupina | 18 a více. Aplikace není určená dětem. |
 | Zdravotní, finanční, zpravodajské a vládní funkce | Ne |
-| Status obchodníka | Rozhodne vydavatel podle své situace. |
+| Status obchodníka | Rozhodne vydavatel podle své situace. Nový účet ho musí uvést hned při založení. U obchodníka se od 1. března 2027 veřejně ukáže i adresa a telefon. [Zdroj](https://support.google.com/googleplay/android-developer/answer/17594752?hl=en) |
 | Dotazník k hodnocení obsahu | Bez násilí, sexu, hazardu, komunikace mezi uživateli a nákupů. |
 
 **Trvalá služba, typ `specialUse`**

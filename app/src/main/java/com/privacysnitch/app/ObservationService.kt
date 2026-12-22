@@ -34,14 +34,16 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-private const val CHANNEL_STATUS = "monitoring"
+internal const val CHANNEL_STATUS = "monitoring"
 private const val CHANNEL_ALERTS = "alerts"
 private const val STATUS_NOTIFICATION = 1
 private const val ACTION_STOP = "com.privacysnitch.app.STOP_MONITORING"
 private const val SETTLE_MS = 700L // Lets related camera callbacks and usage events arrive.
 private val SCREEN_LOOKBACK: Duration = Duration.ofHours(12)
 private val ALERT_INTERVAL: Duration = Duration.ofDays(1)
+private val CLEANUP_INTERVAL: Duration = Duration.ofHours(1)
 
 /**
  * Optional monitoring of when a camera or the microphone is in use. It listens to public Android
@@ -112,6 +114,13 @@ class ObservationService : Service() {
             cameras.registerAvailabilityCallback(cameraCallback, handler)
             audio.registerAudioRecordingCallback(microphoneCallback, handler)
             onRecordings(audio.activeRecordingConfigurations)
+        }
+        // New records delete the old ones, but a camera and a microphone can stay unused for weeks.
+        scope.launch {
+            while (true) {
+                withContext(Dispatchers.IO) { store.deleteExpired(System.currentTimeMillis()) }
+                delay(CLEANUP_INTERVAL.toMillis())
+            }
         }
     }
 
@@ -265,6 +274,13 @@ class ObservationService : Service() {
     }
 
     companion object {
+        /** False when Android hides the notification that says monitoring is running. */
+        fun notificationVisible(context: Context): Boolean {
+            val manager = NotificationManagerCompat.from(context)
+            return manager.areNotificationsEnabled() &&
+                manager.getNotificationChannelCompat(CHANNEL_STATUS)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
+        }
+
         /** Call from a visible screen, or from a broadcast that may start foreground services. */
         fun start(context: Context) =
             ContextCompat.startForegroundService(context, Intent(context, ObservationService::class.java))

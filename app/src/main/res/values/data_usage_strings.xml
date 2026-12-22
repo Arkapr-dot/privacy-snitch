@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="data_usage_title">Přenesená data za 7 dní</string>
-    <string name="data_usage_access">Android eviduje, kolik dat aplikace přenesla. Pro zobrazení povol Privacy Snitch přístup k údajům o používání. Tento přístup umožňuje číst i údaje o používání aplikací, Privacy Snitch z něj tady čte jen objemy dat. Pokud zapneš sledování kamery a mikrofonu, zjistí z něj i aplikaci na obrazovce. Zpracuje je v telefonu a nikam je neposílá.</string>
+    <string name="data_usage_access">Android eviduje, kolik dat aplikace přenesly a kdy byly na obrazovce. Když Privacy Snitch povolíš přístup k údajům o používání, ukáže objemy dat, najde dlouho neotevřené aplikace a při zapnutém sledování kamery a mikrofonu si k záznamu uloží aplikaci na obrazovce. Vše zpracuje jen v telefonu a nikam to neposílá. Přístup můžeš kdykoli vypnout.</string>
     <string name="data_usage_open_access">Otevřít přístup k údajům o používání</string>
     <string name="data_usage_failed">Objem dat se nepodařilo načíst.</string>
     <string name="data_usage_sent">Odesláno: %1$s</string>

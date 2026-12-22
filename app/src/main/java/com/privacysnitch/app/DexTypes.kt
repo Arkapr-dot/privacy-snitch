@@ -8,6 +8,9 @@ private const val DEX_HEADER_SIZE = 0x70
 private const val DEX_ENDIAN_CONSTANT = 0x12345678
 private const val CLASS_DEF_SIZE = 32
 
+/** Real containers hold tens of files. More would let a crafted app keep the reader busy for minutes. */
+private const val MAX_FILES_IN_CONTAINER = 256
+
 /**
  * Finds which prefixes, such as "Lcom/example/sdk/", belong to classes defined in a DEX file.
  * Classes that are only mentioned do not count, because apps often mention optional libraries.
@@ -15,9 +18,11 @@ private const val CLASS_DEF_SIZE = 32
 internal fun definedTypePrefixes(dex: ByteArray, prefixes: Collection<String>): Set<String> {
     val found = mutableSetOf<String>()
     var start = 0
+    var files = 0
     try {
         // Version 41 can hold several DEX files in one container. Their offsets are relative to the container.
         do {
+            if (++files > MAX_FILES_IN_CONTAINER) throw IOException("Too many DEX files")
             val header = DexHeader(dex, start)
             for (prefix in prefixes) if (prefix !in found && header.defines(prefix)) found += prefix
             start += header.fileSize

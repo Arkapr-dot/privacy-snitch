@@ -75,9 +75,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Monitoring may have been interrupted while the app could not restart it.
-        val store = ObservationStore.get(this)
-        if (store.enabled && store.runningSince == null) ObservationService.start(this)
+        // Monitoring may have been interrupted while the app could not restart it. When it runs, this shows its
+        // notification again: Android drops it while notifications are not allowed and does not bring it back.
+        if (ObservationStore.get(this).enabled) ObservationService.start(this)
     }
 
     private fun openRequestedPage(intent: Intent?) {

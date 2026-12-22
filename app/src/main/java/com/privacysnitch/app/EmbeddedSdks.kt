@@ -7,6 +7,7 @@ import android.os.Bundle
 import androidx.annotation.StringRes
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.util.zip.ZipFile
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -132,11 +133,11 @@ internal suspend fun PackageManager.readEmbeddedSdks(packageName: String): Embed
                 for (entry in apk.entries().asSequence().filter { it.name.isDexEntry() }) {
                     currentCoroutineContext().ensureActive()
                     codeSeen = true
-                    if (entry.size > MAX_DEX_BYTES) {
+                    if (entry.size !in 0..MAX_DEX_BYTES) {
                         complete = false
                         continue
                     }
-                    found += sdksInDex(apk.getInputStream(entry).use { it.readBytes() })
+                    found += sdksInDex(apk.getInputStream(entry).use { it.readExactly(entry.size.toInt()) })
                 }
             }
         } catch (_: IOException) {
@@ -153,6 +154,20 @@ internal suspend fun PackageManager.readEmbeddedSdks(packageName: String): Embed
 }
 
 private const val MAX_DEX_BYTES = 64L * 1024 * 1024
+
+/** The package only claims its sizes. Reading no more than that keeps a crafted one from filling the memory. */
+internal fun InputStream.readExactly(size: Int): ByteArray {
+    val bytes = ByteArray(size)
+    var filled = 0
+    while (filled < size) {
+        val count = read(bytes, filled, size - filled)
+        if (count < 0) throw IOException("Shorter than stated")
+        filled += count
+    }
+    if (read() >= 0) throw IOException("Longer than stated")
+    return bytes
+}
+
 private val dexEntry = Regex("""classes\d*\.dex""")
 private fun String.isDexEntry() = dexEntry.matches(this)
 

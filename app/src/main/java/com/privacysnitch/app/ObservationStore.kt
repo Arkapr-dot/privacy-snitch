@@ -23,7 +23,7 @@ internal inline fun <T> ignoringDatabaseErrors(work: () -> T): T? = try {
 
 internal val OBSERVATION_RETENTION: Duration = Duration.ofDays(7)
 
-/** Local history of observations. It never leaves the phone and old rows are dropped on every write and app start. */
+/** Local history of observations. It never leaves the phone and old rows are dropped on every write, app start and hour of monitoring. */
 internal class ObservationStore private constructor(context: Context) :
     SQLiteOpenHelper(context, "observations.db", null, 1) {
 
@@ -84,8 +84,11 @@ internal class ObservationStore private constructor(context: Context) :
         revisions.update { it + 1 }
     }
 
-    fun deleteExpired(now: Long) = ignoringDatabaseErrors {
-        writableDatabase.delete("observation", "started < ?", arrayOf((now - OBSERVATION_RETENTION.toMillis()).toString()))
+    fun deleteExpired(now: Long) {
+        val deleted = ignoringDatabaseErrors {
+            writableDatabase.delete("observation", "started < ?", arrayOf((now - OBSERVATION_RETENTION.toMillis()).toString()))
+        }
+        if (deleted != null && deleted > 0) revisions.update { it + 1 }
     }
 
     /** Null when the records could not be read, which is not the same as having none. */

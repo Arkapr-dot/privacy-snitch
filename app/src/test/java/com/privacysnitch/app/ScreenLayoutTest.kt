@@ -84,7 +84,7 @@ internal object Samples {
                 game.label, accepted, AppType.GAME
             )
             return TimelineState(
-                enabled = true, runningSince = now, usageAccess = false,
+                enabled = true, runningSince = now, usageAccess = false, notificationVisible = false,
                 entries = listOf(
                     entry(1, ObservedSensor.FRONT_CAMERA, ObservationNote.WORTH_A_LOOK, false),
                     entry(2, ObservedSensor.MICROPHONE, ObservationNote.WORTH_A_LOOK, true),

@@ -18,7 +18,7 @@ Aplikace nečte tvoje zprávy, fotky ani dokumenty.
 
 ## Sledování kamery a mikrofonu
 
-Tato funkce je volitelná a na začátku je vypnutá. Když ji zapneš, běží na pozadí, ukazuje trvalé oznámení a po restartu telefonu se znovu spustí. Zaznamenává:
+Tato funkce je volitelná a na začátku je vypnutá. Když ji zapneš, běží na pozadí a po restartu telefonu se znovu spustí. Celou dobu ukazuje oznámení, pokud je máš pro Privacy Snitch povolená. Když povolená nejsou, časová osa na to upozorní. Zaznamenává:
 
 - kdy se kamera nebo mikrofon začaly a přestaly používat a o kterou kameru šlo,
 - která aplikace byla v tu chvíli na obrazovce, pokud máš povolený přístup k údajům o používání,
@@ -38,7 +38,7 @@ Denní kontrola je volitelná a na začátku je vypnutá. Když ji zapneš, sken
 
 Seznam z posledního skenu a zjištěné změny jsou v databázi v telefonu, ke které ostatní aplikace nemají přístup. Každý další sken seznam nahradí. Změny se po 30 dnech smažou, nejpozději při dalším otevření aplikace nebo další kontrole. Dřív je smažeš tlačítkem Smazat změny. Seznam z posledního skenu přitom zůstane, aby bylo s čím porovnat, a smažeš ho odinstalováním nebo vymazáním dat aplikace v nastavení Androidu.
 
-Záznamy sledování ukládá také do databáze v telefonu, která není ostatním aplikacím přístupná. Po 7 dnech je smaže, při vypnutém sledování až při dalším otevření aplikace. Dřív je smažeš na časové ose tlačítkem Smazat historii. Označení aplikací jako v pořádku zůstane, dokud ho nezrušíš nebo nesmažeš historii. Všechno zmizí také po odinstalování. Nic z toho se neukládá do zálohy Androidu.
+Záznamy sledování ukládá také do databáze v telefonu, která není ostatním aplikacím přístupná. Po 7 dnech je smaže, zpravidla do hodiny. Pokud telefon spí, stane se to po jeho probuzení, a při vypnutém sledování až při dalším otevření aplikace. Dřív je smažeš na časové ose tlačítkem Smazat historii. Označení aplikací jako v pořádku zůstane, dokud ho nezrušíš nebo nesmažeš historii. Všechno zmizí také po odinstalování. Nic z toho se neukládá do zálohy Androidu.
 
 Přístup k údajům o používání můžeš kdykoli vypnout v nastavení Androidu. Protože vývojář žádné tvoje údaje nemá, nemá ani co smazat.
 

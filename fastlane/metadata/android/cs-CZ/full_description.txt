@@ -35,4 +35,4 @@ Oprávnění
 
 Přístup k údajům o používání je volitelný. Slouží k zobrazení objemu přenesených dat, k nalezení nepoužívaných aplikací a k určení aplikace, která byla na obrazovce při použití kamery nebo mikrofonu.
 
-Sledování kamery a mikrofonu je na začátku vypnuté. Po zapnutí běží na pozadí s trvalým oznámením. Nic nefotí ani nenahrává a můžeš ho kdykoli vypnout. Je určené jen pro tvůj vlastní telefon.
+Sledování kamery a mikrofonu je na začátku vypnuté. Po zapnutí běží na pozadí s trvalým oznámením a po restartu telefonu se znovu spustí. Nic nefotí ani nenahrává a můžeš ho kdykoli vypnout. Je určené jen pro tvůj vlastní telefon.

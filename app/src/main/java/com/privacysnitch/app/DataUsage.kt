@@ -136,10 +136,7 @@ internal fun DataUsageContent(state: DataUsageState) {
         when (state) {
             DataUsageState.Loading -> DataUsageNote(R.string.permission_loading)
             DataUsageState.Failed -> DataUsageNote(R.string.data_usage_failed)
-            DataUsageState.AccessNeeded -> {
-                DataUsageNote(R.string.data_usage_access)
-                SettingsLink(R.string.data_usage_open_access, Settings.ACTION_USAGE_ACCESS_SETTINGS)
-            }
+            DataUsageState.AccessNeeded -> UsageAccessRequest()
             is DataUsageState.Ready -> {
                 val usage = state.usage
                 Text(stringResource(R.string.data_usage_sent, Formatter.formatFileSize(context, usage.sent)))
@@ -168,15 +165,35 @@ private fun DataUsageNote(label: Int, modifier: Modifier = Modifier) {
     )
 }
 
+/** One permission serves several features, so every place that asks for it names all of them. */
 @Composable
-internal fun SettingsLink(label: Int, action: String, packageName: String? = null) {
+internal fun UsageAccessRequest() {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        DataUsageNote(R.string.data_usage_access)
+        SettingsLink(R.string.data_usage_open_access, Settings.ACTION_USAGE_ACCESS_SETTINGS)
+    }
+}
+
+@Composable
+internal fun NotificationSettingsLink() {
+    val packageName = LocalContext.current.packageName
+    SettingsLink(R.string.monitor_notification_allow, packageName) {
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+    }
+}
+
+@Composable
+internal fun SettingsLink(label: Int, action: String, packageName: String? = null) =
+    SettingsLink(label, action to packageName) { Intent(action, packageName?.let { Uri.fromParts("package", it, null) }) }
+
+@Composable
+private fun SettingsLink(label: Int, key: Any, intent: () -> Intent) {
     val context = LocalContext.current
-    var failed by remember(action, packageName) { mutableStateOf(false) }
+    var failed by remember(key) { mutableStateOf(false) }
     LinkButton(
         onClick = {
             failed = try {
-                val target = packageName?.let { Uri.fromParts("package", it, null) }
-                context.startActivity(Intent(action, target))
+                context.startActivity(intent())
                 false
             } catch (_: ActivityNotFoundException) {
                 true

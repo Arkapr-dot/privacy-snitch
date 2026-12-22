@@ -3,6 +3,7 @@ package com.privacysnitch.app
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -52,6 +53,22 @@ class EmbeddedSdksTest {
         assertThrows(IOException::class.java) { sdksInDex(ByteArray(0)) }
         assertThrows(IOException::class.java) { sdksInDex(ByteArray(200)) }
         assertThrows(IOException::class.java) { sdksInDex(code.copyOf(0x74)) }
+    }
+
+    @Test
+    fun containerWithTooManyFilesIsRefused() {
+        val file = dex(defined = emptyList(), version = "041")
+        fun container(files: Int) = ByteArray(files * file.size) { file[it % file.size] }
+        assertEquals(emptySet<KnownSdk>(), sdksInDex(container(256)))
+        assertThrows(IOException::class.java) { sdksInDex(container(257)) }
+    }
+
+    @Test
+    fun contentThatDoesNotMatchItsStatedSizeIsRefused() {
+        val content = byteArrayOf(1, 2, 3)
+        assertArrayEquals(content, content.inputStream().readExactly(3))
+        assertThrows(IOException::class.java) { content.inputStream().readExactly(2) }
+        assertThrows(IOException::class.java) { content.inputStream().readExactly(4) }
     }
 
     @Test

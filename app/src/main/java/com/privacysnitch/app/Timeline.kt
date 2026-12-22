@@ -3,7 +3,6 @@ package com.privacysnitch.app
 import android.Manifest
 import android.content.Context
 import android.os.Build
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -63,7 +62,9 @@ internal data class TimelineState(
     val usageAccess: Boolean,
     /** Null when the records could not be read. */
     val entries: List<TimelineEntry>?,
-    val communication: Map<LocalDate, String> = emptyMap()
+    val communication: Map<LocalDate, String> = emptyMap(),
+    /** False when Android hides the notification that says monitoring is running. */
+    val notificationVisible: Boolean = true
 )
 
 private fun Context.readTimeline(store: ObservationStore): TimelineState {
@@ -84,7 +85,8 @@ private fun Context.readTimeline(store: ObservationStore): TimelineState {
                 type = name?.let { types.getOrPut(it) { reader.typeOf(it) } } ?: AppType.UNKNOWN
             )
         },
-        communication = NetworkFeature.dailySummaries(this)
+        communication = NetworkFeature.dailySummaries(this),
+        notificationVisible = ObservationService.notificationVisible(this)
     )
 }
 
@@ -256,9 +258,13 @@ private fun MonitorSwitch(state: TimelineState, onEnabled: (Boolean) -> Unit) {
             Switch(checked = state.enabled, onCheckedChange = null)
         }
         TimelineNote(R.string.monitor_explanation)
+        if (state.enabled && !state.notificationVisible) {
+            TimelineNote(R.string.monitor_notification_hidden)
+            NotificationSettingsLink()
+        }
         if (!state.usageAccess) {
             TimelineNote(R.string.monitor_usage_access)
-            SettingsLink(R.string.data_usage_open_access, Settings.ACTION_USAGE_ACCESS_SETTINGS)
+            UsageAccessRequest()
         }
     }
 }

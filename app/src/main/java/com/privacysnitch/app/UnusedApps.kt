@@ -106,7 +106,7 @@ internal fun UnusedAppsContent(state: UnusedState?, modifier: Modifier, onBack: 
                     UnusedState.TooEarly -> item { UnusedNote(stringResource(R.string.unused_too_early)) }
                     UnusedState.AccessNeeded -> item {
                         UnusedNote(stringResource(R.string.unused_access_needed))
-                        SettingsLink(R.string.data_usage_open_access, Settings.ACTION_USAGE_ACCESS_SETTINGS)
+                        UsageAccessRequest()
                     }
                     is UnusedState.Ready -> {
                         item(key = "text") {

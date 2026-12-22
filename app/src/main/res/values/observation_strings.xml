@@ -38,6 +38,8 @@
     <string name="monitor_off">Vypnuto</string>
     <string name="monitor_explanation">Zaznamená, kdy se kamera nebo mikrofon používaly. Privacy Snitch přitom nic nefotí ani nenahrává. Běží na pozadí a ukazuje trvalé oznámení.</string>
     <string name="monitor_usage_access">Bez přístupu k údajům o používání nepoznáme, co bylo na obrazovce.</string>
+    <string name="monitor_notification_hidden">Sledování běží, ale Android jeho oznámení skrývá. Povol oznámení, ať je vidět, že běží. Vypnout ho můžeš i tady.</string>
+    <string name="monitor_notification_allow">Otevřít nastavení oznámení</string>
     <string name="monitor_notification_title">Sledování kamery a mikrofonu běží</string>
     <string name="monitor_notification_text">Záznamy zůstávají v telefonu.</string>
     <string name="monitor_stop">Vypnout</string>
@@ -59,6 +61,6 @@
     <string name="consent_agree">Souhlasím a zapnout</string>
     <string name="consent_refuse">Nezapínat</string>
     <string name="monitor_consent_what">Privacy Snitch bude v tomto telefonu zaznamenávat, kdy se používá kamera nebo mikrofon a která aplikace je přitom na obrazovce. Nic nefotí ani nenahrává.</string>
-    <string name="monitor_consent_background">Běží na pozadí, i když je Privacy Snitch zavřený, a po restartu telefonu se znovu zapne. Celou dobu ukazuje oznámení, ve kterém ho můžeš vypnout.</string>
+    <string name="monitor_consent_background">Běží na pozadí, i když je Privacy Snitch zavřený, a po restartu telefonu se znovu zapne. Celou dobu ukazuje oznámení, ve kterém ho můžeš vypnout, pokud oznámení povolíš.</string>
     <string name="monitor_consent_keep">Záznamy zůstanou jen v telefonu. Po 7 dnech se smažou, při vypnutém sledování až při dalším otevření aplikace. Smazat je můžeš dole na časové ose.</string>
 </resources>
