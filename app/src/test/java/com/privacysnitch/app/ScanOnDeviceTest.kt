@@ -18,10 +18,12 @@ import android.os.Build
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -193,5 +195,17 @@ class ScanScreensTest {
             compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
             compose.onNodeWithText(text).assertIsDisplayed()
         }
+    }
+
+    @Test
+    fun allAppsOpenOnTheFullListEvenAfterAnotherFilterWasUsed() {
+        val all = context().getString(R.string.home_show_all)
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(all))
+        compose.onNodeWithText(all).performClick()
+        compose.onNodeWithText(context().getString(R.string.home_access_granted)).performClick()
+        compose.onNodeWithContentDescription(context().getString(R.string.publisher_back)).performClick()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(all))
+        compose.onNodeWithText(all).performClick()
+        compose.onNodeWithText(context().getString(R.string.scan_filter_all)).assertIsSelected()
     }
 }

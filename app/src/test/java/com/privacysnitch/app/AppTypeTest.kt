@@ -55,4 +55,22 @@ class AppTypeTest {
         assertEquals(listOf(PermissionCategory.LOCATION), declaredButDenied(review(false), location))
         assertTrue(declaredButDenied(review(true), location).isEmpty())
     }
+
+    @Test
+    fun dataReachableThroughAnotherAccessIsNotCalledDenied() {
+        val photos = publisherDataCatalog.values.flatten().first { it.data == DeclaredData.PHOTOS_VIDEOS }
+        fun review(mediaLabel: Int?, mediaUnknown: Boolean) = AppReview(
+            app, listOf(
+                SensitiveAccess(PermissionCategory.CAMERA, null, false),
+                SensitiveAccess(PermissionCategory.MEDIA, mediaLabel, mediaUnknown)
+            )
+        )
+        // Photos and videos come from the camera or from the storage.
+        assertTrue(declaredButDenied(review(R.string.review_media, false), listOf(photos)).isEmpty())
+        assertTrue(declaredButDenied(review(null, true), listOf(photos)).isEmpty())
+        assertEquals(
+            listOf(PermissionCategory.CAMERA, PermissionCategory.MEDIA),
+            declaredButDenied(review(null, false), listOf(photos))
+        )
+    }
 }

@@ -81,10 +81,14 @@ private fun declaredUse(
     }
 }
 
-/** Data the publisher mentions although Android currently denies the access it would come from. */
-internal fun declaredButDenied(review: AppReview, declarations: List<DataDeclaration>): List<PermissionCategory> =
-    review.access.orEmpty().filter { it.grantedLabel == null && !it.hasUnknownState }.map { it.category }
-        .filter { category -> declarations.any { it.data in declaredCounterparts[category].orEmpty() } }
+/** Data the publisher mentions although Android currently denies every access it would come from. */
+internal fun declaredButDenied(review: AppReview, declarations: List<DataDeclaration>): List<PermissionCategory> {
+    val (denied, others) = review.access.orEmpty().partition { it.grantedLabel == null && !it.hasUnknownState }
+    // Photos can come from the storage even when the camera is denied.
+    val reachable = others.flatMap { declaredCounterparts[it.category].orEmpty() }.toSet()
+    val declared = declarations.map { it.data }.toSet() - reachable
+    return denied.map { it.category }.filter { category -> declaredCounterparts[category].orEmpty().any { it in declared } }
+}
 
 @Composable
 internal fun AccessConnections(type: AppType, connections: List<AccessConnection>, denied: List<PermissionCategory>) {

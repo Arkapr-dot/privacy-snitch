@@ -1,6 +1,7 @@
 package com.privacysnitch.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -63,5 +64,13 @@ class PrivacyOverviewTest {
         assertEquals(1, history.evaluatedCount)
         assertEquals(listOf(alpha), history.matches.map { it.app })
         assertEquals(0, overview.coverage(PublisherCategory.ACTIVITY).evaluatedCount)
+    }
+
+    @Test
+    fun searchIgnoresCaseAndDiacritics() {
+        assertTrue("Počasí".matchesSearch(" pocasi"))
+        assertTrue("Pocasi".matchesSearch("Počasí"))
+        assertFalse("Počasí".matchesSearch("mapy"))
+        assertTrue("Mapy".matchesSearch(""))
     }
 }
