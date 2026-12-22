@@ -4,6 +4,8 @@ set -uo pipefail
 here=$(dirname "$0")
 apks=$1
 out=$2
+# debug, or preview: the optimised build that is published, only with the debug signature.
+build=${BUILD:-debug}
 mkdir -p "$out"
 failed=0
 
@@ -69,9 +71,14 @@ if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 37 ]; then
     adb root
     adb wait-for-device
     wait_until_stable
-    adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
-    adb shell cmd overlay fabricate --target android --name NoSnapshots android:bool/config_disableTaskSnapshots 0x12 0xffffffff
-    adb shell cmd overlay enable com.android.shell:NoSnapshots
+    # The system may crash in between, so repeat until both are on.
+    for _ in $(seq 60); do
+        adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
+        adb shell cmd overlay fabricate --target android --name NoSnapshots android:bool/config_disableTaskSnapshots 0x12 0xffffffff
+        adb shell cmd overlay enable com.android.shell:NoSnapshots
+        [ "$(adb shell cmd overlay list | grep -cE '^\[x\] com.android.(internal.systemui.navbar.threebutton|shell:NoSnapshots)')" = 2 ] && break
+        sleep 2
+    done
     sleep 5
     adb reboot
     sleep 10
@@ -79,6 +86,13 @@ if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 37 ]; then
     adb shell cmd overlay list | grep -E 'navbar|NoSnapshots'
     adb shell cmd overlay lookup android android:bool/config_disableTaskSnapshots
 fi
+# The optimised build has no names of texts, so the tests look them up in the debug build.
+provide_texts() {
+    [ "$build" = debug ] && return
+    adb push "$apks/app-$1-debug.apk" /data/local/tmp/privacy-snitch-texts.apk
+    adb shell chmod 644 /data/local/tmp/privacy-snitch-texts.apk
+}
+
 wait_until_stable
 # A frozen launcher on a slow emulator would cover everything. Crashes of the app are read from the log.
 adb shell settings put global hide_error_dialogs 1
@@ -94,19 +108,20 @@ if ! adb install -r -g "$apks/emulator-debug.apk"; then
 fi
 adb install -r "$apks/emulator-debug-androidTest.apk"
 # The build for Google Play is the one most people get, so it goes through everything it can.
-adb install -r "$apks/app-play-debug.apk"
-adb install -r "$apks/app-play-debug-androidTest.apk"
+provide_texts play
+adb install -r "$apks/app-play-$build.apk" || failed=1
+[ "$build" = debug ] && adb install -r "$apks/app-play-debug-androidTest.apk"
 
 run device -e class $probe.DeviceTest $probe.test/androidx.test.runner.AndroidJUnitRunner
 run access -e class $probe.AccessTest $probe.test/androidx.test.runner.AndroidJUnitRunner
-run app $app.test/androidx.test.runner.AndroidJUnitRunner
+[ "$build" = debug ] && run app $app.test/androidx.test.runner.AndroidJUnitRunner
 
 run before-restart -e class $probe.RestartTest#turnMonitoringOn $probe.test/androidx.test.runner.AndroidJUnitRunner
 adb reboot
 sleep 10
 wait_for_boot
 run after-restart -e class $probe.RestartTest#monitoringIsStillOn $probe.test/androidx.test.runner.AndroidJUnitRunner
-adb install -r "$apks/app-play-debug.apk"
+adb install -r "$apks/app-play-$build.apk"
 sleep 15
 run after-update -e class $probe.RestartTest#monitoringIsStillOn $probe.test/androidx.test.runner.AndroidJUnitRunner
 
@@ -116,9 +131,10 @@ if grep -hE "(SecurityException|Permission Denial|permission).*(INTERNET|ACCESS_
 fi
 
 # The other build has the same package name. Only it can show server lookups.
-adb uninstall $app.test
+[ "$build" = debug ] && adb uninstall $app.test
 adb uninstall $app
-adb install "$apks/app-full-debug.apk"
+provide_texts full
+adb install "$apks/app-full-$build.apk" || failed=1
 run network -e class $probe.NetworkTest $probe.test/androidx.test.runner.AndroidJUnitRunner
 run full-screens -e class $probe.DeviceTest#everyScreenOpens $probe.test/androidx.test.runner.AndroidJUnitRunner
 

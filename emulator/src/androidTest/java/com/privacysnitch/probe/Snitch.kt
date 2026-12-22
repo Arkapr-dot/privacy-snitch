@@ -3,6 +3,7 @@ package com.privacysnitch.probe
 import android.app.Instrumentation
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
@@ -28,7 +29,21 @@ class Snitch {
     val instrumentation: Instrumentation = InstrumentationRegistry.getInstrumentation()
     val device: UiDevice = UiDevice.getInstance(instrumentation)
     private val context: Context = instrumentation.targetContext
-    private val resources = context.packageManager.getResourcesForApplication(PACKAGE)
+    private val resources = texts()
+
+    /**
+     * The optimised build loses the names of its texts. emulator/run.sh then provides the debug build
+     * from the same sources, which has the same texts with their names.
+     */
+    private fun texts(): Resources {
+        val manager = context.packageManager
+        val file = File(NAMED_TEXTS)
+        val archive = if (file.canRead()) manager.getPackageArchiveInfo(file.path, 0)?.applicationInfo else null
+        if (archive == null) return manager.getResourcesForApplication(PACKAGE)
+        archive.sourceDir = file.path
+        archive.publicSourceDir = file.path
+        return manager.getResourcesForApplication(archive)
+    }
 
     /** Only the build for installing outside Google Play shows server lookups. */
     val showsServerLookups = resources.getIdentifier("network_title", "string", PACKAGE) != 0
@@ -238,6 +253,7 @@ class Snitch {
 
     companion object {
         const val PACKAGE = "com.privacysnitch.app"
+        private const val NAMED_TEXTS = "/data/local/tmp/privacy-snitch-texts.apk"
         const val TIMEOUT = 15_000L
         private val PLACEHOLDER = Regex("%\\d\\$[sd]")
     }
