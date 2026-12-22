@@ -22,7 +22,7 @@ Seřazené podle toho, co trvá nejdéle. Účet, podmínky, platbu a odeslání
 5. **Zásady soukromí.** Sloučit změny do `main`, aby fungovala veřejná adresa, a sladit jméno vydavatele s účtem.
 6. **Formuláře a nahrání.** Odpovědi jsou níže.
 
-Snímky obrazovky a video ke kontrole vznikají v emulátoru. Musí ukazovat skutečné prostředí aplikace. Zákaz emulátoru jsme v pravidlech pro snímky nenašli. Objem dat ani sledování zatím nikdo neověřil na skutečném telefonu, první příležitostí bude uzavřený test.
+Snímky obrazovky a video ke kontrole jsou hotové. Vznikly v emulátoru Androidu 15 ze sestavení `play`. Snímky musí ukazovat skutečné prostředí aplikace. Zákaz emulátoru jsme v pravidlech pro snímky nenašli. Objem dat ani sledování zatím nikdo neověřil na skutečném telefonu, první příležitostí bude uzavřený test.
 
 ## Pravidla, která se aplikace týkají
 
@@ -76,13 +76,13 @@ Select-String -Path app\build\intermediates\merged_manifests\playRelease\*\Andro
 
 - Popis: *User-enabled monitoring that notes on the device when a camera or the microphone is in use, so the user can review it. It never opens the camera or records audio.*
 - Dopad přerušení: *Camera and microphone use during the interruption is missed and cannot be recovered later, so the user's timeline would be incomplete.*
-- Video: otevřít Časovou osu, zapnout sledování, potvrdit vysvětlení, ukázat trvalé oznámení, použít fotoaparát, ukázat záznam a sledování vypnout z oznámení.
+- Video: otevřít Časovou osu, zapnout sledování, potvrdit vysvětlení, ukázat trvalé oznámení, použít fotoaparát, ukázat záznam a sledování vypnout z oznámení. Hotové je v souborech projektu jako `play/sledovani-kamery-a-mikrofonu.mp4`, v repozitáři není.
 
 ## Text a grafika
 
 Vše je ve [`fastlane/metadata/android/cs-CZ`](../../fastlane/metadata/android/cs-CZ): název, krátký a dlouhý popis, ikona 512 × 512 a hlavní grafika 1024 × 500. Obojí vychází ze stávajícího loga. Aplikace je jen česky, proto chybí anglický text.
 
-Doporučené snímky: přehled soukromí, detail aplikace, souvislost přístupů s typem aplikace, kdo odesílá nejvíc dat a časová osa. Povoleno je 2 až 8 snímků, delší strana nejvýš 2,3násobek kratší. [Zdroj](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en)
+Pět snímků 1080 × 2400 je v `images/phoneScreenshots`: přehled soukromí, detail aplikace, podklady vydavatele, kdo odesílá nejvíc dat a časová osa. Aplikace Sonda na nich je naše testovací. Chrome je na dvou z nich jako příklad předinstalované aplikace. Když se obrazovky změní, pořiď nové. Povoleno je 2 až 8 snímků, delší strana nejvýš 2,3násobek kratší. [Zdroj](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en)
 
 ## Podepisování
 
