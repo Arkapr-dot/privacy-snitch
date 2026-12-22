@@ -41,7 +41,7 @@ class StoreMaterial {
         save("5-casova-osa")
 
         snitch.open()
-        snitch.waitFor(By.text(snitch.text("intro_close"))).click()
+        snitch.act(By.text(snitch.text("intro_close"))) { click() }
         save("1-prehled")
 
         snitch.openDetail(DOCUMENTED)
@@ -67,7 +67,7 @@ class StoreMaterial {
     fun video() {
         snitch.openTimeline()
         pause()
-        snitch.waitFor(By.checkable(true).hasDescendant(By.text(snitch.text("monitor_switch")))).click()
+        snitch.act(By.checkable(true).hasDescendant(By.text(snitch.text("monitor_switch")))) { click() }
         val agree = snitch.waitFor(By.text(snitch.text("consent_agree")))
         pause(7000)
         agree.click()

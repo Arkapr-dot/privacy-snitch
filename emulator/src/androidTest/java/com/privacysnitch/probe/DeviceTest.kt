@@ -98,7 +98,7 @@ class DeviceTest {
         snitch.open()
         snitch.waitFor(By.text(snitch.text("intro_text")))
         snitch.screenshot("introduction")
-        snitch.waitFor(By.text(snitch.text("intro_close"))).click()
+        snitch.act(By.text(snitch.text("intro_close"))) { click() }
         assertTrue(snitch.device.wait(Until.gone(By.text(snitch.text("intro_text"))), Snitch.TIMEOUT))
 
         snitch.device.pressHome()
@@ -357,7 +357,7 @@ class OneVisitTest {
         snitch.usageAccess(true)
         snitch.allowNotifications()
         snitch.open()
-        snitch.waitFor(By.text(snitch.text("intro_close"))).click()
+        snitch.act(By.text(snitch.text("intro_close"))) { click() }
         snitch.screenshot("home")
         for (page in listOf(
             "phone_system_title", "timeline_title", "sharing_title", "data_overview_title", "privacy_policy_open", "home_show_all"
