@@ -5,8 +5,11 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.annotation.StringRes
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 
 internal data class AppReview(
     val app: AnalyzableApp,
@@ -75,27 +78,36 @@ private enum class SensitiveGroup(
     AUDIO_FILES(PermissionCategory.AUDIO_FILES, R.string.review_audio_files, PermissionNames.READ_MEDIA_AUDIO)
 }
 
+/** Android answers several questions at once, so a few apps are read side by side. */
+private const val PARALLEL_READS = 4
+
+/** [onProgress] can be called from several threads and out of order. */
 internal suspend fun Context.findAppReviews(
     onProgress: suspend (Int, Int) -> Unit
-): List<AppReview> {
-    val apps = packageManager.findAnalyzableApps(packageName)
-    val reader = GrantReader(this)
+): List<AppReview> = coroutineScope {
+    val context = this@findAppReviews
+    val apps = packageManager.launcherApplications(packageName)
+    val reader = GrantReader(context)
     val services = readEnabledServices()
-    val types = AppTypeReader(this)
+    val types = AppTypeReader(context)
     onProgress(0, apps.size)
-    return apps.mapIndexed { index, app ->
-        currentCoroutineContext().ensureActive()
-        val review = try {
-            packageManager.readAppReview(app, reader, services, types)
-        } catch (_: PackageManager.NameNotFoundException) {
-            AppReview(app, null)
-        } catch (_: RuntimeException) {
-            // One unreadable app must not end the whole scan.
-            AppReview(app, null)
+    val done = AtomicInteger()
+    val readers = Dispatchers.IO.limitedParallelism(PARALLEL_READS)
+    apps.map { application ->
+        async(readers) {
+            val app = AnalyzableApp(application.packageName, application.appLabel(packageManager))
+            val review = try {
+                packageManager.readAppReview(app, reader, services, types)
+            } catch (_: PackageManager.NameNotFoundException) {
+                AppReview(app, null)
+            } catch (_: RuntimeException) {
+                // One unreadable app must not end the whole scan.
+                AppReview(app, null)
+            }
+            onProgress(done.incrementAndGet(), apps.size)
+            review
         }
-        onProgress(index + 1, apps.size)
-        review
-    }
+    }.awaitAll()
 }
 
 @Suppress("DEPRECATION") // Keep the overload that also supports Android 8–12.

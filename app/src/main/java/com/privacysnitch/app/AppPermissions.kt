@@ -37,14 +37,16 @@ internal data class AppPermissionReport(
 )
 
 @Suppress("DEPRECATION") // The int flag overload also supports Android 8–12.
-internal fun PackageManager.findAnalyzableApps(ownPackageName: String): List<AnalyzableApp> {
+internal fun PackageManager.launcherApplications(ownPackageName: String): List<ApplicationInfo> {
     val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
     return queryIntentActivities(launcherIntent, 0)
         .map { it.activityInfo.applicationInfo }
         .filter { it.packageName != ownPackageName }
         .distinctBy { it.packageName }
-        .map { AnalyzableApp(it.packageName, it.appLabel(this)) }
 }
+
+internal fun PackageManager.findAnalyzableApps(ownPackageName: String): List<AnalyzableApp> =
+    launcherApplications(ownPackageName).map { AnalyzableApp(it.packageName, it.appLabel(this)) }
 
 @Suppress("DEPRECATION") // The int flag overload also supports Android 8–12.
 internal fun Context.readAppPermissionReport(packageName: String): AppPermissionReport {
