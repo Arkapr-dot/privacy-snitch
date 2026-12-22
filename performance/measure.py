@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ElementTree
 APP = "com.privacysnitch.app"
 ROUNDS = 3
 STARTS = 6
-IDLE_SECONDS = 120
+IDLE_SECONDS = 60
 
 results = {}
 
@@ -33,10 +33,17 @@ def add(build, metric, value):
     results.setdefault(metric, {}).setdefault(build, []).append(value)
 
 
-def wait_log(pattern, timeout=90):
+def mark_log():
+    """Clearing the log does not always work on Android 9, so only lines after a unique mark count."""
+    mark = f"mark-{time.time_ns()}"
+    shell(f"log -t PerfMark {mark}")
+    return mark
+
+
+def wait_log(mark, pattern, timeout=90):
     end = time.time() + timeout
     while time.time() < end:
-        found = re.search(pattern, adb("logcat", "-d"))
+        found = re.search(pattern, adb("logcat", "-d").rpartition(mark)[2])
         if found:
             return found
         time.sleep(0.5)
@@ -51,12 +58,16 @@ def milliseconds(text):
 def cold_start(build, state):
     shell(f"am force-stop {APP}")
     time.sleep(2)
-    adb("logcat", "-c")
+    mark = mark_log()
     output = shell(f"am start -W -n {APP}/.MainActivity")
     add(build, f"start, first frame ({state})", int(re.search(r"TotalTime: (\d+)", output)[1]))
-    drawn = wait_log(r"Fully drawn " + re.escape(APP) + r"\S*: \+(\S+ms)")
+    drawn = wait_log(mark, r"Fully drawn " + re.escape(APP) + r"\S*: \+(\S+ms)")
     add(build, f"start, results shown ({state})", milliseconds(drawn[1]))
-    add(build, f"first scan ({state})", int(wait_log(r"PerfScan\s*:\s*(\d+)")[1]))
+    scan = wait_log(mark, r"PerfScan\s*:\s*(\d+) (.*)")
+    add(build, f"first scan ({state})", int(scan[1]))
+    for part in scan[2].split():
+        name, spent = part.split("=")
+        add(build, f"... of that {name} ({state})", int(spent))
 
 
 def screen():
@@ -116,13 +127,15 @@ def scrolling(build, open_list, all_apps):
 
 
 def process():
+    """Process ID, processor time in milliseconds and the voluntary switches of each thread."""
     pid = shell(f"pidof {APP}").strip()
     if not pid:
         raise SystemExit("Privacy Snitch is not running")
     fields = shell(f"cat /proc/{pid}/stat").rsplit(")", 1)[1].split()
-    switches = sum(map(int, re.findall(
-        r"^voluntary_ctxt_switches:\s+(\d+)", shell(f"cat /proc/{pid}/task/*/status"), re.MULTILINE
-    )))
+    switches = dict(re.findall(
+        r"^Pid:\s+(\d+).*?^voluntary_ctxt_switches:\s+(\d+)", shell(f"cat /proc/{pid}/task/*/status"),
+        re.MULTILINE | re.DOTALL
+    ))
     return pid, (int(fields[11]) + int(fields[12])) * 10, switches
 
 
@@ -146,7 +159,7 @@ def background(build):
         raise SystemExit("Privacy Snitch was restarted")
     minutes = IDLE_SECONDS / 60
     add(build, "monitoring, processor time (ms per minute)", (after[1] - busy) / minutes)
-    add(build, "monitoring, thread wake-ups (per minute)", (after[2] - switches) / minutes)
+    add(build, "monitoring, thread wake-ups (per minute)", sum(int(count) - int(switches.get(thread, 0)) for thread, count in after[2].items()) / minutes)
     memory(build, "monitoring, memory (MB)")
     shell(f"am force-stop {APP}")
 
@@ -180,14 +193,13 @@ def main():
             shell(f"pm grant {APP} android.permission.POST_NOTIFICATIONS")
             for _ in range(STARTS):
                 cold_start(name, "just installed")
-            shell(f"cmd package compile -m speed-profile -f {APP}")
+            shell(f"cmd package compile -m speed -f {APP}")
             for _ in range(STARTS):
-                cold_start(name, "after Android's optimisation")
+                cold_start(name, "fully compiled")
             time.sleep(5)
             memory(name, "memory on the home screen (MB)")
             scrolling(name, open_list, all_apps)
-            if turn == 0:
-                background(name)
+            background(name)
             print(f"Round {turn + 1}: {name} done")
     print(f"## API {api}, medians\n")
     print("| | " + " | ".join(builds) + " |\n|" + "---|" * (len(builds) + 1))

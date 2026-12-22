@@ -14,7 +14,7 @@ concurrency:
 
 env:
   # The version to compare with: before any performance work.
-  BASE: 45090d9
+  BASE: 9a7d674
 
 jobs:
   build:
@@ -48,10 +48,9 @@ jobs:
                 sleep $pause
                 ./gradlew --no-daemon --refresh-dependencies help && break
               done
-              ./gradlew --no-daemon :app:assemblePlayDebug :app:assemblePlayPreview
+              ./gradlew --no-daemon :app:assemblePlayPreview
             )
           done
-          cp "$RUNNER_TEMP/base/app/build/outputs/apk/play/debug/app-play-debug.apk" "$RUNNER_TEMP/apks/old-debug.apk"
           cp "$RUNNER_TEMP/base/app/build/outputs/apk/play/preview/app-play-preview.apk" "$RUNNER_TEMP/apks/old.apk"
           cp app/build/outputs/apk/play/preview/app-play-preview.apk "$RUNNER_TEMP/apks/new.apk"
           bash performance/apps.sh "$RUNNER_TEMP/apks/samples" 120
@@ -91,4 +90,4 @@ jobs:
           ram-size: 4096M
           disk-size: 8G
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: python3 -u performance/measure.py apks/samples old-debug=apks/old-debug.apk old=apks/old.apk new=apks/new.apk
+          script: python3 -u performance/measure.py apks/samples old=apks/old.apk new=apks/new.apk

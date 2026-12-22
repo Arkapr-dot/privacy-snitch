@@ -95,7 +95,6 @@ internal suspend fun Context.findAppReviews(
     val readers = Dispatchers.IO.limitedParallelism(PARALLEL_READS)
     apps.map { application ->
         async(readers) {
-            // Labels come from each app's own file, which takes most of the time.
             val app = AnalyzableApp(application.packageName, application.appLabel(packageManager))
             val review = try {
                 packageManager.readAppReview(app, reader, services, types)
