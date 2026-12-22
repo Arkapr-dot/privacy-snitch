@@ -15,7 +15,7 @@ show_log() {
     adb logcat -d > "$out/logcat-$1.txt"
     adb logcat -c
     echo "::group::Log of $1"
-    grep -E ' ProbeNote *: | E AndroidRuntime: |ANR in com.privacysnitch' "$out/logcat-$1.txt" | cut -c1-1500
+    grep -E ' ProbeNote *: | E AndroidRuntime: |ANR in com.privacysnitch|Fatal signal|Abort message' "$out/logcat-$1.txt" | cut -c1-1500
     echo "::endgroup::"
 }
 
@@ -62,14 +62,22 @@ python3 "$here/server.py" &
 server=$!
 trap 'kill $server' EXIT
 
-# The Android 17 image crashes its display service whenever the gesture bar samples the colour behind
-# it (assertion hasReadColorBufferDma in mapper.ranchu.so). Navigation buttons do not sample anything.
+# The Android 17 image cannot copy a picture from the emulated graphics card and crashes when it tries
+# (assertion hasReadColorBufferDma in mapper.ranchu.so). The gesture bar does it to match its colour,
+# the system to remember what an app looked like when it was left. Both are turned off here.
 if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 37 ]; then
-    for _ in $(seq 30); do
-        adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton 2>&1 | grep -q . || break
-        sleep 1
-    done
-    adb shell cmd overlay list | grep navbar
+    adb root
+    adb wait-for-device
+    wait_until_stable
+    adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
+    adb shell cmd overlay fabricate --target android --name NoSnapshots android:bool/config_disableTaskSnapshots 0x12 0xffffffff
+    adb shell cmd overlay enable com.android.shell:NoSnapshots
+    sleep 5
+    adb reboot
+    sleep 10
+    wait_for_boot
+    adb shell cmd overlay list | grep -E 'navbar|NoSnapshots'
+    adb shell cmd overlay lookup android android:bool/config_disableTaskSnapshots
 fi
 wait_until_stable
 # A frozen launcher on a slow emulator would cover everything. Crashes of the app are read from the log.

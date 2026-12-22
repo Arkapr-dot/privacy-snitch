@@ -58,6 +58,7 @@ class Snitch {
     fun open() {
         device.wakeUp()
         shell("wm dismiss-keyguard")
+        closeForeignDialog()
         context.startActivity(
             checkNotNull(context.packageManager.getLaunchIntentForPackage(PACKAGE))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -99,6 +100,13 @@ class Snitch {
         repeat(20) { if (!list.scroll(Direction.UP, 0.8f)) return }
     }
 
+    /** Moves the page a little, so that a row cut off at the bottom is visible whole. */
+    fun nudgeUp() {
+        val x = device.displayWidth / 2
+        device.swipe(x, device.displayHeight * 6 / 10, x, device.displayHeight * 4 / 10, 60)
+        device.waitForIdle()
+    }
+
     fun monitoring(on: Boolean) {
         openTimeline()
         val switch = waitFor(By.checkable(true).hasDescendant(By.text(text("monitor_switch"))))
@@ -136,8 +144,19 @@ class Snitch {
         assertTrue(device.wait(Until.gone(By.text(text("timeline_clear"))), TIMEOUT))
     }
 
+    /** Closes Android's message about another app, such as a launcher that froze on a slow emulator. */
+    private fun closeForeignDialog(): Boolean {
+        val close = device.findObject(By.res("android", "aerr_close")) ?: return false
+        if (visibleTexts().any { "Privacy Snitch" in it }) return false
+        note("Closed a message: ${visibleTexts()}")
+        close.click()
+        device.waitForIdle()
+        return true
+    }
+
     fun waitFor(selector: BySelector, timeout: Long = TIMEOUT): UiObject2 =
-        device.wait(Until.findObject(selector), timeout) ?: run {
+        device.wait(Until.findObject(selector), timeout)
+            ?: (if (closeForeignDialog()) device.wait(Until.findObject(selector), timeout) else null) ?: run {
             screenshot("missing")
             throw AssertionError("Not on screen: $selector\nVisible: ${visibleTexts()}")
         }
@@ -199,6 +218,7 @@ class Snitch {
     }
 
     fun assertAlive() {
+        closeForeignDialog()
         val crash = device.findObject(By.res("android", "aerr_close")) ?: device.findObject(By.res("android", "aerr_wait"))
         if (crash != null) {
             screenshot("crash")

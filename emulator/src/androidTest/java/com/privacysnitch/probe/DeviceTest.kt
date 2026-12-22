@@ -90,7 +90,10 @@ class DeviceTest {
 
     @Test
     fun introductionIsShownOnce() {
+        // Android closes the old screen in the background and would close a new one with it.
+        snitch.device.pressHome()
         snitch.shell("pm clear ${Snitch.PACKAGE}")
+        SystemClock.sleep(3000)
         prepare()
         snitch.open()
         snitch.waitFor(By.text(snitch.text("intro_text")))
@@ -139,7 +142,12 @@ class DeviceTest {
             val done = Pattern.compile(
                 listOf("sdk_none", "sdk_count", "sdk_failed").joinToString("|") { snitch.pattern(it).pattern() }
             )
-            val result = snitch.waitFor(By.text(done), 60_000).text
+            // The result can appear below the edge of the screen.
+            var found: String? = null
+            while (found == null && SystemClock.elapsedRealtime() - started < 60_000) {
+                found = (snitch.device.wait(Until.findObject(By.text(done)), 2000) ?: snitch.find(By.text(done)))?.text
+            }
+            val result = checkNotNull(found) { "No result for $label. Visible: ${snitch.visibleTexts()}" }
             snitch.note("Libraries in $label after ${SystemClock.elapsedRealtime() - started} ms: $result")
             snitch.screenshot("libraries-$label")
             snitch.assertAlive()
@@ -211,7 +219,13 @@ class DeviceTest {
         val alerts = useCamera(CameraCharacteristics.LENS_FACING_FRONT)
         val alert = snitch.text("alert_text", snitch.text("observed_front_camera"), LABEL)
         assertTrue("No alert about the front camera", alert in alerts)
-        assertTrue("The alert does not say why", "$alert ${snitch.text("context_front_camera")}" in alerts)
+        val explained = "$alert ${snitch.text("context_front_camera")}"
+        if (explained !in alerts) {
+            // Some versions leave the long text out of the dump, so look at what a person sees.
+            snitch.device.openNotification()
+            snitch.waitFor(By.textStartsWith(explained))
+            snitch.device.pressHome()
+        }
 
         snitch.openTimeline()
         snitch.screenshot("timeline-front-camera")

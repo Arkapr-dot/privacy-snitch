@@ -3,6 +3,7 @@ name: Google Play material
 on:
   push:
     branches: [claude/project-thread-j4b5yp]
+    paths: ['emulator/store.sh', 'emulator/**/StoreMaterial.kt', '.github/workflows/store-material.yml']
   workflow_dispatch:
 
 permissions:

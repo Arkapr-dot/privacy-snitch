@@ -78,8 +78,12 @@ class AccessTest {
             snitch.openDetail(LABEL)
             snitch.find(By.text(snitch.text("phone_access_show_all")))?.click()
             snitch.scrollToTop()
-            snitch.tap(By.text(snitch.text(group)))
-            val row = snitch.scrollTo(By.clickable(true).hasDescendant(By.text(snitch.text(title))))
+            // The same name is also among the connections at the top, where it does not open anything.
+            snitch.tap(By.clickable(true).hasDescendant(By.text(snitch.text(group))))
+            val selector = By.clickable(true).hasDescendant(By.text(snitch.text(title)))
+            snitch.scrollTo(selector)
+            snitch.nudgeUp()
+            val row = snitch.waitFor(selector)
             snitch.screenshot("$operation-$mode")
             assertEquals(
                 "$operation set to $mode",
