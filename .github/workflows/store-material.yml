@@ -1,0 +1,61 @@
+name: Google Play material
+
+on:
+  push:
+    branches: [claude/project-thread-j4b5yp]
+    paths: ['emulator/store.sh', 'emulator/**/StoreMaterial.kt', '.github/workflows/store-material.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-material-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('gradle/**', '**/*.gradle.kts') }}
+          restore-keys: gradle-
+      - name: Build
+        run: |
+          export JAVA_HOME=$JAVA_HOME_25_X64
+          # The plugin portal sometimes fails for a moment.
+          ./gradlew --no-daemon help || for pause in 15 30 60 120; do
+            sleep $pause
+            ./gradlew --no-daemon --refresh-dependencies help && break
+          done
+          ./gradlew --no-daemon :app:assemblePlayDebug :emulator:assembleDebug :emulator:assembleDebugAndroidTest
+          mkdir apks
+          find app/build/outputs/apk emulator/build/outputs/apk -name '*.apk' -exec cp {} apks/ \;
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disk-size: 8G
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: emulator/store.sh apks results
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: store-material
+          path: results
+          retention-days: 7
