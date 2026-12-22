@@ -5,6 +5,7 @@ import android.hardware.camera2.CameraCharacteristics
 import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
 import java.net.HttpURLConnection
 import java.net.URL
 import org.junit.Before
@@ -45,10 +46,14 @@ class StoreMaterial {
 
         snitch.openDetail(DOCUMENTED)
         snitch.waitFor(By.text(snitch.text("connections_title")))
+        // Permissions start expanded. Closed, all four layers fit on one screen.
+        snitch.tap(By.text(snitch.text("layer_allowed")))
+        snitch.waitFor(By.text(snitch.text("layer_sent")))
         save("2-detail-aplikace")
 
         snitch.tap(By.text(snitch.text("layer_declared")))
-        snitch.scrollTo(By.text(snitch.pattern("publisher_open_source")))
+        snitch.waitFor(By.text(snitch.pattern("publisher_open_source")))
+        moveToTop(By.text(snitch.text("layer_declared")))
         save("3-zdroje-vydavatele")
 
         snitch.open()
@@ -126,6 +131,12 @@ class StoreMaterial {
         val activity = instrumentation.startActivitySync(intent) as ProbeActivity
         SystemClock.sleep(1500)
         return activity
+    }
+
+    /** Drags slowly, so that the page stops where the finger does. */
+    private fun moveToTop(selector: BySelector) {
+        val center = snitch.waitFor(selector).visibleCenter
+        device.swipe(device.displayWidth / 2, center.y, device.displayWidth / 2, device.displayHeight / 8, 150)
     }
 
     private fun pause(time: Long = 3000) = SystemClock.sleep(time)

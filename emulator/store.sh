@@ -28,12 +28,12 @@ trap 'kill $server' EXIT
 adb root
 adb wait-for-device
 adb shell setprop persist.sys.locale cs-CZ
-adb shell setprop persist.sys.timezone Europe/Prague
 adb reboot
 sleep 10
 wait_for_boot
 adb shell settings put global hide_error_dialogs 1
 adb logcat -G 8M
+adb shell cmd alarm set-timezone Europe/Prague
 
 adb install -r -g "$apks/emulator-debug.apk"
 adb install -r "$apks/emulator-debug-androidTest.apk"
@@ -45,7 +45,7 @@ demo enter
 demo notifications -e visible false
 demo battery -e level 100 -e plugged false
 demo network -e wifi show -e level 4 -e fully true
-demo clock -e hhmm "$(TZ=Europe/Prague date +%H%M)"
+demo clock -e hhmm "$(adb shell date +%H%M | tr -d '\r')"
 play screenshots
 demo exit
 

@@ -30,6 +30,7 @@
     <application
         android:allowBackup="false"
         android:appCategory="game"
+        android:icon="@drawable/probe"
         android:label="Sonda"
         android:usesCleartextTraffic="true">
         <activity
