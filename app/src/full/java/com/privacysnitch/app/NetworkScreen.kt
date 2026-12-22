@@ -170,14 +170,7 @@ internal fun NetworkContent(
     )
     Surface(modifier.fillMaxSize(), color = Color.White) {
         Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ScreenBackButton(onBack)
-                Text(
-                    stringResource(R.string.network_title),
-                    modifier = Modifier.padding(end = 20.dp).semantics { heading() },
-                    style = MaterialTheme.typography.headlineSmall
-                )
-            }
+            ScreenHeader(stringResource(R.string.network_title), onBack)
             if (state == null) {
                 Text(stringResource(R.string.permission_loading), Modifier.padding(20.dp))
                 return@Column

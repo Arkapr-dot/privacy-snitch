@@ -11,9 +11,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -25,17 +24,10 @@ internal fun PublisherAppList(
     onBack: () -> Unit,
     onApp: (String) -> Unit
 ) {
-    Surface(modifier.fillMaxSize()) {
+    Surface(modifier.fillMaxSize(), color = Color.White) {
         Column {
-            ScreenBackButton(onBack)
-            LazyColumn(contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 20.dp)) {
-                item {
-                    Text(
-                        stringResource(category.title),
-                        style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.padding(bottom = 8.dp).semantics { heading() }
-                    )
-                }
+            ScreenHeader(stringResource(category.title), onBack)
+            LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 20.dp)) {
                 if (scanStatus.failed && scanStatus.snapshot != null) {
                     item { StaleScanNotice(scanStatus.snapshot.completedAt) }
                 }

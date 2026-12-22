@@ -2,6 +2,7 @@ package com.privacysnitch.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -104,7 +105,7 @@ internal fun AccessConnections(type: AppType, connections: List<AccessConnection
         )
         for (connection in if (all) connections else connections.take(CONNECTIONS_SHOWN)) ConnectionRow(connection)
         if (connections.size > CONNECTIONS_SHOWN) {
-            TextButton(onClick = { all = !all }) {
+            TextButton(onClick = { all = !all }, contentPadding = PaddingValues(0.dp)) {
                 Text(
                     if (all) stringResource(R.string.show_less)
                     else stringResource(R.string.connections_more, connections.size)
