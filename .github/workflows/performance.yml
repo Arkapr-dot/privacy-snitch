@@ -14,7 +14,7 @@ concurrency:
 
 env:
   # The version to compare with: before any performance work.
-  BASE: a81d938
+  BASE: 45090d9
 
 jobs:
   build:
@@ -48,12 +48,12 @@ jobs:
                 sleep $pause
                 ./gradlew --no-daemon --refresh-dependencies help && break
               done
-              ./gradlew --no-daemon :app:assembleDebug :app:assemblePreview
+              ./gradlew --no-daemon :app:assemblePlayDebug :app:assemblePlayPreview
             )
           done
-          cp "$RUNNER_TEMP/base/app/build/outputs/apk/debug/app-debug.apk" "$RUNNER_TEMP/apks/old-debug.apk"
-          cp "$RUNNER_TEMP/base/app/build/outputs/apk/preview/app-preview.apk" "$RUNNER_TEMP/apks/old.apk"
-          cp app/build/outputs/apk/preview/app-preview.apk "$RUNNER_TEMP/apks/new.apk"
+          cp "$RUNNER_TEMP/base/app/build/outputs/apk/play/debug/app-play-debug.apk" "$RUNNER_TEMP/apks/old-debug.apk"
+          cp "$RUNNER_TEMP/base/app/build/outputs/apk/play/preview/app-play-preview.apk" "$RUNNER_TEMP/apks/old.apk"
+          cp app/build/outputs/apk/play/preview/app-play-preview.apk "$RUNNER_TEMP/apks/new.apk"
           bash performance/apps.sh "$RUNNER_TEMP/apks/samples" 120
           ls -l "$RUNNER_TEMP/apks"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
