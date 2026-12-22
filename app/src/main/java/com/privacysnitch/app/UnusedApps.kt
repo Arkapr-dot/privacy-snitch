@@ -72,8 +72,9 @@ private fun Context.readUnusedApps(reviews: List<AppReview>, now: Long): UnusedS
     return UnusedState.Ready(unused.sortedBy { it.lastOpened ?: 0 }, since)
 }
 
+/** Null until the records are read. They are read again on every return to the screen. */
 @Composable
-internal fun UnusedApps(reviews: List<AppReview>?, modifier: Modifier, onBack: () -> Unit, onApp: (String) -> Unit) {
+internal fun rememberUnusedApps(reviews: List<AppReview>?): UnusedState? {
     val context = LocalContext.current.applicationContext
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val state by produceState<UnusedState?>(null, reviews, lifecycle) {
@@ -87,8 +88,17 @@ internal fun UnusedApps(reviews: List<AppReview>?, modifier: Modifier, onBack: (
             }
         }
     }
-    UnusedAppsContent(state, modifier, onBack, onApp)
+    return state
 }
+
+@Composable
+internal fun UnusedApps(reviews: List<AppReview>?, modifier: Modifier, onBack: () -> Unit, onApp: (String) -> Unit) =
+    UnusedAppsContent(rememberUnusedApps(reviews), modifier, onBack, onApp)
+
+@Composable
+internal fun openedText(lastOpened: Long?, recordsSince: Long): String =
+    if (lastOpened != null) stringResource(R.string.unused_last_opened, day(lastOpened))
+    else stringResource(R.string.unused_never_opened, day(recordsSince))
 
 @Composable
 internal fun UnusedAppsContent(state: UnusedState?, modifier: Modifier, onBack: () -> Unit, onApp: (String) -> Unit) {
@@ -127,10 +137,7 @@ internal fun UnusedAppsContent(state: UnusedState?, modifier: Modifier, onBack: 
 private fun UnusedRow(unused: UnusedApp, recordsSince: Long, onApp: (String) -> Unit) {
     val name = unused.review.app.packageName
     AppListRow(unused.review.app, onClick = { onApp(name) }) {
-        UnusedNote(
-            if (unused.lastOpened != null) stringResource(R.string.unused_last_opened, day(unused.lastOpened))
-            else stringResource(R.string.unused_never_opened, day(recordsSince))
-        )
+        UnusedNote(openedText(unused.lastOpened, recordsSince))
         UnusedNote(
             stringResource(
                 R.string.unused_access,

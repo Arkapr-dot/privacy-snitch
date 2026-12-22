@@ -5,6 +5,7 @@
 - Nová stránka **Co se změnilo** porovná každý sken s předchozím a ukáže nové aplikace, nově povolené a odebrané přístupy. Co Android nepřečetl, to se za změnu nevydává.
 - Volitelná denní kontrola na pozadí upozorní, jen když některá aplikace získá citlivý přístup.
 - Přehled **Nepoužívané aplikace** ukazuje stažené aplikace s citlivým přístupem, které podle Androidu nikdo neotevřel aspoň 30 dní, s odkazem do nastavení.
+- Průvodce **Úklid přístupů** provede aplikacemi, jejichž přístup jejich typ nevysvětluje nebo které dlouho nikdo neotevřel. U každé uvede důvod, otevře správné místo v nastavení Androidu a po návratu ukáže, co se opravdu změnilo. Přístup jde ponechat a průvodce se na něj už neptá.
 - Volitelné sledování kamery a mikrofonu zapisuje, kdy se používaly a která aplikace byla přitom na obrazovce. Android neprozrazuje, kdo je skutečně použil, a aplikace to u každého záznamu uvádí.
 - Časová osa záznamů za 7 dní. Upozornění přijde nejvýš jednou denně pro stejnou aplikaci a senzor, a jen když použití neodpovídá druhu aplikace. Očekávané použití jde označit.
 - Upozornění, časová osa a detail aplikace zohledňují typ aplikace podle Androidu a uvádějí důvod. Například u hry je zadní kamera možná, přední neobvyklá.
