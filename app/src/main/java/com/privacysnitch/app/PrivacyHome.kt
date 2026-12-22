@@ -5,9 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -17,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,7 +26,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -60,8 +56,8 @@ internal fun PrivacyHome(
 
     val monitoring = rememberMonitoring()
     val snapshot = scanStatus.snapshot
-    Surface(modifier.fillMaxSize(), color = Color.White) {
-        LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp)) {
+    Page(stringResource(R.string.home_title), modifier) {
+        LazyColumn(contentPadding = pagePadding(top = 16.dp, bottom = 16.dp)) {
             item(key = "home_title") {
                 Text(
                     stringResource(R.string.home_title),
@@ -91,7 +87,7 @@ internal fun PrivacyHome(
                 }
             }
             item(key = "home_all_apps") {
-                TextButton(onClick = onAll, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.home_show_all)) }
+                LinkButton(onClick = onAll) { Text(stringResource(R.string.home_show_all)) }
             }
             item(key = "home_watching") {
                 HomeHeading(R.string.home_watching)
@@ -163,9 +159,8 @@ private fun Introduction() {
     if (!shown) return
     Column(Modifier.padding(bottom = 12.dp)) {
         Text(stringResource(R.string.intro_text), style = MaterialTheme.typography.bodyMedium)
-        TextButton(
-            onClick = { settings.edit { putBoolean("introduced", true) }; shown = false },
-            contentPadding = PaddingValues(0.dp)
+        LinkButton(
+            onClick = { settings.edit { putBoolean("introduced", true) }; shown = false }
         ) { Text(stringResource(R.string.intro_close)) }
     }
 }

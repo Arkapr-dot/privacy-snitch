@@ -9,12 +9,9 @@ import android.os.Build
 import android.os.Process
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,10 +19,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -37,7 +32,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -168,14 +162,14 @@ internal fun NetworkContent(
         R.string.domains_clear, R.string.domains_clear_text,
         onClear = { confirmClear = false; onClear() }, onDismiss = { confirmClear = false }
     )
-    Surface(modifier.fillMaxSize(), color = Color.White) {
+    Page(stringResource(R.string.network_title), modifier) {
         Column {
             ScreenHeader(stringResource(R.string.network_title), onBack)
             if (state == null) {
-                Text(stringResource(R.string.permission_loading), Modifier.padding(20.dp))
+                Text(stringResource(R.string.permission_loading), Modifier.padding(pagePadding(top = 20.dp)))
                 return@Column
             }
-            LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)) {
+            LazyColumn(contentPadding = pagePadding()) {
                 item(key = "switch") { DomainSwitch(state, onEnabled) }
                 item(key = "title") {
                     Text(
@@ -193,7 +187,7 @@ internal fun NetworkContent(
                     OwnerRow(owner, opened == id, { opened = if (opened == id) null else id }, onApp)
                 }
                 if (!state.owners.isNullOrEmpty()) item(key = "clear") {
-                    TextButton(onClick = { confirmClear = true }, contentPadding = PaddingValues(0.dp)) {
+                    LinkButton(onClick = { confirmClear = true }) {
                         Text(stringResource(R.string.domains_clear))
                     }
                 }
@@ -255,8 +249,8 @@ private fun OwnerRow(owner: DomainOwner, expanded: Boolean, onToggle: () -> Unit
         }
         if (expanded) Column(Modifier.padding(start = 14.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             DomainList(owner.domains)
-            if (owner.packageName != null) TextButton(
-                onClick = { onApp(owner.packageName) }, contentPadding = PaddingValues(0.dp)
+            if (owner.packageName != null) LinkButton(
+                onClick = { onApp(owner.packageName) }
             ) { Text(stringResource(R.string.timeline_open_app)) }
         }
         HorizontalDivider()
@@ -268,7 +262,7 @@ private fun DomainList(domains: List<DomainLookups>) {
     var all by rememberSaveable { mutableStateOf(false) }
     for (lookup in if (all) domains else domains.take(DOMAINS_SHOWN)) {
         val service = knownService(lookup.domain)
-        Column(Modifier.padding(vertical = 2.dp)) {
+        Column(Modifier.padding(vertical = 2.dp).readTogether()) {
             Text(lookup.domain, style = MaterialTheme.typography.bodyMedium)
             val times = stringResource(R.string.domains_times, lookup.count)
             Text(
@@ -279,12 +273,9 @@ private fun DomainList(domains: List<DomainLookups>) {
             )
         }
     }
-    if (domains.size > DOMAINS_SHOWN) Text(
-        stringResource(if (all) R.string.show_less else R.string.domains_more, domains.size),
-        Modifier.clickable(role = Role.Button) { all = !all }.padding(vertical = 12.dp),
-        color = MaterialTheme.colorScheme.primary,
-        style = MaterialTheme.typography.labelLarge
-    )
+    if (domains.size > DOMAINS_SHOWN) LinkButton(onClick = { all = !all }) {
+        Text(stringResource(if (all) R.string.show_less else R.string.domains_more, domains.size))
+    }
 }
 
 /** Domains of one app inside its Sent layer. */

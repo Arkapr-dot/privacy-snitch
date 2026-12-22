@@ -2,7 +2,7 @@ name: Emulators
 
 on:
   push:
-    branches: [main, claude/project-thread-j4b5yp]
+    branches: [main, claude/project-thread-j4b5yp, claude/project-thread-hk91re]
   pull_request:
     branches: [main]
   workflow_dispatch:

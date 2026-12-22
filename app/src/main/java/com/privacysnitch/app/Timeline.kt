@@ -9,9 +9,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,10 +20,8 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,7 +33,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -173,17 +169,17 @@ internal fun TimelineContent(
         val communication = if (onlyWorthALook) emptyMap() else state?.communication.orEmpty()
         (entries.keys + communication.keys).sortedDescending().associateWith { entries[it].orEmpty() }
     }
-    Surface(modifier.fillMaxSize(), color = Color.White) {
+    Page(stringResource(R.string.timeline_title), modifier) {
         Column {
             ScreenHeader(stringResource(R.string.timeline_title), onBack)
             if (state == null) {
-                Text(stringResource(R.string.permission_loading), Modifier.padding(20.dp))
+                Text(stringResource(R.string.permission_loading), Modifier.padding(pagePadding(top = 20.dp)))
                 return@Column
             }
-            LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)) {
+            LazyColumn(contentPadding = pagePadding()) {
                 item(key = "monitor") { MonitorSwitch(state, onEnabled) }
                 if (!state.entries.isNullOrEmpty()) item(key = "filters") {
-                    Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
                             selected = !onlyWorthALook, onClick = { onlyWorthALook = false },
                             label = { Text(stringResource(R.string.timeline_all)) }
@@ -221,7 +217,7 @@ internal fun TimelineContent(
                     items(entries, key = { it.observation.id }) { TimelineRow(it, state.runningSince != null, onApp, onAccept) }
                 }
                 if (!state.entries.isNullOrEmpty()) item(key = "clear") {
-                    TextButton(onClick = { confirmClear = true }, contentPadding = PaddingValues(0.dp)) {
+                    LinkButton(onClick = { confirmClear = true }) {
                         Text(stringResource(R.string.timeline_clear))
                     }
                 }
@@ -276,7 +272,10 @@ private fun TimelineRow(
 ) {
     val observation = entry.observation
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.readTogether(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
+        ) {
             AccessIcon(
                 if (observation.sensor == ObservedSensor.MICROPHONE) PermissionCategory.MICROPHONE else PermissionCategory.CAMERA,
                 null, Modifier.size(22.dp)
@@ -299,12 +298,12 @@ private fun TimelineRow(
             }
             if (entry.accepted) TimelineNote(R.string.note_accepted) else NoteWithReason(entry)
             val name = observation.packageName
-            if (name != null) Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                TextButton(onClick = { onApp(name) }, contentPadding = PaddingValues(0.dp)) {
+            if (name != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                LinkButton(onClick = { onApp(name) }) {
                     Text(stringResource(R.string.timeline_open_app))
                 }
                 if (entry.accepted || observation.note == ObservationNote.WORTH_A_LOOK) {
-                    TextButton(onClick = { onAccept(entry) }, contentPadding = PaddingValues(0.dp)) {
+                    LinkButton(onClick = { onAccept(entry) }) {
                         Text(stringResource(if (entry.accepted) R.string.timeline_unaccept else R.string.timeline_accept))
                     }
                 }
@@ -370,7 +369,7 @@ private fun observationTime(observation: Observation, monitoring: Boolean): Stri
 @Composable
 internal fun ObservedRecord(observation: Observation, monitoring: Boolean) {
     val day = Instant.ofEpochMilli(observation.startedAt).atZone(ZoneId.systemDefault()).format(dayFormatter)
-    Column {
+    Column(Modifier.readTogether()) {
         Text(stringResource(observation.sensor.title), style = MaterialTheme.typography.bodyMedium)
         Text(
             day + " " + observationTime(observation, monitoring),

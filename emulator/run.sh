@@ -117,6 +117,7 @@ fi
 
 run device -e class $probe.DeviceTest $probe.test/androidx.test.runner.AndroidJUnitRunner
 run access -e class $probe.AccessTest $probe.test/androidx.test.runner.AndroidJUnitRunner
+run accessibility -e class $probe.AccessibilityTest $probe.test/androidx.test.runner.AndroidJUnitRunner
 [ "$build" = debug ] && run app $app.test/androidx.test.runner.AndroidJUnitRunner
 
 run before-restart -e class $probe.RestartTest#turnMonitoringOn $probe.test/androidx.test.runner.AndroidJUnitRunner

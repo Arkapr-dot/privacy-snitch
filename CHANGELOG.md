@@ -13,6 +13,9 @@
 - U známých domén je uvedeno, komu patří a zda slouží reklamě, analytice nebo hlášení chyb. Dotazy na reklamní služby se porovnají s tvrzením vydavatele, bez verdiktu.
 - S nastaveným poskytovatelem soukromého DNS sledování dotazů nejde zapnout, protože by telefon ztratil připojení k internetu.
 - Obě sledování jsou vypnutá, dokud je po vysvětlení nezapneš. Záznamy zůstávají v telefonu a jdou smazat.
+- Tmavý režim podle nastavení telefonu.
+- Velké písmo, malé displeje a tablety: odkazy na více řádků už nemají uříznutá písmena, filtry a tlačítka se zalomí na další řádek a na širokém displeji zůstává text v čitelné šířce.
+- TalkBack oznámí název otevřené obrazovky, konec skenu i chyby, čte související řádky najednou a texty jako české i v telefonu nastaveném na jiný jazyk.
 - Aplikace má dvě sestavení. Verze pro Google Play je bez sledování dotazů na servery a bez oprávnění k internetu. Verze `full` ho potřebuje, aby mohla předat dotazy sledované přes místní VPN.
 - Nový přehled **Kdo odesílá nejvíc dat** řadí aplikace, systém Android a předinstalované služby podle odeslaného objemu za 24 hodin, 7 nebo 30 dní. Ukazuje jen objemy, ne obsah ani příjemce.
 - Mezi vysvětlená oprávnění patří reklamní identifikátor a zdroj instalace.

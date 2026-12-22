@@ -2,9 +2,7 @@ package com.privacysnitch.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -14,7 +12,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
@@ -50,29 +46,27 @@ internal fun ScanResults(
         }
     }
 
-    Surface(modifier.fillMaxSize(), color = Color.White) {
+    Page(stringResource(R.string.scan_results), modifier) {
         Column {
             ScreenHeader(stringResource(R.string.scan_results), onBack)
             LazyColumn(
                 state = listState,
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 20.dp)
+                contentPadding = pagePadding(top = 0.dp, bottom = 20.dp)
             ) {
                 item {
-                    Row(
+                    FlowRow(
                         Modifier.padding(vertical = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         FilterChip(
                             selected = !showAll,
                             onClick = { showAll = false; listState.requestScrollToItem(0) },
-                            label = { Text(stringResource(accessGroup.label)) },
-                            modifier = Modifier.weight(1f)
+                            label = { Text(stringResource(accessGroup.label)) }
                         )
                         FilterChip(
                             selected = showAll,
                             onClick = { showAll = true; listState.requestScrollToItem(0) },
-                            label = { Text(stringResource(R.string.scan_filter_all)) },
-                            modifier = Modifier.weight(1f)
+                            label = { Text(stringResource(R.string.scan_filter_all)) }
                         )
                     }
                 }
@@ -109,7 +103,7 @@ internal fun ScanResults(
                             UnclearAccess(review)
                             val grants = review.access.orEmpty().filter { it.grantedLabel != null }
                             if (grants.isNotEmpty()) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     for (access in grants) {
                                         val label = stringResource(requireNotNull(access.grantedLabel))
                                         AccessIcon(

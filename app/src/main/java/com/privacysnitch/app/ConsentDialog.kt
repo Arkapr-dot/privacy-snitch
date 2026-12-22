@@ -21,7 +21,7 @@ internal fun ClearDialog(title: Int, text: Int, onClear: () -> Unit, onDismiss: 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(title)) },
-        text = { Text(stringResource(text)) },
+        text = { Text(stringResource(text), Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = { TextButton(onClick = onClear) { Text(stringResource(R.string.timeline_clear_confirm)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.timeline_cancel)) } }
     )

@@ -7,27 +7,20 @@ import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -130,11 +123,11 @@ private fun SdkRow(sdk: KnownSdk, settings: List<SdkSetting>) {
 /** What the phone cannot see, and where the user can look or act instead. */
 @Composable
 internal fun ServerSharing(modifier: Modifier, onBack: () -> Unit) {
-    Surface(modifier.fillMaxSize(), color = Color.White) {
+    Page(stringResource(R.string.sharing_title), modifier) {
         Column {
             ScreenHeader(stringResource(R.string.sharing_title), onBack)
             Column(
-                Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(pagePadding()),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 GuideSection(R.string.sharing_how_title, R.string.sharing_how_text)
@@ -186,11 +179,11 @@ private fun RequestButtons(appLabel: String?) {
         for (request in PrivacyRequest.entries) {
             val subject = stringResource(request.subject, name)
             val body = stringResource(request.body, name)
-            TextButton(onClick = { failed = !context.shareText(subject, body) }, contentPadding = PaddingValues(0.dp)) {
+            LinkButton(onClick = { failed = !context.shareText(subject, body) }) {
                 Text(stringResource(request.button))
             }
         }
-        if (failed) SharingNote(stringResource(R.string.request_failed))
+        if (failed) SharingNote(stringResource(R.string.request_failed), Modifier.announced())
     }
 }
 
@@ -218,7 +211,7 @@ private fun Context.shareText(subject: String, body: String): Boolean = try {
 private fun WebLink(label: String, url: String) {
     val uriHandler = LocalUriHandler.current
     var failed by remember(url) { mutableStateOf(false) }
-    TextButton(
+    LinkButton(
         onClick = {
             failed = try {
                 uriHandler.openUri(url)
@@ -226,13 +219,12 @@ private fun WebLink(label: String, url: String) {
             } catch (_: IllegalArgumentException) {
                 true
             }
-        },
-        contentPadding = PaddingValues(0.dp)
+        }
     ) { Text(label) }
-    if (failed) SharingNote(stringResource(R.string.publisher_source_error))
+    if (failed) SharingNote(stringResource(R.string.publisher_source_error), Modifier.announced())
 }
 
 @Composable
-private fun SharingNote(text: String) {
-    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun SharingNote(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

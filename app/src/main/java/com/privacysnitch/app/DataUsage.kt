@@ -14,11 +14,9 @@ import android.provider.Settings
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -162,9 +160,9 @@ internal fun DataUsageContent(state: DataUsageState) {
 }
 
 @Composable
-private fun DataUsageNote(label: Int) {
+private fun DataUsageNote(label: Int, modifier: Modifier = Modifier) {
     Text(
-        stringResource(label),
+        stringResource(label), modifier,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -174,7 +172,7 @@ private fun DataUsageNote(label: Int) {
 internal fun SettingsLink(label: Int, action: String, packageName: String? = null) {
     val context = LocalContext.current
     var failed by remember(action, packageName) { mutableStateOf(false) }
-    TextButton(
+    LinkButton(
         onClick = {
             failed = try {
                 val target = packageName?.let { Uri.fromParts("package", it, null) }
@@ -185,10 +183,9 @@ internal fun SettingsLink(label: Int, action: String, packageName: String? = nul
             } catch (_: SecurityException) {
                 true
             }
-        },
-        contentPadding = PaddingValues(0.dp)
+        }
     ) {
         Text(stringResource(label))
     }
-    if (failed) DataUsageNote(R.string.settings_link_error)
+    if (failed) DataUsageNote(R.string.settings_link_error, Modifier.announced())
 }

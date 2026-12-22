@@ -1,6 +1,8 @@
 package com.privacysnitch.app
 
+import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -18,11 +20,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import com.privacysnitch.app.ui.theme.PrivacySnitchTheme
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private var timelineRequests by mutableIntStateOf(0)
+
+    /**
+     * All texts are Czech, whatever the language of the phone. Saying so lets a screen reader pick a Czech
+     * voice, and the few system texts and plural forms in between match.
+     */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        applyOverrideConfiguration(Configuration().apply {
+            fontScale = 0f // Not set here, so the phone's text size stays.
+            setLocale(Locale.forLanguageTag("cs"))
+        })
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,10 +48,9 @@ class MainActivity : ComponentActivity() {
             ObservationStore.get(this@MainActivity).deleteExpired(now)
             NetworkFeature.deleteExpired(this@MainActivity, now)
         }
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK),
-            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK)
-        )
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val bars = if (night) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK)
+        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
         setContent {
             PrivacySnitchTheme {
                 Scaffold(

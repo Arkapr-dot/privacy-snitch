@@ -7,23 +7,17 @@ import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -89,15 +83,15 @@ internal fun PhoneSystem(modifier: Modifier, onBack: () -> Unit, onApp: (String)
         }
     }
     val result = apps
-    Surface(modifier.fillMaxSize(), color = Color.White) {
+    Page(stringResource(R.string.phone_system_title), modifier) {
         Column {
             ScreenHeader(stringResource(R.string.phone_system_title), onBack)
             if (result == null) {
-                SystemNote(R.string.phone_system_loading, Modifier.padding(20.dp))
+                SystemNote(R.string.phone_system_loading, Modifier.padding(pagePadding(top = 20.dp)))
             } else {
                 LazyColumn(
                     state = listState,
-                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
+                    contentPadding = pagePadding()
                 ) {
                     item(key = "device") { DeviceInformation() }
                     if (Build.VERSION.SDK_INT >= 31) {
@@ -158,7 +152,7 @@ private fun DeviceInformation() {
 
 @Composable
 private fun DeviceFact(@StringRes label: Int, value: String?) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(Modifier.readTogether(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(stringResource(label), style = MaterialTheme.typography.bodyMedium)
         Text(
             value?.takeUnless { it.isBlank() || it.equals(Build.UNKNOWN, ignoreCase = true) }

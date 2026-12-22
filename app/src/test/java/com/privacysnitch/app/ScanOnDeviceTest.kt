@@ -13,10 +13,14 @@ import android.content.pm.PackageInfo
 import android.content.pm.PermissionInfo
 import android.content.pm.ResolveInfo
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.graphics.drawable.BitmapDrawable
 import android.os.Build
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
@@ -25,6 +29,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import com.privacysnitch.app.ui.theme.DarkColors
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -162,6 +167,27 @@ class ScanScreensTest {
         compose.onNodeWithText(context().getString(R.string.scan_filter_all)).performClick()
         compose.waitUntil(20_000) { compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText(label).performClick()
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-w400dp-h800dp-night", fontScale = 1.5f)
+    fun textsAreMarkedAsCzechAndOtherSettingsOfThePhoneStay() {
+        val configuration = compose.activity.resources.configuration
+        assertEquals("cs", configuration.locales[0].language)
+        assertEquals(1.5f, configuration.fontScale)
+        assertEquals(Configuration.UI_MODE_NIGHT_YES, configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK)
+        assertEquals(context().getColor(R.color.window_background), DarkColors.background.toArgb())
+    }
+
+    @Test
+    fun screenReaderHearsTheNameOfEveryOpenedScreen() {
+        fun named(title: Int) = SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, context().getString(title))
+        compose.onNode(named(R.string.home_title)).assertExists()
+        val all = context().getString(R.string.home_show_all)
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(all))
+        compose.onNodeWithText(all).performClick()
+        compose.onNode(named(R.string.scan_results)).assertExists()
+        compose.onNode(named(R.string.home_title)).assertDoesNotExist()
     }
 
     @Test

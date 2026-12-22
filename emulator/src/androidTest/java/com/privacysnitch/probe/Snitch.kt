@@ -98,6 +98,26 @@ class Snitch(
         throw AssertionError("The main screen did not come back. Visible: ${visibleTexts()}")
     }
 
+    /** Opens every screen from the main one and scrolls to its end. */
+    fun visitEveryScreen(prefix: String = "") {
+        open()
+        screenshot("${prefix}home")
+        for (page in listOfNotNull(
+            "phone_system_title", "timeline_title", "network_title".takeIf { showsServerLookups }, "sharing_title",
+            "data_overview_title", "privacy_policy_open", "home_show_all", "scan_how"
+        )) {
+            open()
+            tap(By.text(text(page)))
+            device.waitForIdle()
+            SystemClock.sleep(1500)
+            screenshot(prefix + page)
+            assertAlive()
+            // To the end of the page, because lists only build what is visible.
+            find(By.text("no such text"))
+            assertAlive()
+        }
+    }
+
     fun openTimeline() {
         open()
         tap(By.text(text("timeline_title")))
