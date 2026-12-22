@@ -107,7 +107,7 @@ internal fun AccessConnections(type: AppType, connections: List<AccessConnection
         if (connections.size > CONNECTIONS_SHOWN) {
             TextButton(onClick = { all = !all }, contentPadding = PaddingValues(0.dp)) {
                 Text(
-                    if (all) stringResource(R.string.domains_less)
+                    if (all) stringResource(R.string.show_less)
                     else stringResource(R.string.connections_more, connections.size)
                 )
             }

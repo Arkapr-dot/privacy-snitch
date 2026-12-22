@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteException
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.content.edit
 import androidx.core.database.sqlite.transaction
@@ -12,6 +13,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+
+/** A full or damaged storage loses records, but must not stop monitoring or the whole app. */
+internal inline fun <T> ignoringDatabaseErrors(work: () -> T): T? = try {
+    work()
+} catch (_: SQLiteException) {
+    null
+}
 
 internal val OBSERVATION_RETENTION: Duration = Duration.ofDays(7)
 

@@ -33,12 +33,14 @@ internal fun parsePolicy(markdown: String): List<PolicyBlock> =
         }
     }
 
-// The same file is the public policy linked from the store, so the two texts can't drift apart.
+// The first file is also the public policy linked from the store, so the two texts can't drift apart.
 @Composable
 internal fun PrivacyPolicy(modifier: Modifier, onBack: () -> Unit) {
     val resources = LocalResources.current
     val blocks = remember(resources) {
-        parsePolicy(resources.openRawResource(R.raw.privacy_policy).bufferedReader().use { it.readText() })
+        listOfNotNull(R.raw.privacy_policy, NetworkFeature.policySection).flatMap { part ->
+            parsePolicy(resources.openRawResource(part).bufferedReader().use { it.readText() })
+        }
     }
     Surface(modifier.fillMaxSize()) {
         Column {

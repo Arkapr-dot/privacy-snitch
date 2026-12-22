@@ -170,14 +170,7 @@ internal fun NetworkContent(
     )
     Surface(modifier.fillMaxSize(), color = Color.White) {
         Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ScreenBackButton(onBack)
-                Text(
-                    stringResource(R.string.network_title),
-                    modifier = Modifier.padding(end = 20.dp).semantics { heading() },
-                    style = MaterialTheme.typography.headlineSmall
-                )
-            }
+            ScreenHeader(stringResource(R.string.network_title), onBack)
             if (state == null) {
                 Text(stringResource(R.string.permission_loading), Modifier.padding(20.dp))
                 return@Column
@@ -287,7 +280,7 @@ private fun DomainList(domains: List<DomainLookups>) {
         }
     }
     if (domains.size > DOMAINS_SHOWN) Text(
-        stringResource(if (all) R.string.domains_less else R.string.domains_more, domains.size),
+        stringResource(if (all) R.string.show_less else R.string.domains_more, domains.size),
         Modifier.clickable(role = Role.Button) { all = !all }.padding(vertical = 12.dp),
         color = MaterialTheme.colorScheme.primary,
         style = MaterialTheme.typography.labelLarge

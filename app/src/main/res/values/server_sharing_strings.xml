@@ -50,4 +50,7 @@
     <string name="request_objection_button">Připravit námitku proti reklamě</string>
     <string name="request_objection_subject">Námitka proti zpracování pro přímý marketing – %1$s</string>
     <string name="request_objection_body">Dobrý den,\n\npodle článku 21 odst. 2 GDPR vznáším námitku proti zpracování svých osobních údajů pro přímý marketing v souvislosti s aplikací %1$s, včetně souvisejícího profilování.\n\nŽádám, abyste pro tento účel přestali moje údaje předávat reklamním společnostem, a to i ze svých serverů nebo v seznamech zákazníků. Pokud jsem s takovým předáváním udělil(a) souhlas, tímto ho odvolávám.\n\nProsím o potvrzení, že jste námitce vyhověli.\n\nMůj účet je veden na: [e-mail nebo jiný údaj účtu]\n\nDěkuji\n[jméno]</string>
+    <string name="service_ads">reklama</string>
+    <string name="service_analytics">analytika</string>
+    <string name="service_diagnostics">hlášení chyb</string>
 </resources>

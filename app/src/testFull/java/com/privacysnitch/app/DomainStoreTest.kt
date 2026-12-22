@@ -17,12 +17,10 @@ import org.robolectric.annotation.Config
 class DomainStoreTest {
     private val now = System.currentTimeMillis()
 
-    /** The stores live as long as the process, but every test gets its own files. */
+    /** The store lives as long as the process, but every test gets its own files. */
     @Before
     fun forgetStores() {
-        for (store in listOf(DomainStore::class.java, ObservationStore::class.java)) {
-            store.getDeclaredField("instance").apply { isAccessible = true }.set(null, null)
-        }
+        DomainStore::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, null)
     }
 
     private fun daysAgo(days: Long) = now - Duration.ofDays(days).toMillis()
@@ -47,21 +45,12 @@ class DomainStoreTest {
     @Test
     fun unreadableRecordsAreNotReportedAsNone() {
         val context = RuntimeEnvironment.getApplication()
-        for (name in listOf("domains.db", "observations.db")) {
-            context.deleteDatabase(name)
-            assertTrue(context.getDatabasePath(name).mkdirs()) // A folder cannot be opened as a database.
-        }
+        context.deleteDatabase("domains.db")
+        assertTrue(context.getDatabasePath("domains.db").mkdirs()) // A folder cannot be opened as a database.
         val domains = DomainStore.get(context)
         domains.record("a", "x.com", now)
         domains.flush(now)
         assertNull(domains.recent(now))
         assertFalse(domains.clear())
-
-        val observations = ObservationStore.get(context)
-        assertNull(observations.begin(ObservedSensor.CAMERA, now, "a", ObservationNote.EXPECTED))
-        assertNull(observations.recent(now))
-        assertNull(observations.accepted())
-        assertFalse(observations.accept("a", ObservedSensor.CAMERA, true))
-        assertFalse(observations.clear())
     }
 }

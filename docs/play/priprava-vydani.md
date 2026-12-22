@@ -1,26 +1,35 @@
 # Příprava vydání na Google Play
 
-Pravidla ověřena 21. 12. 2026. Rozhodnutí o zveřejnění zatím nepadlo. Nic nebylo odesláno a žádný účet nebyl založen.
+Pravidla ověřena 22. 12. 2026. Cílem je vydat aplikaci na Google Play pro všechny. Nic zatím nebylo odesláno a žádný účet nebyl založen.
 
-Aplikace od verze 0.5.0 obsahuje volitelné sledování dotazů na servery přes místní VPN. **Text do obchodu a odpovědi níže platí pro doporučenou verzi bez této funkce. Taková verze zatím neexistuje**, viz [VPN](#vpn). Zásady soukromí popisují současnou aplikaci včetně VPN.
+Projekt má dvě sestavení se stejným kódem i ID aplikace:
 
-## Co brání zveřejnění
+| Sestavení | Pro koho | Rozdíl |
+| --- | --- | --- |
+| `play` | Google Play | Bez místní VPN a bez oprávnění k internetu. |
+| `full` | Instalace mimo obchod | Navíc volitelné sledování dotazů na servery přes místní VPN. |
 
-| Co | Stav |
-| --- | --- |
-| Vývojářský účet | Chybí. Registrace je placená a vyžaduje ověření totožnosti. Obchod veřejně ukazuje právní jméno, zemi a vývojářský e-mail. U aplikací s příjmy i celou adresu. [Zdroj](https://support.google.com/googleplay/android-developer/answer/13628312?hl=en) |
-| Uzavřený test | Nový osobní účet potřebuje aspoň 12 testerů přihlášených 14 dní v kuse, teprve pak lze žádat o ostré vydání. [Zdroj](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) |
-| Klíč pro nahrávání | Vytvoří si ho vydavatel, viz [Podepisování](#podepisování). |
-| Snímky obrazovky | Aspoň 2 z telefonu. Zatím chybí. Skutečný telefon na nich ukáže nainstalované aplikace. |
-| Videa ke kontrole | Jedno k trvalé službě (sledování kamery a mikrofonu). |
-| Verze bez VPN | Zatím neexistuje. Bez ní neplatí odpovědi v Data safety ani text do obchodu. |
-| Vyzkoušení na telefonu | Objem dat ani sledování zatím na skutečném telefonu nikdo neověřil. |
+Text do obchodu a všechny odpovědi níže platí pro `play`. Vynechání VPN je [naše doporučení](#vpn).
+
+## Kroky vydavatele
+
+Seřazené podle toho, co trvá nejdéle. Účet, podmínky, platbu a odeslání vyřizuje vydavatel sám.
+
+1. **Testeři.** Nový osobní účet potřebuje uzavřený test s aspoň 12 lidmi přihlášenými 14 dní v kuse. Pak lze požádat o ostré vydání a posouzení obvykle trvá do 7 dnů. Každý potřebuje telefon s Androidem 8 nebo novějším a účet Google. [Zdroj](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en)
+2. **Vývojářský účet.** Jednorázově 25 USD kartou, která není předplacená, věk aspoň 18 let. Jméno na dokladu musí přesně odpovídat platebnímu profilu. Obchod veřejně ukazuje právní jméno, zemi a vývojářský e-mail, u aplikací s příjmy i celou adresu. [Registrace](https://support.google.com/googleplay/android-developer/answer/6112435?hl=en), [ověření totožnosti](https://support.google.com/googleplay/android-developer/answer/10841920?hl=en), [veřejné údaje](https://support.google.com/googleplay/android-developer/answer/13628312?hl=en)
+3. **Ověření zařízení.** Nový osobní účet musí v mobilní aplikaci Play Console potvrdit přístup ke skutečnému telefonu s Androidem 10 nebo novějším, který není rootnutý. iPhone ani emulátor nestačí. Vydavatel se v aplikaci přihlásí jako vlastník účtu. O půjčeném telefonu pravidla výslovně nemluví. Jedno zařízení ale může ověřit více účtů, proto by podle nás půjčený měl stačit. [Zdroj](https://support.google.com/googleplay/android-developer/answer/14316361?hl=en)
+4. **Klíč pro nahrávání.** Viz [Podepisování](#podepisování).
+5. **Zásady soukromí.** Sloučit změny do `main`, aby fungovala veřejná adresa, a sladit jméno vydavatele s účtem.
+6. **Formuláře a nahrání.** Odpovědi jsou níže.
+
+Snímky obrazovky a video ke kontrole vznikají v emulátoru. Musí ukazovat skutečné prostředí aplikace. Zákaz emulátoru jsme v pravidlech pro snímky nenašli. Objem dat ani sledování zatím nikdo neověřil na skutečném telefonu, první příležitostí bude uzavřený test.
 
 ## Pravidla, která se aplikace týkají
 
 - **Seznam aplikací.** Google ho považuje za osobní a citlivý údaj. Aplikace používá jen cílené dotazy `<queries>`, nikoli `QUERY_ALL_PACKAGES`. To je potřeba zachovat, protože široké oprávnění vyžaduje zvláštní schválení a je zakázané, pokud stačí užší způsob. [Zdroj](https://support.google.com/googleplay/android-developer/answer/10158779?hl=en)
 - **Vyjmenované systémové služby.** `<queries>` obsahuje i několik konkrétních balíčků, aby přehled dat znal jejich názvy. Pořád jde o cílený dotaz. Seznam nerozšiřuj víc, než přehled potřebuje.
 - **Čtení souborů jiných aplikací.** Kvůli hledání knihoven aplikace čte v telefonu instalační soubor vybrané aplikace. Zákaz jsme v prošlých pravidlech nenašli. Výsledek patří k údajům o nainstalovaných aplikacích, a proto nesmí opustit telefon.
+- **Spuštění po restartu.** `RECEIVE_BOOT_COMPLETED` jen obnoví sledování, které uživatel sám zapnul. Samostatný formulář jsme nenašli.
 - **Přístup k údajům o používání.** Samostatný formulář jsme v pravidlech nenašli. Platí obecná zásada: jen pro hlavní funkci, s vysvětlením a nejmenším rozsahem. [Zdroj](https://support.google.com/googleplay/android-developer/answer/16558241?hl=en)
 - **Služba na pozadí.** Musí být užitečná, spuštěná uživatelem nebo viditelná a musí jít vypnout. Typ `specialUse` Google posuzuje. [Kritéria](https://support.google.com/googleplay/android-developer/answer/16559646), [formulář](https://support.google.com/googleplay/android-developer/answer/13392821)
 - **Sledovací aplikace.** Pravidla míří na sledování jiné osoby. Text v obchodě proto uvádí, že je funkce jen pro vlastní telefon. Příznak `isMonitoringTool` podle našeho výkladu není potřeba, stránka ale tento případ výslovně neřeší. [Zdroj](https://support.google.com/googleplay/android-developer/answer/12955211?hl=en)
@@ -29,7 +38,7 @@ Aplikace od verze 0.5.0 obsahuje volitelné sledování dotazů na servery přes
 
 ## Zásady ochrany soukromí
 
-Jediný zdroj je [`privacy_policy.md`](../../app/src/main/res/raw/privacy_policy.md). Aplikace zobrazuje přímo tento soubor. Po sloučení do `main` může do Play Console přijít adresa:
+Jediný zdroj je [`privacy_policy.md`](../../app/src/main/res/raw/privacy_policy.md). Aplikace zobrazuje přímo tento soubor. Sestavení `full` za něj přidá dodatek o dotazech na servery. Po sloučení do `main` může do Play Console přijít adresa:
 
 `https://github.com/Arkapr-dot/privacy-snitch/blob/main/app/src/main/res/raw/privacy_policy.md`
 
@@ -44,11 +53,11 @@ Google za sběr považuje odeslání údajů z telefonu. Zpracování jen v tele
 | Sbírá nebo sdílí aplikace některý z uvedených typů údajů? | Ne |
 | Šifrování při přenosu, žádost o smazání | Při odpovědi Ne se neuplatní. |
 
-Odpověď platí jen pro verzi bez VPN, která nemá oprávnění `INTERNET`. Knihovny pro reklamu a analytiku aplikace neobsahuje. Před vydáním ověř ve výsledném manifestu, že tam `INTERNET` ani `BIND_VPN_SERVICE` není:
+Odpověď platí jen pro sestavení `play`, které nemá oprávnění `INTERNET`. Knihovny pro reklamu a analytiku aplikace neobsahuje. Před vydáním ověř ve výsledném manifestu, že tam `INTERNET`, `ACCESS_NETWORK_STATE` ani `BIND_VPN_SERVICE` není:
 
 ```powershell
-.\gradlew.bat :app:processReleaseMainManifest
-Select-String -Path app\build\intermediates\merged_manifests\release\*\AndroidManifest.xml -Pattern "uses-permission|BIND_VPN_SERVICE"
+.\gradlew.bat :app:processPlayReleaseMainManifest
+Select-String -Path app\build\intermediates\merged_manifests\playRelease\*\AndroidManifest.xml -Pattern "uses-permission|BIND_VPN_SERVICE"
 ```
 
 ## Další formuláře v Play Console
@@ -73,7 +82,7 @@ Select-String -Path app\build\intermediates\merged_manifests\release\*\AndroidMa
 
 Vše je ve [`fastlane/metadata/android/cs-CZ`](../../fastlane/metadata/android/cs-CZ): název, krátký a dlouhý popis, ikona 512 × 512 a hlavní grafika 1024 × 500. Obojí vychází ze stávajícího loga. Aplikace je jen česky, proto chybí anglický text.
 
-Doporučené snímky: přehled soukromí, detail aplikace se čtyřmi vrstvami, podklady vydavatele, kdo odesílá nejvíc dat a časová osa. Povoleno je 2 až 8 snímků, delší strana nejvýš 2,3násobek kratší. [Zdroj](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en)
+Doporučené snímky: přehled soukromí, detail aplikace, souvislost přístupů s typem aplikace, kdo odesílá nejvíc dat a časová osa. Povoleno je 2 až 8 snímků, delší strana nejvýš 2,3násobek kratší. [Zdroj](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en)
 
 ## Podepisování
 
@@ -98,10 +107,10 @@ Google podepisuje aplikaci pro uživatele svým klíčem. Vydavatel má jen klí
 
 3. Zálohuj klíč i heslo na bezpečné místo mimo počítač.
 
-4. Sestav balíček. Bude v `app\build\outputs\bundle\release\app-release.aab`:
+4. Sestav balíček. Bude v `app\build\outputs\bundle\playRelease\app-play-release.aab`:
 
    ```powershell
-   .\gradlew.bat :app:testDebugUnitTest :app:lintRelease :app:bundleRelease
+   .\gradlew.bat :app:testPlayDebugUnitTest :app:lintPlayRelease :app:bundlePlayRelease
    ```
 
 Bez těchto hodnot vznikne nepodepsaný balíček. Když některá chybí, sestavení skončí chybou s jejím názvem. Klíče a hesla nikdy nepatří do Gitu. `.gitignore` běžné přípony klíčů vynechává, je to ale jen pojistka.
@@ -117,10 +126,10 @@ Sledování dotazů na servery přes `VpnService` je pro Google Play nejrizikov�
 - Je potřeba samostatný formulář, videa a zmínka v popisu. Vlastní souhlas s možností odmítnout už aplikace má.
 - Dotazy po předání systému opouštějí telefon. Není jisté, zda to Google považuje za sběr. Opatrná odpověď v Data safety je uvést historii prohlížení jako volitelnou, pro funkci aplikace. Šifrování při přenosu nejde slíbit, protože závisí na nastavení soukromého DNS.
 
-**Doporučení:** první vydání na Google Play připravit bez VPN a tuto funkci nechat ve verzi instalované mimo obchod.
+**Doporučení:** na Google Play vydat sestavení `play` bez VPN a tuto funkci nechat v `full`.
 
 Pokud by se VPN přesto odesílala, musí v popisu být například tento odstavec:
 
 > Volitelné sledování dotazů na servery používá rozhraní Androidu VpnService. Místní VPN v telefonu prochází jen dotazy na názvy serverů, aby bylo vidět, které servery si aplikace vyhledávají. Ostatní provoz jí neprochází a tvoji polohu ani připojení neskrývá. Funkce je na začátku vypnutá a zapne se až po tvém souhlasu.
 
-Verze pro obchod by vynechala `DomainMonitorService` a `INTERNET` z manifestu, obrazovku Dotazy na servery s tlačítkem na úvodní obrazovce, `ACCESS_NETWORK_STATE` a část o serverech v detailu aplikace. Měla by i vlastní znění zásad soukromí bez této části.
+Kdyby se rozhodnutí změnilo, stačí na Google Play nahrát sestavení `full` a podle tohoto oddílu upravit popis, Data safety i zásady soukromí na veřejné adrese. Sdílený kód se funkce dotýká jen přes `NetworkFeature`, který má v každém sestavení vlastní podobu.
