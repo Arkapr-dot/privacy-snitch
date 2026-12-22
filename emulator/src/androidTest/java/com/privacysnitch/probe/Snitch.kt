@@ -108,6 +108,11 @@ class Snitch(
     fun openDetail(label: String) {
         open()
         tap(By.text(text("home_show_all")))
+        if (oneVisit) {
+            // The app remembers where the list was left, and the search field is at its start.
+            waitFor(By.text(text("scan_results")))
+            scrollToTop()
+        }
         // The list opens with all apps, so nothing has to be switched before searching.
         waitFor(By.clazz("android.widget.EditText")).text = label
         val row = By.text(label).clazz("android.widget.TextView")
