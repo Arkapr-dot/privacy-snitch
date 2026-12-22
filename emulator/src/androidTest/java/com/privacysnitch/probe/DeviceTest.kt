@@ -1,6 +1,8 @@
 package com.privacysnitch.probe
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.hardware.camera2.CameraCharacteristics
 import android.os.Build
 import android.os.SystemClock
@@ -15,6 +17,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Assume.assumeNotNull
 import org.junit.Before
 import org.junit.Rule
@@ -50,9 +53,9 @@ class DeviceTest {
     fun everyScreenOpens() {
         snitch.open()
         snitch.screenshot("home")
-        for (page in listOf(
-            "phone_system_title", "timeline_title", "network_title", "sharing_title", "data_overview_title",
-            "privacy_policy_open", "home_show_all", "scan_how"
+        for (page in listOfNotNull(
+            "phone_system_title", "timeline_title", "network_title".takeIf { snitch.showsServerLookups }, "sharing_title",
+            "data_overview_title", "privacy_policy_open", "home_show_all", "scan_how"
         )) {
             snitch.open()
             snitch.tap(By.text(snitch.text(page)))
@@ -63,6 +66,25 @@ class DeviceTest {
             // To the end of the page, because lists only build what is visible.
             snitch.find(By.text("no such text"))
             snitch.assertAlive()
+        }
+    }
+
+    @Test
+    fun playBuildHasNoServerLookups() {
+        assumeFalse(snitch.showsServerLookups)
+        val installed = InstrumentationRegistry.getInstrumentation().targetContext.packageManager
+            .getPackageInfo(Snitch.PACKAGE, PackageManager.GET_PERMISSIONS or PackageManager.GET_SERVICES)
+        assertFalse("It asks for the internet", Manifest.permission.INTERNET in installed.requestedPermissions.orEmpty())
+        assertFalse(
+            "It contains a VPN",
+            installed.services.orEmpty().any { it.permission == Manifest.permission.BIND_VPN_SERVICE }
+        )
+        val mention = By.text(Pattern.compile(".*(VPN|DNS|[Dd]otaz\\w* na server).*", Pattern.DOTALL))
+        for (page in listOf(null, "timeline_title", "privacy_policy_open")) {
+            snitch.open()
+            if (page != null) snitch.tap(By.text(snitch.text(page)))
+            snitch.device.waitForIdle()
+            assertNull("Mentioned on ${page ?: "home"}", snitch.find(mention)?.text)
         }
     }
 

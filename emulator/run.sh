@@ -85,12 +85,12 @@ if ! adb install -r -g "$apks/emulator-debug.apk"; then
     adb install -r -g "$apks/emulator-debug.apk"
 fi
 adb install -r "$apks/emulator-debug-androidTest.apk"
-adb install -r "$apks/app-debug.apk"
-adb install -r "$apks/app-debug-androidTest.apk"
+# The build for Google Play is the one most people get, so it goes through everything it can.
+adb install -r "$apks/app-play-debug.apk"
+adb install -r "$apks/app-play-debug-androidTest.apk"
 
 run device -e class $probe.DeviceTest $probe.test/androidx.test.runner.AndroidJUnitRunner
 run access -e class $probe.AccessTest $probe.test/androidx.test.runner.AndroidJUnitRunner
-run network -e class $probe.NetworkTest $probe.test/androidx.test.runner.AndroidJUnitRunner
 run app $app.test/androidx.test.runner.AndroidJUnitRunner
 
 run before-restart -e class $probe.RestartTest#turnMonitoringOn $probe.test/androidx.test.runner.AndroidJUnitRunner
@@ -98,9 +98,21 @@ adb reboot
 sleep 10
 wait_for_boot
 run after-restart -e class $probe.RestartTest#monitoringIsStillOn $probe.test/androidx.test.runner.AndroidJUnitRunner
-adb install -r "$apks/app-debug.apk"
+adb install -r "$apks/app-play-debug.apk"
 sleep 15
 run after-update -e class $probe.RestartTest#monitoringIsStillOn $probe.test/androidx.test.runner.AndroidJUnitRunner
+
+if grep -hE "(SecurityException|Permission Denial|permission).*(INTERNET|ACCESS_NETWORK_STATE)" "$out"/logcat-*.txt | grep "$app"; then
+    echo "::error title=Missing permission::The Google Play build needs a network permission it does not have"
+    failed=1
+fi
+
+# The other build has the same package name. Only it can show server lookups.
+adb uninstall $app.test
+adb uninstall $app
+adb install "$apks/app-full-debug.apk"
+run network -e class $probe.NetworkTest $probe.test/androidx.test.runner.AndroidJUnitRunner
+run full-screens -e class $probe.DeviceTest#everyScreenOpens $probe.test/androidx.test.runner.AndroidJUnitRunner
 
 if grep -h "ANR in $app" "$out"/logcat-*.txt; then
     echo "::error title=Frozen::Privacy Snitch stopped responding, see logcat"

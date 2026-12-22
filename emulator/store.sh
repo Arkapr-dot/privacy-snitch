@@ -35,13 +35,9 @@ wait_for_boot
 adb shell settings put global hide_error_dialogs 1
 adb logcat -G 8M
 
-# The build for Google Play, once the app has more than one.
-app=$apks/app-play-debug.apk
-[ -f "$app" ] || app=$apks/app-debug.apk
-echo "Using $app"
 adb install -r -g "$apks/emulator-debug.apk"
 adb install -r "$apks/emulator-debug-androidTest.apk"
-adb install -r "$app"
+adb install -r "$apks/app-play-debug.apk"
 
 demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
 adb shell settings put global sysui_demo_allowed 1

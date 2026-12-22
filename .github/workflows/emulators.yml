@@ -35,7 +35,8 @@ jobs:
             sleep $pause
             ./gradlew --no-daemon --refresh-dependencies help && break
           done
-          ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest \
+          ./gradlew --no-daemon :app:testPlayDebugUnitTest :app:testFullDebugUnitTest \
+            :app:assemblePlayDebug :app:assemblePlayDebugAndroidTest :app:assembleFullDebug \
             :emulator:assembleDebug :emulator:assembleDebugAndroidTest
           mkdir apks
           find app/build/outputs/apk emulator/build/outputs/apk -name '*.apk' -exec cp {} apks/ \;

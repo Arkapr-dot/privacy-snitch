@@ -33,7 +33,7 @@ jobs:
             sleep $pause
             ./gradlew --no-daemon --refresh-dependencies help && break
           done
-          ./gradlew --no-daemon :app:assembleDebug :emulator:assembleDebug :emulator:assembleDebugAndroidTest
+          ./gradlew --no-daemon :app:assemblePlayDebug :emulator:assembleDebug :emulator:assembleDebugAndroidTest
           mkdir apks
           find app/build/outputs/apk emulator/build/outputs/apk -name '*.apk' -exec cp {} apks/ \;
       - name: Allow hardware acceleration

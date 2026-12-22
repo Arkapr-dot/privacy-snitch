@@ -44,7 +44,7 @@ class StoreMaterial {
         save("1-prehled")
 
         snitch.openDetail(DOCUMENTED)
-        snitch.waitFor(By.text(snitch.text("layer_sent")))
+        snitch.waitFor(By.text(snitch.text("connections_title")))
         save("2-detail-aplikace")
 
         snitch.tap(By.text(snitch.text("layer_declared")))

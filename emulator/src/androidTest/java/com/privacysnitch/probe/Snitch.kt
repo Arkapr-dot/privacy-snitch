@@ -30,6 +30,9 @@ class Snitch {
     private val context: Context = instrumentation.targetContext
     private val resources = context.packageManager.getResourcesForApplication(PACKAGE)
 
+    /** Only the build for installing outside Google Play shows server lookups. */
+    val showsServerLookups = resources.getIdentifier("network_title", "string", PACKAGE) != 0
+
     fun text(name: String, vararg arguments: Any): String {
         val id = resources.getIdentifier(name, "string", PACKAGE)
         check(id != 0) { "Privacy Snitch has no text named $name" }
