@@ -1,6 +1,7 @@
 package com.privacysnitch.app
 
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.ComponentName
 import android.content.Context
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
@@ -29,7 +30,7 @@ internal fun Context.readEnabledServices(): EnabledServices {
     val accessibility = try {
         getSystemService(AccessibilityManager::class.java)
             ?.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
-            ?.mapNotNull { it.resolveInfo?.serviceInfo?.packageName }?.toSet()
+            ?.mapNotNull { it.resolveInfo?.serviceInfo?.packageName }?.toSet()?.plus(switchedOnAccessibility())
     } catch (_: RuntimeException) {
         null
     }
@@ -40,6 +41,14 @@ internal fun Context.readEnabledServices(): EnabledServices {
     }
     return EnabledServices(accessibility, notifications)
 }
+
+/**
+ * The manager lists only services that are connected right now. One that is switched on is missing there
+ * after a restart of the phone or its own crash, which would look like access removed and granted again.
+ */
+private fun Context.switchedOnAccessibility(): Set<String> =
+    Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
+        .split(':').mapNotNull { ComponentName.unflattenFromString(it)?.packageName }.toSet()
 
 /** An app that does not have the service on gets no entry, because it may not offer one at all. */
 internal fun EnabledServices.accessFor(packageName: String): List<SensitiveAccess> =
