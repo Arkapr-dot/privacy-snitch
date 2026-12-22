@@ -228,6 +228,7 @@ class Snitch(
 
     /** Scrolls down from the current position. Null when the end is reached without a match. */
     fun find(selector: BySelector): UiObject2? {
+        var unmoved = 0
         repeat(40) {
             device.waitForIdle()
             device.findObject(selector)?.let { return it }
@@ -237,8 +238,10 @@ class Snitch(
             // The returned value is unreliable on slow emulators, so compare what is visible.
             if (!list.scroll(Direction.DOWN, 0.6f)) {
                 SystemClock.sleep(500)
-                if (visibleTexts() == before) return device.findObject(selector)
-            }
+                // A busy system can cancel one gesture, so only a second one without effect means the end.
+                if (visibleTexts() != before) unmoved = 0
+                else if (++unmoved == 2) return device.findObject(selector)
+            } else unmoved = 0
         }
         return null
     }
