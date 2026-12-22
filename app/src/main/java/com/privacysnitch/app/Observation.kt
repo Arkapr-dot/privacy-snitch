@@ -1,7 +1,6 @@
 package com.privacysnitch.app
 
 import android.app.usage.UsageEvents
-import android.content.pm.ApplicationInfo
 import android.os.Build
 import androidx.annotation.StringRes
 
@@ -9,7 +8,9 @@ internal enum class ObservedSensor(@get:StringRes val title: Int, val permission
     FRONT_CAMERA(R.string.observed_front_camera, android.Manifest.permission.CAMERA),
     BACK_CAMERA(R.string.observed_back_camera, android.Manifest.permission.CAMERA),
     CAMERA(R.string.observed_camera, android.Manifest.permission.CAMERA),
-    MICROPHONE(R.string.observed_microphone, android.Manifest.permission.RECORD_AUDIO)
+    MICROPHONE(R.string.observed_microphone, android.Manifest.permission.RECORD_AUDIO);
+
+    val category get() = if (this == MICROPHONE) PermissionCategory.MICROPHONE else PermissionCategory.CAMERA
 }
 
 /**
@@ -18,6 +19,7 @@ internal enum class ObservedSensor(@get:StringRes val title: Int, val permission
  */
 internal enum class ObservationNote(@get:StringRes val text: Int) {
     EXPECTED(R.string.note_expected),
+    POSSIBLE(R.string.note_possible),
     WORTH_A_LOOK(R.string.note_worth_a_look),
     NO_CONTEXT(R.string.note_no_context),
     APP_WITHOUT_PERMISSION(R.string.note_app_without_permission),
@@ -85,29 +87,17 @@ private const val DEVICE_SHUTDOWN = 26 // UsageEvents.Event.DEVICE_SHUTDOWN, And
 private const val DEVICE_STARTUP = 27 // UsageEvents.Event.DEVICE_STARTUP, Android 10+
 
 /** What is known about the single app on screen. */
-internal data class ScreenAppFacts(val hasPermission: Boolean?, val category: Int, val capturesImages: Boolean)
+internal data class ScreenAppFacts(val hasPermission: Boolean?, val type: AppType)
 
-/**
- * Expectations come only from what the app says about itself: its Play category and whether it
- * offers taking photos to other apps. Without such a hint there is no opinion.
- */
-internal fun observationNote(sensor: ObservedSensor, facts: ScreenAppFacts): ObservationNote {
-    if (facts.hasPermission == false) return ObservationNote.APP_WITHOUT_PERMISSION
-    val camera = sensor != ObservedSensor.MICROPHONE
-    if (camera && facts.capturesImages) return ObservationNote.EXPECTED
-    return when (facts.category) {
-        ApplicationInfo.CATEGORY_SOCIAL -> ObservationNote.EXPECTED
-        ApplicationInfo.CATEGORY_IMAGE, ApplicationInfo.CATEGORY_VIDEO ->
-            if (camera) ObservationNote.EXPECTED else ObservationNote.NO_CONTEXT
-        ApplicationInfo.CATEGORY_AUDIO ->
-            if (camera) ObservationNote.WORTH_A_LOOK else ObservationNote.EXPECTED
-        // Games and maps use the back camera for augmented reality; the front one needs a reason.
-        ApplicationInfo.CATEGORY_GAME, ApplicationInfo.CATEGORY_MAPS ->
-            if (sensor == ObservedSensor.FRONT_CAMERA) ObservationNote.WORTH_A_LOOK else ObservationNote.NO_CONTEXT
-        ApplicationInfo.CATEGORY_NEWS -> ObservationNote.WORTH_A_LOOK
-        else -> ObservationNote.NO_CONTEXT
+/** Without a known app type there is no opinion. */
+internal fun observationNote(sensor: ObservedSensor, facts: ScreenAppFacts): ObservationNote =
+    if (facts.hasPermission == false) ObservationNote.APP_WITHOUT_PERMISSION
+    else when (sensorContext(facts.type, sensor)?.expectation) {
+        Expectation.EXPECTED -> ObservationNote.EXPECTED
+        Expectation.POSSIBLE -> ObservationNote.POSSIBLE
+        Expectation.UNCLEAR -> ObservationNote.WORTH_A_LOOK
+        null -> ObservationNote.NO_CONTEXT
     }
-}
 
 /**
  * Turns availability callbacks into camera sessions. Opening one camera can make others

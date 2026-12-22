@@ -5,6 +5,7 @@
     <string name="observed_camera">Kamera</string>
     <string name="observed_microphone">Mikrofon</string>
     <string name="note_expected">U tohoto typu aplikace se to dá čekat.</string>
+    <string name="note_possible">Některé aplikace tohoto typu to používají.</string>
     <string name="note_worth_a_look">U tohoto typu aplikace to nemusí být čekané. Může to mít běžné vysvětlení.</string>
     <string name="note_no_context">Nemáme podklad, podle kterého by šlo říct, zda je to čekané.</string>
     <string name="note_app_without_permission">Aplikace na obrazovce toto oprávnění nemá. Použít ho mohl systém nebo jiná aplikace.</string>

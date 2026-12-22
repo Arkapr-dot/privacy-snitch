@@ -23,7 +23,6 @@
     <string name="domains_times">Dotazy: %1$d</string>
     <string name="domains_service">%1$s, %2$s</string>
     <string name="domains_more">Zobrazit všechny servery (%1$d)</string>
-    <string name="domains_less">Zobrazit méně</string>
     <string name="domains_clear">Smazat záznamy serverů</string>
     <string name="domains_clear_text">Smažou se všechny zaznamenané dotazy na servery. Nejde to vrátit.</string>
     <string name="domains_private_dns">V telefonu je nastavený poskytovatel soukromého DNS. Sledování s ním nejde použít, protože by telefon ztratil připojení k internetu.</string>
@@ -35,6 +34,8 @@
     <string name="compare_matches">Mezi servery jsou reklamní služby. Vydavatel práci s údaji pro reklamu uvádí.</string>
     <string name="compare_no_statement">Mezi servery jsou reklamní služby. Tvrzení vydavatele o reklamě v katalogu nemáme, takže to nejde porovnat.</string>
     <string name="compare_differs">Mezi servery jsou reklamní služby, vydavatel přitom uvádí, že údaje pro reklamu nepoužívá. Může to mít vysvětlení. Samotný dotaz nedokazuje odeslání údajů.</string>
+    <string name="timeline_communication">aplikace: %1$d · servery: %2$d · z toho reklamní: %3$d</string>
+    <string name="home_network_text">Které servery si aplikace vyhledávají</string>
     <!-- Replaces the shared text, which does not mention this feature. -->
     <string name="scan_how_limits">Sken zjišťuje oprávnění a tvrzení vydavatelů. Detail aplikace může navíc ukázat objem přenesených dat, pokud to povolíš. Kameru, mikrofon a dotazy na servery sledujeme jen po tvém zapnutí. Obsah přenosu ani tvůj souhlas aplikace nezjišťuje.</string>
 </resources>
