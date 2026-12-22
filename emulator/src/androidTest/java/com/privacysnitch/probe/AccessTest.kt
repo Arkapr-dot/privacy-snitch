@@ -5,9 +5,11 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Configurator
+import androidx.test.uiautomator.Until
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TestWatcher
@@ -50,9 +52,7 @@ class AccessTest {
     fun accessibilityServiceIsShownOnlyWhileOn() {
         snitch.openDetail(LABEL)
         assertNull(snitch.find(By.text(snitch.text("permission_group_accessibility"))))
-        snitch.shell("settings put secure enabled_accessibility_services $PROBE/$PROBE.ProbeAccessibility")
-        snitch.shell("settings put secure accessibility_enabled 1")
-        SystemClock.sleep(3000)
+        accessibility(true)
         snitch.openDetail(LABEL)
         snitch.scrollTo(By.text(snitch.text("permission_group_accessibility")))
         snitch.screenshot("accessibility-on")
@@ -68,6 +68,57 @@ class AccessTest {
         snitch.openDetail(LABEL)
         snitch.scrollTo(By.text(snitch.text("permission_group_notification_access")))
         snitch.screenshot("listener-on")
+    }
+
+    /** Compares real scans: access is gained, then lost, then gained while only the daily check looks. */
+    @Test
+    fun changesOfAccessAreFoundAndAnnounced() {
+        snitch.allowNotifications()
+        accessibility(false)
+        snitch.open()
+        SystemClock.sleep(2000)
+
+        accessibility(true)
+        openChanges()
+        snitch.waitFor(By.text(snitch.text("change_granted")))
+        snitch.screenshot("change-granted")
+        snitch.act(By.text(snitch.text("daily_check"))) { click() }
+        snitch.act(By.text(snitch.text("consent_agree"))) { click() }
+        snitch.waitFor(By.text(snitch.text("home_on")))
+
+        accessibility(false)
+        openChanges()
+        snitch.waitFor(By.text(snitch.text("change_removed")))
+        snitch.device.pressHome()
+
+        accessibility(true)
+        snitch.note("Daily check: " + snitch.shell("cmd jobscheduler run -f ${Snitch.PACKAGE} 1"))
+        snitch.device.openNotification()
+        snitch.waitFor(By.text(snitch.text("changes_notification_title")), 60_000)
+        snitch.screenshot("changes-notification")
+        snitch.act(By.text(snitch.text("changes_notification_title"))) { click() }
+        assertTrue(
+            "The notification did not open the changes. Visible: ${snitch.visibleTexts()}",
+            snitch.device.wait(Until.hasObject(By.pkg(Snitch.PACKAGE).text(snitch.text("daily_check"))), 60_000)
+        )
+        snitch.act(By.text(snitch.text("daily_check"))) { click() }
+        snitch.waitFor(By.text(snitch.text("monitor_off")))
+    }
+
+    private fun openChanges() {
+        snitch.open()
+        // The comparison follows right after the results.
+        SystemClock.sleep(2000)
+        snitch.tap(By.text(snitch.text("changes_title")))
+        snitch.waitFor(By.text(snitch.text("daily_check")))
+    }
+
+    private fun accessibility(on: Boolean) {
+        if (on) {
+            snitch.shell("settings put secure enabled_accessibility_services $PROBE/$PROBE.ProbeAccessibility")
+            snitch.shell("settings put secure accessibility_enabled 1")
+        } else snitch.shell("settings delete secure enabled_accessibility_services")
+        SystemClock.sleep(3000)
     }
 
     /** Before Android 11 other apps cannot read these switches, so the state must stay unknown. */

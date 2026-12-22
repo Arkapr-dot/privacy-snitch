@@ -55,7 +55,7 @@ class DeviceTest {
         snitch.screenshot("home")
         for (page in listOfNotNull(
             "phone_system_title", "timeline_title", "network_title".takeIf { snitch.showsServerLookups }, "sharing_title",
-            "data_overview_title", "privacy_policy_open", "home_show_all", "scan_how"
+            "data_overview_title", "changes_title", "unused_title", "privacy_policy_open", "home_show_all", "scan_how"
         )) {
             snitch.open()
             snitch.tap(By.text(snitch.text(page)))
