@@ -57,13 +57,14 @@
     <string name="timeline_communication">aplikace: %1$d · servery: %2$d · z toho reklamní: %3$d</string>
     <string name="home_unclear_text">Přístupy, které typ aplikace sám nevysvětluje. Není to důkaz ničeho špatného.</string>
     <string name="home_unclear_none">Podle typu aplikací jsme nenašli přístup, který by si žádal vysvětlení. U některých aplikací Android typ neuvádí a ty posoudit nejde.</string>
+    <string name="intro_text">Privacy Snitch ukazuje, k čemu se aplikace v telefonu dostanou, co o tom říkají jejich vydavatelé a co se opravdu děje. Vše zůstává v telefonu.</string>
+    <string name="intro_close">Rozumím</string>
     <string name="home_watching">Co se v telefonu děje</string>
     <string name="home_more">Další přehledy</string>
     <string name="home_on">Zapnuto</string>
     <string name="home_timeline_text">Kdy se používala kamera a mikrofon a co bylo na obrazovce</string>
     <string name="home_network_text">Které servery si aplikace vyhledávají</string>
     <string name="home_data_text">Objem dat podle aplikací a součástí systému</string>
-    <string name="home_permissions_text">Aplikace s povoleným citlivým přístupem</string>
     <string name="home_system_text">Verze Androidu, zabezpečení a systémové aplikace</string>
     <string name="home_sharing_text">Co telefon neukáže a jak se na to zeptat</string>
 </resources>

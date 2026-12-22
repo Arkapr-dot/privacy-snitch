@@ -31,7 +31,7 @@
     <string name="timeline_clear_text">Smažou se všechny záznamy i označení „v pořádku“. Nejde to vrátit.</string>
     <string name="timeline_clear_confirm">Smazat</string>
     <string name="timeline_cancel">Zrušit</string>
-    <string name="timeline_limits">Android ostatním aplikacím neříká, kdo kameru nebo mikrofon použil. Proto uvádíme jen to, co bylo v tu chvíli na obrazovce. Není to důkaz, že je použila právě tato aplikace. Když sledování neběží, záznamy chybí. Historii držíme jen v telefonu. Po 7 dnech se smažou, při vypnutém sledování až při dalším otevření aplikace.</string>
+    <string name="timeline_limits">Android ostatním aplikacím neříká, kdo kameru nebo mikrofon použil. Proto uvádíme jen to, co bylo v tu chvíli na obrazovce. Není to důkaz, že je použila právě tato aplikace. Když sledování neběží, záznamy chybí. Historie zůstává jen v telefonu. Po 7 dnech se smaže, při vypnutém sledování až při dalším otevření aplikace.</string>
     <string name="monitor_switch">Sledovat kameru a mikrofon</string>
     <string name="monitor_running">Sleduje se od %1$s</string>
     <string name="monitor_starting">Spouští se…</string>

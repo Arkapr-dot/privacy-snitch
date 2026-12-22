@@ -18,12 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -57,23 +51,12 @@ internal fun coverageLabel(coverage: CategoryCoverage?): String = when {
     )
 }
 
+/** Without a link to the source: in a row that opens the app, a tap on it would lead elsewhere. */
 @Composable
-internal fun PublisherReason(finding: PublisherFinding) {
-    val reason = statementText(finding.shortReason, finding)
-    val sourceLabel = stringResource(R.string.publisher_open_source, sourceTitle(finding.source))
-    val linkStyle = SpanStyle(
-        color = MaterialTheme.colorScheme.primary,
-        textDecoration = TextDecoration.Underline
-    )
+private fun PublisherReason(finding: PublisherFinding) {
     Text(
-        buildAnnotatedString {
-            append(reason)
-            append(" · ")
-            withLink(LinkAnnotation.Url(finding.source.url, TextLinkStyles(style = linkStyle))) {
-                append(sourceLabel)
-            }
-        },
-        style = MaterialTheme.typography.bodyMedium,
+        statementText(finding.shortReason, finding),
+        style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }

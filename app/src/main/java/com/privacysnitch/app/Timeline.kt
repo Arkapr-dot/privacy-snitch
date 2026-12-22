@@ -175,14 +175,7 @@ internal fun TimelineContent(
     }
     Surface(modifier.fillMaxSize(), color = Color.White) {
         Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ScreenBackButton(onBack)
-                Text(
-                    stringResource(R.string.timeline_title),
-                    modifier = Modifier.padding(end = 20.dp).semantics { heading() },
-                    style = MaterialTheme.typography.headlineSmall
-                )
-            }
+            ScreenHeader(stringResource(R.string.timeline_title), onBack)
             if (state == null) {
                 Text(stringResource(R.string.permission_loading), Modifier.padding(20.dp))
                 return@Column
@@ -372,6 +365,20 @@ private fun observationTime(observation: Observation, monitoring: Boolean): Stri
     }
 }
 
+/** One observation in the detail of the app that was on screen. */
+@Composable
+internal fun ObservedRecord(observation: Observation, monitoring: Boolean) {
+    val day = Instant.ofEpochMilli(observation.startedAt).atZone(ZoneId.systemDefault()).format(dayFormatter)
+    Column {
+        Text(stringResource(observation.sensor.title), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            day + " " + observationTime(observation, monitoring),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
 @Composable
 private fun TimelineNote(label: Int, modifier: Modifier = Modifier) {
     Text(
@@ -392,7 +399,7 @@ internal fun rememberAppObservations(packageName: String?): AppObservations? {
             withContext(Dispatchers.IO) {
                 val recent = store.recent(System.currentTimeMillis(), it)
                 AppObservations(
-                    store.runningSince != null, recent?.size,
+                    store.runningSince != null, recent,
                     recent.orEmpty().groupingBy { observation -> observation.sensor.category }.eachCount()
                 )
             }
@@ -401,10 +408,13 @@ internal fun rememberAppObservations(packageName: String?): AppObservations? {
     return observations
 }
 
-/** A null count means that the records could not be read. */
+/** Null records mean that they could not be read. */
 internal data class AppObservations(
-    val monitoring: Boolean, val count: Int?, val byAccess: Map<PermissionCategory, Int> = emptyMap()
-)
+    val monitoring: Boolean, val records: List<Observation>?, val byAccess: Map<PermissionCategory, Int> = emptyMap()
+) {
+    val count = records?.size
+    val recent = records.orEmpty()
+}
 
 private val czech = Locale.forLanguageTag("cs")
 private val dayFormatter = DateTimeFormatter.ofPattern("EEEE d. M.", czech)

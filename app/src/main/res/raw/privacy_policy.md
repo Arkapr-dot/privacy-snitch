@@ -1,6 +1,6 @@
 # Zásady ochrany soukromí
 
-Platí od 21. 12. 2026 pro aplikaci Privacy Snitch (com.privacysnitch.app). Vydavatelem je vývojář s účtem Arkapr-dot na GitHubu.
+Platí od 22. 12. 2026 pro aplikaci Privacy Snitch (com.privacysnitch.app). Vydavatelem je vývojář s účtem Arkapr-dot na GitHubu.
 
 ## Stručně
 
@@ -8,9 +8,9 @@ Privacy Snitch zpracovává údaje v tvém telefonu a vývojáři je neposílá.
 
 ## Co aplikace čte
 
-- Seznam aplikací, které jí Android zpřístupní: název, ikonu, název balíčku, čas poslední aktualizace, stav oprávnění a to, zda má zapnutou službu usnadnění nebo přístup k oznámením. Slouží k přehledu oprávnění.
+- Seznam aplikací, které jí Android zpřístupní: název, ikonu, název balíčku, čas poslední aktualizace, typ podle Androidu, například hra, stav oprávnění a to, zda má zapnutou službu usnadnění nebo přístup k oznámením. Zjistí také, která aplikace je výchozí pro SMS a hovory a které umějí otevřít libovolný web. Slouží k přehledu oprávnění a k posouzení, který přístup se u daného typu dá čekat.
 - Instalační soubor jiné aplikace, když v jejím detailu otevřeš část Reklamní a analytické knihovny. Hledá v něm názvy známých knihoven a jejich výchozí nastavení. Výsledek neukládá.
-- Informace o telefonu: výrobce, model, verzi Androidu, úroveň API a datum bezpečnostní záplaty. Slouží k zobrazení na obrazovce Telefon a systém.
+- Informace o telefonu: výrobce, model, verzi Androidu a datum bezpečnostní záplaty. Slouží k zobrazení na obrazovce Telefon a systém.
 - Objem dat přenesených aplikacemi a součástmi systému, podle zvoleného období za 24 hodin až 30 dní. Čte ho, jen když jí v nastavení Androidu povolíš přístup k údajům o používání.
 
 ## Sledování kamery a mikrofonu

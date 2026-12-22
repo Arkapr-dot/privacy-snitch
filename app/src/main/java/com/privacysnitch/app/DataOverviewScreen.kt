@@ -78,14 +78,7 @@ internal fun DataOverviewContent(
 ) {
     Surface(modifier.fillMaxSize(), color = Color.White) {
         Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ScreenBackButton(onBack)
-                Text(
-                    stringResource(R.string.data_overview_title),
-                    modifier = Modifier.padding(end = 20.dp).semantics { heading() },
-                    style = MaterialTheme.typography.headlineSmall
-                )
-            }
+            ScreenHeader(stringResource(R.string.data_overview_title), onBack)
             LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)) {
                 when (state) {
                     DataOverviewState.Loading -> {

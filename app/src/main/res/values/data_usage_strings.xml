@@ -13,6 +13,6 @@
     <string name="data_usage_limits">Objem neříká, jaké údaje aplikace odeslala ani komu.</string>
     <string name="settings_link_error">Nastavení se nepodařilo otevřít.</string>
     <string name="observed_title">Skutečné přístupy</string>
-    <string name="observed_text">Android vede vlastní záznam o tom, kdy aplikace použily polohu, kameru a mikrofon. Ostatním aplikacím ho nezpřístupňuje. Najdeš ho v nastavení soukromí v Panelu soukromí od Androidu 12.</string>
+    <string name="observed_text">Android vede vlastní záznam o tom, kdy aplikace použily polohu, kameru a mikrofon. Ostatním aplikacím ho nezpřístupňuje. Od Androidu 12 ho najdeš v nastavení v Panelu soukromí.</string>
     <string name="observed_open">Otevřít nastavení soukromí</string>
 </resources>

@@ -106,7 +106,7 @@ internal fun PermissionReport(
                                     report, groups, accessEvidence, showOther, onShowOther = { showOther = !showOther }
                                 )
                                 EvidenceLayer.OBSERVED -> item {
-                                    ObservedAccess(Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+                                    ObservedAccess(observed, Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
                                 }
                                 EvidenceLayer.SENT -> item {
                                     DataUsageContent(usage)
