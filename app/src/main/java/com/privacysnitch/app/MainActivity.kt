@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
             // Monitoring deletes old records as it runs. This covers the time after it was turned off.
             val now = System.currentTimeMillis()
             ObservationStore.get(this@MainActivity).deleteExpired(now)
-            DomainStore.get(this@MainActivity).deleteExpired(now)
+            NetworkFeature.deleteExpired(this@MainActivity, now)
         }
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK),

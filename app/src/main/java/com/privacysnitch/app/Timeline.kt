@@ -67,7 +67,7 @@ internal data class TimelineState(
     val usageAccess: Boolean,
     /** Null when the records could not be read. */
     val entries: List<TimelineEntry>?,
-    val communication: Map<LocalDate, DomainDay> = emptyMap()
+    val communication: Map<LocalDate, String> = emptyMap()
 )
 
 private fun Context.readTimeline(store: ObservationStore): TimelineState {
@@ -88,7 +88,7 @@ private fun Context.readTimeline(store: ObservationStore): TimelineState {
                 type = name?.let { types.getOrPut(it) { reader.typeOf(it) } } ?: AppType.UNKNOWN
             )
         },
-        communication = DomainStore.get(this).days(System.currentTimeMillis()).orEmpty()
+        communication = NetworkFeature.dailySummaries(this)
     )
 }
 
@@ -97,11 +97,11 @@ internal fun Timeline(modifier: Modifier, onBack: () -> Unit, onApp: (String) ->
     val context = LocalContext.current
     val store = remember { ObservationStore.get(context) }
     val revision by store.revision.collectAsState()
-    val domainRevision by remember { DomainStore.get(context) }.revision.collectAsState()
+    val networkRevision = NetworkFeature.revision()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
     var switched by remember { mutableStateOf(0) }
-    val state by produceState<TimelineState?>(null, revision, domainRevision, switched, lifecycle) {
+    val state by produceState<TimelineState?>(null, revision, networkRevision, switched, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             value = withContext(Dispatchers.IO) { context.readTimeline(store) }
         }
@@ -330,7 +330,8 @@ private fun NoteWithReason(entry: TimelineEntry) {
 }
 
 @Composable
-private fun CommunicationRow(day: DomainDay, onNetwork: () -> Unit) {
+private fun CommunicationRow(summary: String, onNetwork: () -> Unit) {
+    val title = NetworkFeature.title ?: return
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onNetwork).padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -338,9 +339,9 @@ private fun CommunicationRow(day: DomainDay, onNetwork: () -> Unit) {
     ) {
         AccessIcon(PermissionCategory.NETWORK, null, Modifier.size(22.dp))
         Column {
-            Text(stringResource(R.string.network_title), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
             Text(
-                stringResource(R.string.timeline_communication, day.apps, day.domains, day.adDomains),
+                summary,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

@@ -96,7 +96,11 @@ internal fun PrivacyHome(
             item(key = "home_watching") {
                 HomeHeading(R.string.home_watching)
                 HomeLink(R.string.timeline_title, R.string.home_timeline_text, monitoring.sensors, onTimeline)
-                HomeLink(R.string.network_title, R.string.home_network_text, monitoring.domains, onNetwork)
+                val networkTitle = NetworkFeature.title
+                val networkSummary = NetworkFeature.summary
+                if (networkTitle != null && networkSummary != null) {
+                    HomeLink(networkTitle, networkSummary, monitoring.network, onNetwork)
+                }
                 HomeLink(R.string.data_overview_title, R.string.home_data_text, null, onDataOverview)
             }
             item(key = "home_more") {
@@ -166,16 +170,15 @@ private fun Introduction() {
     }
 }
 
-private data class Monitoring(val sensors: Boolean, val domains: Boolean)
+private data class Monitoring(val sensors: Boolean, val network: Boolean)
 
 @Composable
 private fun rememberMonitoring(): Monitoring {
     val context = LocalContext.current
     val observations = remember { ObservationStore.get(context) }
-    val domains = remember { DomainStore.get(context) }
     // Reading the revisions repeats this when either monitoring starts or stops.
-    val changes = listOf(observations.revision.collectAsState().value, domains.revision.collectAsState().value)
-    return remember(changes) { Monitoring(observations.runningSince != null, domains.runningSince != null) }
+    val changes = listOf(observations.revision.collectAsState().value, NetworkFeature.revision())
+    return remember(changes) { Monitoring(observations.runningSince != null, NetworkFeature.isRunning(context)) }
 }
 
 /** A feature with one line about what it answers. [on] is null for features without a switch. */
