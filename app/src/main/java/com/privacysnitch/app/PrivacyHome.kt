@@ -84,8 +84,8 @@ internal fun PrivacyHome(
                     TextButton(onClick = onTimeline) {
                         Text(stringResource(R.string.timeline_title))
                     }
-                    TextButton(onClick = onNetwork) {
-                        Text(stringResource(R.string.network_title))
+                    NetworkFeature.title?.let { title ->
+                        TextButton(onClick = onNetwork) { Text(stringResource(title)) }
                     }
                     TextButton(onClick = onSharing) {
                         Text(stringResource(R.string.sharing_title))

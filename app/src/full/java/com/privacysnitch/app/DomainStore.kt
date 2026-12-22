@@ -3,7 +3,6 @@ package com.privacysnitch.app
 import android.content.Context
 import android.content.pm.PackageManager
 import android.database.sqlite.SQLiteDatabase
-import android.database.sqlite.SQLiteException
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.database.sqlite.transaction
 import java.time.Duration
@@ -14,22 +13,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/** A full or damaged storage loses records, but must not stop monitoring or the whole app. */
-internal inline fun <T> ignoringDatabaseErrors(work: () -> T): T? = try {
-    work()
-} catch (_: SQLiteException) {
-    null
-}
-
 internal val DOMAIN_RETENTION: Duration = Duration.ofDays(7)
 
 /** Questions for one domain by one owner. A null owner means Android did not name the app. */
 internal data class DomainLookups(val owner: String?, val domain: String, val count: Int)
-
-private val SANDBOX_APP_IDS = 20_000..29_999
-
-/** Android 13+ runs ad SDKs in a separate process whose UID is the app's UID plus 10,000. */
-internal fun appUid(uid: Int): Int = if (appId(uid) in SANDBOX_APP_IDS) uid - 10_000 else uid
 
 /** A package name, or the numeric Android user when several packages share it. */
 internal fun ownerKey(uid: Int, packages: List<String>, declaresShared: (String) -> Boolean): String =

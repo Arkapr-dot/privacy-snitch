@@ -51,7 +51,7 @@
     <string name="scan_how">Jak kontrola funguje</string>
     <string name="scan_how_text">Sken probíhá v telefonu. Čte oprávnění aplikací se spouštěcí aktivitou, které Android zpřístupní, a zjišťuje, které z nich mají zapnutou službu usnadnění přístupu nebo čtení oznámení. Samotný Privacy Snitch se do skenu nezahrnuje. Uvedený stav vychází z údajů systému Android.</string>
     <string name="scan_how_catalog">Podklady jsou uložené v aplikaci a při skenu je přiřazujeme podle názvu balíčku. Každou kategorii hodnotíme zvlášť. Chybějící podklad znamená neznámý stav.</string>
-    <string name="scan_how_limits">Sken zjišťuje oprávnění a tvrzení vydavatelů. Detail aplikace může navíc ukázat objem přenesených dat, pokud to povolíš. Kameru, mikrofon a dotazy na servery sledujeme jen po tvém zapnutí. Obsah přenosu ani tvůj souhlas aplikace nezjišťuje.</string>
+    <string name="scan_how_limits">Sken zjišťuje oprávnění a tvrzení vydavatelů. Detail aplikace může navíc ukázat objem přenesených dat, pokud to povolíš. Kameru a mikrofon sledujeme jen po tvém zapnutí. Obsah přenosu, jeho příjemce ani tvůj souhlas aplikace nezjišťuje.</string>
     <string name="scan_no_publisher">Pro tuto aplikaci zatím nemáme podklady vydavatele.</string>
     <string name="scan_granted_icon">Povoleno: %1$s</string>
     <string name="scan_close">Zavřít</string>

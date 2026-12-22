@@ -55,4 +55,9 @@
     <string name="records_unreadable">Záznamy se nepodařilo přečíst</string>
     <string name="records_not_cleared">Smazání se nepovedlo. Záznamy v telefonu zůstaly. Uvolni místo v úložišti a zkus to znovu.</string>
     <string name="records_not_changed">Změnu se nepodařilo uložit. Uvolni místo v úložišti a zkus to znovu.</string>
+    <string name="consent_agree">Souhlasím a zapnout</string>
+    <string name="consent_refuse">Nezapínat</string>
+    <string name="monitor_consent_what">Privacy Snitch bude v tomto telefonu zaznamenávat, kdy se používá kamera nebo mikrofon a která aplikace je přitom na obrazovce. Nic nefotí ani nenahrává.</string>
+    <string name="monitor_consent_background">Běží na pozadí, i když je Privacy Snitch zavřený, a po restartu telefonu se znovu zapne. Celou dobu ukazuje oznámení, ve kterém ho můžeš vypnout.</string>
+    <string name="monitor_consent_keep">Záznamy zůstanou jen v telefonu. Po 7 dnech se smažou, při vypnutém sledování až při dalším otevření aplikace. Smazat je můžeš dole na časové ose.</string>
 </resources>

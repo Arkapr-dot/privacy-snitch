@@ -94,6 +94,18 @@ class NetworkTest {
         assertEquals("one", ownerKey(10001, listOf("one")) { false })
         assertEquals("uid:10001", ownerKey(10001, listOf("one")) { true })
         assertEquals("uid:1000", ownerKey(1000, listOf("one", "two")) { false })
-        assertEquals(listOf(10123, 1010123, 1051), listOf(20123, 1020123, 1051).map(::appUid))
     }
+
+    @Test
+    fun adLookupsDifferOnlyFromAStatementThatRulesAdsOut() {
+        fun compare(packageName: String) =
+            compareAds(listOf(DomainLookups("app", "doubleclick.net", 1)), publisherCatalog[packageName].orEmpty(), opensAnyWeb = false)
+        assertEquals(AdComparison.DIFFERS, compare("cz.chmu.pocasi"))
+        assertEquals(AdComparison.MATCHES_STATEMENT, compare("com.duolingo"))
+        // The bank's document mentions only its own offers, so it says nothing about third-party ads.
+        assertEquals(AdComparison.NO_STATEMENT, compare("cz.fio.sb2"))
+    }
+
+    @Test
+    fun policyAdditionUsesOnlySupportedMarkdown() = assertPlainPolicy("src/full/res/raw/privacy_policy_network.md")
 }

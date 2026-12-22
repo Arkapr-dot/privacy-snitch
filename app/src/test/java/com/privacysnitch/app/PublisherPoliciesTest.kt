@@ -6,8 +6,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PublisherPoliciesTest {
-    private val adLookup = listOf(DomainLookups("app", "doubleclick.net", 1))
-
     @Test
     fun everyAppIsListedOnceAndSaysSomething() {
         val packages = publisherPolicies.map { it.packageName }
@@ -56,16 +54,6 @@ class PublisherPoliciesTest {
             ),
             absent
         )
-    }
-
-    @Test
-    fun adLookupsDifferOnlyFromAStatementThatRulesAdsOut() {
-        fun compare(packageName: String) =
-            compareAds(adLookup, publisherCatalog[packageName].orEmpty(), opensAnyWeb = false)
-        assertEquals(AdComparison.DIFFERS, compare("cz.chmu.pocasi"))
-        assertEquals(AdComparison.MATCHES_STATEMENT, compare("com.duolingo"))
-        // The bank's document mentions only its own offers, so it says nothing about third-party ads.
-        assertEquals(AdComparison.NO_STATEMENT, compare("cz.fio.sb2"))
     }
 
     @Test
